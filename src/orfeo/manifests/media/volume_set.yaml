@@ -1,0 +1,13 @@
+id: volume_set
+risk: green
+description: "Sets the default audio output's volume to an exact percentage, 0 to 100."
+slots:
+  pct: {type: int, range: [0, 100]}
+templates:
+  es:
+    - "(pon|sube|baja|ajusta) el volumen (a|al) {pct} [por ciento]"
+    - "volumen [al] {pct} [por ciento]"
+  en:
+    - "(set|turn) [the] volume to {pct} [percent]"
+    - "volume [to] {pct} [percent]"
+run: [wpctl, set-volume, "@DEFAULT_AUDIO_SINK@", "{pct}%"]

@@ -1,0 +1,193 @@
+# Synthetic mail for the reader's prompt (D-196, amended 2026-12-04): a title, a
+# glance (sender: how it begins) and every need that would be right. `tuned` is the
+# set the prompt was revised against, `held_out` the one it never saw. None of it is
+# real mail. Run: uv run python contrib/dev/reader_eval.py evals/reader/needs.yaml
+cases:
+  - set: tuned
+    title: "¡ES HOY! Toda la tienda 40% OFF pagando con Bancolombia 💳💙"
+    glance: "American Eagle: Válido del 04 al 06 de diciembre de 2026. Recibe el 40% de descuento en toda la tienda pagando con tarjetas Bancolombia"
+    needs: [none]
+  - set: tuned
+    title: "⏰ Últimos días de Black Days: ofertas increíbles para viajar más"
+    glance: "Avianca: Reserva antes del domingo y vuela con hasta 50% de descuento"
+    needs: [none]
+  - set: tuned
+    title: "Last reminder"
+    glance: "Coursera: Your 40% discount on Coursera Plus ends tonight. Don't miss out"
+    needs: [none]
+  - set: tuned
+    title: "Tu carrito te está esperando"
+    glance: "Falabella: Completa tu compra antes de que se agoten las unidades"
+    needs: [none]
+  - set: tuned
+    title: "Member Digest: what you missed this week"
+    glance: "Medium Daily Digest: Top stories for you"
+    needs: [none, read]
+  - set: tuned
+    title: "Get ready! Toda la tienda 40% OFF pagando con Bancolombia"
+    glance: "American Eagle: AMERICAN EAGLE: 03/12/2026 | BANCOLOMBIA 40% OFF"
+    needs: [none]
+  - set: tuned
+    title: "Tu suscripción se renovará pronto"
+    glance: "Spotify: Tu plan Premium se renovará automáticamente el 15 de diciembre por $26.900"
+    needs: [none, read]
+  - set: tuned
+    title: "PSE - Transacción Rechazada ❌ CUS 123456789"
+    glance: "PSE: La transacción de pago a EMPRESA DE ENERGIA por $64.200 fue rechazada por tu entidad financiera. Puedes intentarlo nuevamente"
+    needs: [do]
+  - set: tuned
+    title: "Pago rechazado: actualiza tu método de pago"
+    glance: "Netflix: No pudimos procesar tu pago. Actualiza tu información de pago para evitar que se suspenda tu cuenta"
+    needs: [do]
+  - set: tuned
+    title: "Compra aprobada por $45.000"
+    glance: "Bancolombia: Compraste $45.000 en EXITO con tu T.Débito *1234"
+    needs: [none]
+  - set: tuned
+    title: "Recibo de pago - Factura 123456"
+    glance: "EPM: Gracias por tu pago. Adjuntamos el comprobante"
+    needs: [none]
+  - set: tuned
+    title: "Tu factura de diciembre ya está disponible"
+    glance: "Claro: Tu factura por $89.900 vence el 10 de diciembre. Págala a tiempo y evita recargos"
+    needs: [do]
+  - set: tuned
+    title: "Alerta de seguridad: nuevo inicio de sesión"
+    glance: "Google: Se ha iniciado sesión en tu cuenta desde un nuevo dispositivo Windows. Si no fuiste tú, revisa la actividad"
+    needs: [do, none, read]
+  - set: tuned
+    title: "Re: propuesta para el cliente"
+    glance: "Ana Gómez: ¿Puedes revisarla y me confirmas antes del viernes si seguimos con la opción B?"
+    needs: [decide, respond]
+  - set: tuned
+    title: "Pregunta rápida"
+    glance: "Carlos: Hola, ¿tienes el informe de Q4? Lo necesito para mañana"
+    needs: [do, respond]
+  - set: tuned
+    title: "Aprobación pendiente: solicitud de vacaciones"
+    glance: "Gestión Humana: Juan Pérez solicitó vacaciones del 20 al 27 de diciembre. Apruébala o recházala"
+    needs: [decide]
+  - set: tuned
+    title: "Firma requerida: contrato de arrendamiento"
+    glance: "DocuSign: Laura te envió un documento para firmar"
+    needs: [decide, do]
+  - set: tuned
+    title: "Invitación: Reunión de planeación 2027 - mar 9 dic 10:00"
+    glance: "Google Calendar: María te invitó a Reunión de planeación 2027. ¿Asistirás? Sí - Tal vez - No"
+    needs: [attend, decide, respond]
+  - set: tuned
+    title: "Recordatorio: cita médica mañana 3:00 p. m."
+    glance: "Clínica del Country: Te recordamos tu cita con medicina general mañana a las 3:00 p. m."
+    needs: [attend]
+  - set: tuned
+    title: "LLM Memento"
+    glance: "Pablo de Código Semanal: «No puedo crear recuerdos nuevos. Todo se desvanece». — Leonard Shelby"
+    needs: [none, read]
+  - set: tuned
+    title: "How LLMs Learn: Pre-Training Explained"
+    glance: "ByteByteGo: In this issue we cover how large language models are pre-trained"
+    needs: [none, read]
+  - set: tuned
+    title: "[orfeo] Pipeline #1234 passed"
+    glance: "GitLab: Pipeline #1234 for main has passed"
+    needs: [none]
+  - set: tuned
+    title: "Your order has shipped"
+    glance: "Amazon: Your package will arrive Thursday, Dec 10"
+    needs: [none, read]
+  - set: tuned
+    title: "Can you review my PR?"
+    glance: "Sam: Hey, could you take a look at !42 when you get a chance? It touches the reader"
+    needs: [do, respond]
+  - set: tuned
+    title: "Paga tu administración con Cuotalia"
+    glance: "Cuotalia: Crea tu cuenta y paga tu cuota de administración de manera segura. Da el siguiente paso y crea tu cuenta"
+    needs: [none]
+  - set: tuned
+    title: "💚 With Rentivo, all your building payments in one place"
+    glance: "Rentivo: Open your account and follow every payment you make... With Rentivo you pay your building fees safely and get members-only benefits from the first month. Take the next step and open your account at"
+    needs: [none]
+  - set: tuned
+    title: "Paga tu SOAT en minutos"
+    glance: "Segurapp: Crea tu cuenta y paga tu SOAT en línea sin filas. Da el siguiente paso"
+    needs: [none]
+  - set: tuned
+    title: "Confirma tu correo para terminar tu registro"
+    glance: "Rappi: Hola, para activar la cuenta que creaste confirma tu dirección de correo con el enlace de abajo"
+    needs: [do]
+  - set: held_out
+    title: "Solo por 48 horas: 2x1 en hamburguesas"
+    glance: "Rappi: Pide ya y aprovecha antes de que termine"
+    needs: [none]
+  - set: held_out
+    title: "🔥 Cyber Monday: hasta 70% en tecnología"
+    glance: "Alkosto: Precios que no volverás a ver. Termina a medianoche"
+    needs: [none]
+  - set: held_out
+    title: "Your payment method was declined"
+    glance: "Uber: We couldn't charge your card for your last trip. Update your payment method"
+    needs: [do]
+  - set: held_out
+    title: "Transacción exitosa"
+    glance: "Nequi: Enviaste $50.000 a Pedro Ramírez"
+    needs: [none]
+  - set: held_out
+    title: "Débito automático no realizado"
+    glance: "Davivienda: No fue posible debitar la cuota de tu crédito por fondos insuficientes"
+    needs: [do]
+  - set: held_out
+    title: "Reminder: dentist appointment Friday 9:00 AM"
+    glance: "Smile Dental: This is a reminder of your appointment on Friday at 9:00 AM"
+    needs: [attend]
+  - set: held_out
+    title: "Tu vuelo sale mañana: haz check-in"
+    glance: "LATAM: Tu vuelo LA4010 Bogotá–Medellín sale mañana a las 6:10. Haz check-in ahora"
+    needs: [attend, do]
+  - set: held_out
+    title: "¿Nos vemos el sábado?"
+    glance: "Laura: Oye, ¿te sirve vernos el sábado para almorzar? Dime qué te queda mejor"
+    needs: [decide, respond]
+  - set: held_out
+    title: "Action required: verify your email"
+    glance: "GitHub: Please verify your email address to keep using your account"
+    needs: [do]
+  - set: held_out
+    title: "Your weekly summary"
+    glance: "Strava: You ran 21 km this week. Nice work!"
+    needs: [none, read]
+  - set: held_out
+    title: "Webinar: Kubernetes en producción - jueves 6 pm"
+    glance: "Platzi: Inscríbete gratis al webinar de este jueves"
+    needs: [none, read]
+  - set: held_out
+    title: "Nuevo comentario en tu documento"
+    glance: "Google Docs: Andrés comentó en «Plan 2027»: ¿Podemos mover esta sección al final?"
+    needs: [decide, do, respond]
+  - set: held_out
+    title: "Extracto de tu tarjeta de crédito"
+    glance: "Bancolombia: Tu extracto de noviembre está disponible. Pago mínimo $320.000, fecha límite 18 de diciembre"
+    needs: [do]
+  - set: held_out
+    title: "Oferta exclusiva para ti, Bruno"
+    glance: "Movistar: Mejora tu plan a 500 Mbps por el mismo precio solo este mes"
+    needs: [none]
+  - set: held_out
+    title: "Pay your HOA fees with Dwellio"
+    glance: "Dwellio: Create your account and pay your HOA fees securely. Take the next step and create your account"
+    needs: [none]
+  - set: held_out
+    title: "Nuevo: prueba los recordatorios inteligentes"
+    glance: "Agendify: Ya puedes probar los recordatorios inteligentes. Actívalos desde la app y crea tu cuenta Premium gratis por 30 días"
+    needs: [none]
+  - set: held_out
+    title: "Verifica tu identidad para seguir usando tu cuenta"
+    glance: "Nequi: Para seguir usando tu cuenta necesitamos que verifiques tu identidad antes del 15 de diciembre"
+    needs: [do]
+  - set: held_out
+    title: "Laura mentioned you in #ops"
+    glance: "Slack: Laura: @bruno can you check whether the backup ran last night before the meeting?"
+    needs: [respond, do]
+  - set: held_out
+    title: "[PROJ-412] Nuevo comentario"
+    glance: "Jira: Camilo comentó: ¿Esto lo cerramos esta semana o lo pasamos al próximo sprint?"
+    needs: [respond, decide]

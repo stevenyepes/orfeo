@@ -1,0 +1,43 @@
+id: remind
+risk: green
+description: "Rings a reminder with a note after a length of time (at most 24 hours), kept by the daemon; not a to-do."
+slots:
+  amount: {type: int, range: [1, 1440], description: "the number of the length said, before unit ('20' in '20 minutos')"}
+  unit:
+    description: "the unit said after amount: seconds, minutes or hours"
+    type: choice
+    phrases:
+      es: {minutos: min, minuto: min, min: min, segundos: s, segundo: s, horas: h, hora: h}
+      en: {minutes: min, minute: min, min: min, seconds: s, second: s, hours: h, hour: h}
+  amount2: {type: int, range: [1, 59], description: "the second number of a length in two parts ('1 hora y 20 minutos': 20)"}
+  unit2:
+    description: "the unit said after amount2"
+    type: choice
+    phrases:
+      es: {minutos: min, minuto: min, min: min, segundos: s, segundo: s}
+      en: {minutes: min, minute: min, min: min, seconds: s, second: s}
+  half:
+    description: "only when 'y media' or 'and a half' is said with amount and unit"
+    type: choice
+    phrases:
+      es: {y medio: half, y media: half}
+      en: {and a half: half}
+  length:
+    description: "a whole length said as a phrase ('media hora', 'an hour'), in place of amount and unit"
+    type: choice
+    phrases:
+      es: {un minuto: "60", un cuarto de hora: "900", media hora: "1800", una hora: "3600", hora y media: "5400", una hora y media: "5400"}
+      en: {a minute: "60", one minute: "60", a quarter of an hour: "900", quarter of an hour: "900", half an hour: "1800", an hour: "3600", one hour: "3600", an hour and a half: "5400", one and a half hours: "5400"}
+  note: {type: text, description: "what to be reminded of; never the length of time"}
+templates:
+  es:
+    - "(recuérdame|recuerdame|recuerda) (en|dentro de) ({amount} {unit} [{half}]|{amount} {unit} y {amount2} {unit2}|{length}) [que] {note}"
+    - "(recuérdame|recuerdame|recuerda) {note} (en|dentro de) ({amount} {unit} [{half}]|{amount} {unit} y {amount2} {unit2}|{length})"
+    - "(pon|ponme|crea) un recordatorio (en|dentro de|para dentro de) ({amount} {unit} [{half}]|{amount} {unit} y {amount2} {unit2}|{length}) (para|de|que) {note}"
+    - "avísame (en|dentro de) ({amount} {unit} [{half}]|{amount} {unit} y {amount2} {unit2}|{length}) (para|de|que) {note}"
+  en:
+    - "remind me in ({amount} [{half}] {unit} [{half}]|{amount} {unit} and {amount2} {unit2}|{length}) (to|that|about) {note}"
+    - "remind me (to|that|about) {note} in ({amount} [{half}] {unit} [{half}]|{amount} {unit} and {amount2} {unit2}|{length})"
+    - "(set|create) a reminder in ({amount} [{half}] {unit} [{half}]|{amount} {unit} and {amount2} {unit2}|{length}) (to|that|for|about) {note}"
+    - "(set|create) a reminder (to|for) {note} in ({amount} [{half}] {unit} [{half}]|{amount} {unit} and {amount2} {unit2}|{length})"
+meta: remind

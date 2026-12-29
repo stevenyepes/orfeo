@@ -1,0 +1,16 @@
+id: session_hide
+risk: green
+description: "Hides the Claude Code session's terminal window; the session keeps running."
+# Closes the voice session's window; the session goes on, by voice (D-138). "Cierra la
+# sesión con Claude" is session_end's: closing here names the window.
+templates:
+  es:
+    - "(oculta|ocultar|esconde|esconder|quita|quitar|minimiza|minimizar) [la] [ventana de [la]] (sesión|conversación) [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(oculta|esconde|quita) [a] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(cierra|cerrar) la ventana de [la] (sesión|conversación) [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(hide|minimize) [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] (session|conversation) [window]"
+    - "(hide|minimize) [the] (session|conversation) with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "hide (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "close [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] (session|conversation) window"
+meta: session_hide

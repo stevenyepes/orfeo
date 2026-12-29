@@ -1,0 +1,84 @@
+id: dictate_edit
+risk: yellow
+description: "Rewrites the text Orfeo just typed, or the selection, as instructed (style, tone, language) with the text model, replacing it or copying the result."
+# The whole command is the instruction the text model rewrites by; the slots only let
+# it match. It rewrites what Orfeo typed in the last 30 s, as "borra eso" would erase
+# it, else the selection; "deshaz" puts the original back (D-092).
+# "Hazlo más …" / "make it …" take only a style: "ponlo más alto" is the volume (D-078).
+# "Make it shorter" is the text's, not the window's (D-093). Free text follows only a
+# verb that can mean nothing but rewriting. A translation with nothing after the
+# language is of the text already typed; with text after it, translate_type's (D-122).
+# A tail ("y cópialo", "and copy it to the clipboard") sends the rewrite to the
+# clipboard instead: nothing is typed, and the tail is no part of the instruction (D-125).
+# Its phrases come unaccented too: the folded pass comes after translate_type's exact one,
+# which would take "y copialo" for the text to translate.
+slots:
+  style:
+    description: "the style to rewrite in, when said as one word ('más formal', 'shorter')"
+    type: choice
+    phrases:
+      es: {formal: formal, informal: informal, casual: informal, coloquial: informal, corto: short, breve: short, conciso: short, escueto: short, largo: long, extenso: long, detallado: long, claro: clear, sencillo: simple, simple: simple, educado: polite, amable: polite, cortés: polite, profesional: professional, directo: direct, natural: natural, fluido: natural}
+      en: {formal: formal, informal: informal, casual: informal, concise: short, brief: short, short: short, shorter: short, longer: long, detailed: long, clearer: clear, clear: clear, simpler: simple, simple: simple, polite: polite, politer: polite, friendlier: polite, friendly: polite, nicer: polite, professional: professional, direct: direct, natural: natural, fluent: natural}
+  lang:
+    description: "the language to translate the text into"
+    type: choice
+    phrases:
+      es: {inglés: en, español: es, castellano: es, francés: fr, alemán: de, portugués: pt, italiano: it}
+      en: {english: en, spanish: es, french: fr, german: de, portuguese: pt, italian: it}
+  how: {type: text, description: "how to rewrite it, after 'como' or 'as'; never 'y cópialo' or 'and copy it'"}
+  to:
+    description: "only when the request says to copy the rewrite to the clipboard instead of typing it"
+    type: choice
+    phrases:
+      es:
+        cópialo: clipboard
+        cópiamelo: clipboard
+        cópialo al portapapeles: clipboard
+        cópialo en el portapapeles: clipboard
+        cópialo al clipboard: clipboard
+        cópialo en el clipboard: clipboard
+        déjalo en el portapapeles: clipboard
+        déjamelo en el portapapeles: clipboard
+        ponlo en el portapapeles: clipboard
+        ponlo en el clipboard: clipboard
+        mételo en el portapapeles: clipboard
+        guárdalo en el portapapeles: clipboard
+        copialo: clipboard
+        copiamelo: clipboard
+        copialo al portapapeles: clipboard
+        copialo en el portapapeles: clipboard
+        copialo al clipboard: clipboard
+        copialo en el clipboard: clipboard
+        dejalo en el portapapeles: clipboard
+        dejamelo en el portapapeles: clipboard
+        metelo en el portapapeles: clipboard
+        guardalo en el portapapeles: clipboard
+      en:
+        copy it: clipboard
+        copy that: clipboard
+        copy it to the clipboard: clipboard
+        copy it to clipboard: clipboard
+        put it in the clipboard: clipboard
+        put it on the clipboard: clipboard
+        leave it in the clipboard: clipboard
+        leave it on the clipboard: clipboard
+templates:
+  es:
+    - "(hazlo|ponlo|déjalo|reescríbelo|redáctalo) [un poco|mucho|bastante] (más|menos) {style} [[y] {to}]"
+    - "(reescríbelo|redáctalo|reformúlalo) (como|con|en|de forma|de manera|en tono) {how} [[y] {to}]"
+    - "(corrige|arregla|revisa) (la ortografía|las faltas|la gramática|la redacción|la puntuación|los errores|el texto|el texto seleccionado|lo seleccionado|eso|esto) [[y] {to}]"
+    - "(corrígelo|arréglalo|resúmelo|acórtalo|simplifícalo|reformúlalo|reescríbelo|mejóralo|pásalo a limpio) [[y] {to}]"
+    - "(resume|acorta|simplifica|reformula|reescribe|mejora) (eso|esto|el texto|el texto seleccionado|lo seleccionado|la selección) [[y] {to}]"
+    - "(tradúcelo|tradúcemelo|pásalo|ponlo) (al|a|en) {lang} [[y] {to}]"
+    - "traduce (eso|esto|el texto|el texto seleccionado|lo seleccionado|la selección|lo que (escribí|he escrito|acabo de escribir)) (al|a|en) {lang} [[y] {to}]"
+    - "(traduce|tradúceme|traducir) (al|a|en) {lang} [[y] {to}]"
+  en:
+    - "make (it|that|this|the text) [a bit|a little|much] [more|less] {style} [[and] {to}]"
+    - "(rewrite|rephrase|reword) (it|that|this|the text) (as|in|to|to be|to sound|so it sounds) {how} [[and] {to}]"
+    - "(fix|correct|check) the (spelling|grammar|typos|punctuation|wording) [[and] {to}]"
+    - "(fix|correct|proofread|shorten|simplify|summarize|summarise|rephrase|reword|rewrite|polish) (it|that|this|the text|the selection|the selected text) [[and] {to}]"
+    - "(tidy|clean) (it|that|this|the text) up [[and] {to}]"
+    - "translate (it|that|this|the text|the selection|the selected text|what I (wrote|typed|just wrote|just typed)) (to|into) {lang} [[and] {to}]"
+    - "translate (to|into) {lang} [[and] {to}]"
+    - "put (it|that|this) in {lang} [[and] {to}]"
+meta: dictate_edit

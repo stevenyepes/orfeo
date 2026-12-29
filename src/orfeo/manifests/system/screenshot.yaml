@@ -1,0 +1,12 @@
+id: screenshot
+risk: green
+description: "Takes a screenshot of the focused monitor, saved to a file and copied to the clipboard; sends it to no model."
+templates:
+  es:
+    - "(haz|toma|saca) [una] captura [de pantalla]"
+    - "captura [de] pantalla"
+    - "[(haz|toma|saca) un] (pantallazo|screenshot)"
+  en:
+    - "[(take|grab) a] (screenshot|screen shot)"
+    - "capture the screen"
+run: [grimblast, copysave, output]

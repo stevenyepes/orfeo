@@ -1,0 +1,21 @@
+id: app_open
+risk: green
+description: "Launches an installed app, or focuses its window if it is already running; with new, always opens a new window of it."
+slots:
+  app: {type: dynamic, source: apps}
+  new:
+    description: "only when a new or another window is asked for; else a running app is focused"
+    type: choice
+    phrases:
+      es: {nueva ventana: new, ventana nueva: new, otra ventana: new}
+      en: {new window: new, another window: new, new: new, another: new}
+templates:
+  es:
+    - "(abre|ábreme|abrir|lanza|lanzar|inicia|iniciar|arranca|ejecuta) [el|la] {app}"
+    - "(abre|ábreme|abrir|lanza) [una] {new} de {app}"
+    - "(abre|ábreme|lanza) [el|la] {app} en [una] {new}"
+  en:
+    - "(open|launch|start|run) [the] {app}"
+    - "(open|launch) [a|an] {new} (of|for) {app}"
+    - "(open|launch) [a|an] {new} {app} window"
+handler: orfeo.apps:open

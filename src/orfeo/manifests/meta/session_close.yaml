@@ -1,0 +1,21 @@
+id: session_close
+risk: green
+description: "Stops a running Claude Code voice session named by its project or title; it stays indexed, to resume later."
+# Stops a running voice session's agent (D-170); the index keeps it, to resume. Named by
+# its project or its title: "cierra la sesión" alone is `logout`'s, and "… con Claude"
+# `session_end`'s, which leaves session mode and stops nothing. "Cierra esta sesión"
+# names none: the focused one.
+slots:
+  project: {type: dynamic, source: projects}
+  title: {type: text, description: "the session's title, as said; never a project's name"}
+templates:
+  es:
+    - "(cierra|cerrar|termina|terminar|detén|detener|para|parar) [la] sesión (de|del|con|en) {project}"
+    - "(cierra|cerrar|termina|terminar|detén|detener) [la] sesión (de|del|sobre|de la) {title}"
+    - "(cierra|cerrar|termina|terminar|detén|detener|para|parar) esta sesión [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(close|end|stop|exit) [the] {project} session"
+    - "(close|end|stop|exit) [the] session (with|for|of|in) {project}"
+    - "(close|end|stop|exit) [the] session (about|on|for) {title}"
+    - "(close|end|stop|exit) this [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] session"
+meta: session_close

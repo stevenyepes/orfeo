@@ -1,0 +1,17 @@
+id: scene_set
+risk: green
+description: "Starts a scene (work, gaming, focus, or one in [scenes]): switches the profile and runs the scene's few intents."
+slots:
+  scene: {type: dynamic, source: scenes}
+templates:
+  es:
+    - "modo [de] {scene}"
+    - "(activa|pon|entra en|cambia a|pasa a|vuelve a|vuelve al|cambia al|pasa al) [el] modo [de] {scene}"
+    - "escena {scene}"
+    - "(activa|pon|cambia a|pasa a) la escena [de] {scene}"
+  en:
+    - "{scene} mode"
+    - "(start|enter|activate|switch to|go to|change to|turn on) [the] {scene} (mode|scene)"
+    - "scene {scene}"
+    - "(start|activate|switch to|go to) [the] scene {scene}"
+meta: scene_set

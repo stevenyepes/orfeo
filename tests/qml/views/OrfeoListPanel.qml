@@ -1,0 +1,1 @@
+../../../contrib/dms-plugin/orfeo/OrfeoListPanel.qml

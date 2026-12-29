@@ -1,0 +1,48 @@
+# A stock, index or crypto quote (D-162): "¿cómo va Apple?", "¿cómo cerró Ecopetrol?",
+# "how is the S&P 500 doing?". The name is free text the handler looks up in its
+# watchlist; an index is said through its ETF, a Colombian company through its ADR.
+# Bare questions ("¿cómo va Apple?") are left to the slot LLM, through the examples: a
+# template that broad would take "¿cómo va el clima?" too.
+id: stock_quote
+risk: green
+description: "Gives the latest price and day's change of a stock, index or cryptocurrency named, from Twelve Data."
+slots:
+  company: {type: text, max_length: 60, description: "the company, index or cryptocurrency named, as said; not words like 'price' or 'shares'"}
+templates:
+  es:
+    - "(cómo|como) (va|está|esta|anda|cerró|cerro|abrió|abrio) (la acción|las acciones) de {company}"
+    - "(cómo|como) (va|está|esta|anda|cerró|cerro) {company} en (la bolsa|bolsa)"
+    - "(cómo|como) (cerró|cerro) {company}"
+    - "(a|en) (cuánto|cuanto) (está|esta|va|cotiza|cerró|cerro) (la acción|las acciones) de {company}"
+    - "(cuánto|cuanto) (vale|cuesta|valen|cuestan) (la acción|las acciones) de {company}"
+    - "(precio|cotización|cotizacion) de [la acción de|las acciones de] {company}"
+    - "(dame|dime) la (cotización|cotizacion) de {company}"
+  en:
+    - "how (is|are|'s) {company} (stock|shares) doing [today]"
+    - "how (is|'s) {company} doing (in|on) the (stock market|market)"
+    - "how did {company} [stock|shares] close [today]"
+    - "(what's|what is) {company} (stock|share price|trading at)"
+    - "(what's|what is) the (stock|share) price (of|for) {company}"
+    - "(stock|share) price (of|for) {company}"
+    - "{company} (stock|share) price"
+    - "(get|give me) [a|the] (stock quote|quote) (for|on) {company}"
+examples:
+  es:
+    - "¿cómo va Apple?"
+    - "¿a cuánto está NVIDIA?"
+    - "¿cómo cerró Ecopetrol?"
+    - "¿cómo va Bancolombia hoy?"
+    - "¿cómo está el S&P 500?"
+    - "¿a cuánto está el bitcoin?"
+    - "¿subió o bajó Tesla hoy?"
+    - "¿cuánto vale la acción de Google?"
+  en:
+    - "how is the S&P 500 doing?"
+    - "how's Apple doing today?"
+    - "what's NVIDIA trading at?"
+    - "how did Ecopetrol close?"
+    - "is Tesla up or down today?"
+    - "what's the price of bitcoin?"
+    - "how is the Nasdaq doing?"
+handler: stocks:quote
+answers: true

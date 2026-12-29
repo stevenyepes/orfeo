@@ -1,0 +1,11 @@
+id: window_close
+risk: yellow
+description: "Asks the focused window to close, as its close button would; the app may still prompt to save."
+this_window: true
+templates:
+  es:
+    - "(cierra|cerrar) (la ventana|esto|esta ventana|eso)"
+    - "ciérrala"
+  en:
+    - "close (the window|this|this window|it)"
+run: [hyprctl, dispatch, "hl.dsp.window.close()"]

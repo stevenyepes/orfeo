@@ -1,0 +1,42 @@
+# A SearXNG for Orfeo's web lookups, on this machine only: [search] trust = "local".
+# The [search] section needs the web lookups (D-127); before them config.toml rejects it.
+#   [search]
+#   kind = "searxng"
+#   base_url = "http://127.0.0.1:8888"
+#   trust = "local"
+#
+# A podman quadlet: `mise run searxng-install` copies it to
+# ~/.config/containers/systemd/searxng.container, and the podman generator turns it into
+# searxng.service on `systemctl --user daemon-reload`, wanted by default.target, so it
+# starts at each login. Start it now by hand:
+#   systemctl --user start searxng
+# Logs: journalctl --user -u searxng
+
+[Unit]
+Description=SearXNG for Orfeo's web lookups
+After=network-online.target
+
+[Container]
+ContainerName=searxng
+# Pinned, so the engines measured in settings.yml (D-130) are the engines that run. To
+# bump: pick a newer tag at https://hub.docker.com/r/searxng/searxng/tags (they read
+# YYYY.M.D-<commit>), set it here, rerun `mise run searxng-install`, then
+# `systemctl --user restart searxng` and check its log for engines that fail to load.
+Image=docker.io/searxng/searxng:2026.11.23-a7163d091
+# Loopback only: nothing off this machine reaches the engine, and the limiter is off.
+PublishPort=127.0.0.1:8888:8080
+# settings.yml holds the secret_key, so it is 0600: keep-id maps the owner to the
+# image's searxng user (977), the only one that can read it inside the container.
+UserNS=keep-id:uid=977,gid=977
+Volume=%E/searxng:/etc/searxng:Z
+Volume=searxng-cache:/var/cache/searxng
+NoNewPrivileges=true
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+# The first start pulls the image.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

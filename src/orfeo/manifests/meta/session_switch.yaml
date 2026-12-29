@@ -1,0 +1,24 @@
+id: session_switch
+risk: green
+description: "Moves the voice focus to another running Claude Code session, named by project or title; opens no window."
+# Moves the focus to another running voice session (D-170), named by its project as
+# `[session.projects]` says it, or by its title. A running session's name said alone
+# does the same. "Muestra la sesión de …" is session_show, which also opens the window
+# (D-176).
+slots:
+  project: {type: dynamic, source: projects}
+  title: {type: text, description: "the session's title, as said; never a project's name"}
+templates:
+  es:
+    - "(cambia|cámbiate|cambiar|pasa|pásate|pasar) [a] [la] sesión (de|del|con|en) {project}"
+    - "(cambia|cámbiate|cambiar|pasa|pásate|pasar) de sesión a [la] [sesión] [(de|del)] {project}"
+    - "(cambia|cámbiate|cambiar|pasa|pásate|pasar) a {project}"
+    - "(habla|hablar|hablemos) con {project}"
+    - "(cambia|cámbiate|cambiar|pasa|pásate|pasar) [a] [la] sesión (de|del|sobre|de la) {title}"
+  en:
+    - "(switch|change|go|move) to [the] {project} session"
+    - "(switch|change|go|move) to [the] session (with|for|of|in) {project}"
+    - "(switch|change) to {project}"
+    - "talk to {project}"
+    - "(switch|change|go|move) to [the] session (about|on|for) {title}"
+meta: session_switch

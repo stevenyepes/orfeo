@@ -1,0 +1,14 @@
+id: page_forward
+risk: green
+description: "Presses the browser's forward key in its window: the next page of the current tab's history."
+templates:
+  es:
+    - "(ve|vete|navega|avanza) [una página] hacia adelante"
+    - "(ve|vete|navega) adelante"
+    - "[(ve|vete|pasa|avanza) a la] página siguiente"
+    - "avanza [una página]"
+  en:
+    - "go forward [(a|one) page]"
+    - "[(go|navigate) to the] next page"
+    - "navigate forward"
+handler: orfeo.browser:page_forward

@@ -1,0 +1,15 @@
+id: next
+risk: green
+description: "Skips to the next track in the active media player."
+templates:
+  es:
+    - "[la] siguiente"
+    - "(siguiente|próxima) (canción|pista|tema)"
+    - "(pon|pasa a) la siguiente [canción|pista]"
+    - "(salta|pasa|cambia) [de|la|esta] (canción|pista|tema)"
+  en:
+    - "next [one]"
+    - "next (song|track)"
+    - "(play|go to) [the] next (song|track)"
+    - "skip [this|the] [song|track]"
+run: [playerctl, next]

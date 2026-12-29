@@ -1,0 +1,13 @@
+id: page_back
+risk: green
+description: "Presses the browser's back key in its window: the previous page of the current tab."
+templates:
+  es:
+    - "(vuelve|ve|vete|regresa|navega) [una página] [hacia] atrás"
+    - "[(vuelve|ve|vete|regresa) a la] página anterior"
+    - "retrocede [una página]"
+  en:
+    - "go back [(a|one) page]"
+    - "[(go|navigate) [back] to the] previous page"
+    - "navigate back"
+handler: orfeo.browser:page_back

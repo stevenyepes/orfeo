@@ -1,0 +1,62 @@
+# What came in over a span of time, summed up (D-181): "resúmeme los correos de ayer".
+# The agent answers from the conversations' subjects, numbered, not their bodies: one
+# step cannot read 50 conversations, and their subjects say what arrived. The spans are
+# mail_period's, each a whole search written here.
+id: mail_digest
+risk: green
+description: "Sums up in a few words what the inbox mail of a fixed span is about, from up to 30 subjects; reads no message bodies."
+slots:
+  period:
+    description: "the span of time the mail came in"
+    type: choice
+    phrases:
+      es:
+        hoy: 'in:inbox since:"24 hours ago"'
+        ayer: 'in:inbox since:"48 hours ago" before:"24 hours ago"'
+        esta semana: 'in:inbox since:"this week"'
+        la semana pasada: 'in:inbox since:"2 weeks ago" before:"1 week ago"'
+        los últimos siete días: 'in:inbox since:"7 days ago"'
+        los últimos 7 días: 'in:inbox since:"7 days ago"'
+      en:
+        today: 'in:inbox since:"24 hours ago"'
+        yesterday: 'in:inbox since:"48 hours ago" before:"24 hours ago"'
+        this week: 'in:inbox since:"this week"'
+        last week: 'in:inbox since:"2 weeks ago" before:"1 week ago"'
+        the last seven days: 'in:inbox since:"7 days ago"'
+        the last 7 days: 'in:inbox since:"7 days ago"'
+templates:
+  es:
+    - "(resúmeme|resumeme|resume) (los|mis) correos de {period}"
+    - "(de qué|de que|sobre qué|sobre que) (tratan|trataron|son|fueron) (los|mis) correos de {period}"
+    - "(dame|hazme) un resumen de (los|mis) correos de {period}"
+  en:
+    - "(summarize|sum up) my (emails|mail|messages) from {period}"
+    - "(what|what's) (were|are) my (emails|messages) (about|from) {period}"
+    - "give me a (summary|digest) of my (emails|mail) from {period}"
+examples:
+  es:
+    - "resúmeme los correos de ayer"
+    - "¿de qué tratan los correos de esta semana?"
+  en:
+    - "summarize my emails from yesterday"
+    - "give me a digest of my mail from last week"
+mcp:
+  tool: search_mail
+  args:
+    query: "{period}"
+    limit: 30
+  result:
+    items: {path: "[*]", id: id, label: "{subject}", kind: mail.thread}
+    answer: model
+    # The span is already applied: asked what was said ("… de ayer"), the model looked
+    # for a date the subjects never state, and found none.
+    request:
+      es: "Resume en pocas palabras de qué tratan estos correos."
+      en: "Sum up in a few words what these emails are about."
+    empty:
+      es: "No llegaron correos en ese tiempo."
+      en: "No mail came in then."
+    external: true
+answers: true
+acts_on: mail.thread
+role: list

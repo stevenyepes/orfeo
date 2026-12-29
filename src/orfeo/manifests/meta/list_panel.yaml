@@ -1,0 +1,17 @@
+# The last listing, every item it numbered, in the panel (D-201): "muéstralos todos",
+# the OSD card's «Ver los N». Its numbers stay valid five minutes more.
+id: list_panel
+risk: green
+description: "Shows every item of the last listing in the list panel, keeping their numbers valid five minutes more."
+templates:
+  es:
+    - "(muéstralos|muestralos|muéstralas|muestralas|muéstramelos|muestramelos|muéstramelas|muestramelas|enséñamelos|ensenamelos|enséñamelas|ensenamelas) [todos|todas] [en el panel]"
+    - "(ábrelos|abrelos|ábrelas|abrelas|ponlos|ponlas) en el panel"
+    - "(muestra|abre|pon) la lista en el panel"
+    - "(ver|muestra|muéstrame|muestrame) (todos|todas) [en el panel]"
+  en:
+    - "show [me] (them|all of them) [all] [in the panel]"
+    - "(open|put) (them|the list) in the panel"
+    - "show [me] the (whole|full) list"
+    - "show [me] the list in the panel"
+meta: list_panel

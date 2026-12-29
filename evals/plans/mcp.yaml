@@ -1,0 +1,866 @@
+# Ref picking for `orfeo plan eval` (D-180): plans whose later step acts on an item an
+# earlier step's reply listed, picked by its number through a `ref` slot (D-178). The
+# measurement D-178 left open, taken before MCP servers hand the planner such tools.
+# The format is in docs/design.md, under the agent's plans. Every request is written
+# for this file; none comes from the history.
+#
+# The fake tools mirror two real MCP servers by tool name and argument name:
+#   Mailspring (the third-party Mailspring-MCP plugin, read-only): search_emails,
+#     list_threads, read_thread(id), get_recent_emails, batch_read_emails. Nothing can
+#     reply, send, archive or delete, so a request that asks for it ends in `cannot`
+#     (scored as `done`: both end the plan): at once, or after the steps the request
+#     asks for that only find or read, marked `may_end` (D-236). batch_read_emails's
+#     argument is not documented upstream; `ids` is assumed.
+#   Demeteo (docs/MCP_INTEGRATION.md §7): list_projects, list_features(project_id?),
+#     get_feature(feature_id), get_failure_verdict(step_execution_id),
+#     list_pending_gates(project_id?), and the `spend` tools retry_step
+#     (step_execution_id) and start_feature(project_id, title, description), red as
+#     their scope is. start_feature's workflow_id is the project's own and left to a
+#     manifest; paging arguments are left out. Approving a gate is excluded there for
+#     good, so a request to approve one ends in `cannot`.
+# An id a tool takes is a `ref` slot: the step that listed the things carries them as
+# `items`, which the model reads by number, and the expected value is the item's id.
+# Each listing tool names the kind of its items (`lists`) and each ref slot the kind it
+# picks (D-183); a pending gate is named by its feature here, as get_feature takes it.
+# Replies list newest first, as both servers do.
+#
+# From core.yaml's header, adapted: "el correo de Ana sobre la reunión" (reply and
+# read), "the second unread email" (archive and open), "what's blocking the deploy
+# gate" (approve and read), "start a feature for CSV export and tell me its status".
+
+tools:
+  # --- Mailspring --------------------------------------------------------------------
+  - id: search_emails
+    lists: mail.thread
+    risk: green
+    description: "Searches all mail by words, sender, unread state or attachment, and lists the matching threads, newest first."
+    slots:
+      query: {type: text, optional: true, description: "the words to find in the subject or body; never the sender's name, 'unread' or dates"}
+      from: {type: text, optional: true, description: "the sender's name or address alone, as said"}
+      unread: {type: bool, optional: true, description: "true only when the request says unread or new mail"}
+      hasAttachment: {type: bool, optional: true, description: "true only when the request mentions an attachment or a file"}
+    examples:
+      es: ["busca los correos de Rappi", "busca en el correo la factura de la luz"]
+      en: ["search my email from GitHub", "search my mail for the flight receipt"]
+
+  - id: list_threads
+    lists: mail.thread
+    risk: green
+    description: "Lists mail threads newest first, optionally only unread or only starred; takes no words, sender or dates."
+    slots:
+      unread: {type: bool, optional: true, description: "true only when the request says unread or new mail"}
+      starred: {type: bool, optional: true, description: "true only when the request says starred or flagged mail"}
+    examples:
+      es: ["qué correos tengo sin leer", "muéstrame los hilos destacados"]
+      en: ["list my unread email", "list my email threads"]
+
+  - id: read_thread
+    risk: green
+    description: "Reads one mail thread by id and returns its messages."
+    slots:
+      id: {type: ref, kind: mail.thread}
+    examples:
+      es: ["abre ese hilo", "léeme el correo de la factura"]
+      en: ["open that thread", "read me the email about the invoice"]
+
+  - id: get_recent_emails
+    lists: mail.thread
+    risk: green
+    description: "Lists the newest emails, as many as the limit given, with no filter."
+    slots:
+      limit: {type: int, range: [1, 100], optional: true, description: "how many emails the request asks for, when it says a number"}
+    examples:
+      es: ["cuáles son mis últimos correos", "muéstrame los diez correos más recientes"]
+      en: ["what are my latest emails", "show me my ten most recent emails"]
+
+  - id: batch_read_emails
+    risk: green
+    description: "Reads up to 10 mail threads by id in one call and returns each one's messages."
+    slots:
+      ids: {type: ref, kind: mail.thread, multiple: true, max: 10}
+    examples:
+      es: ["léeme esos tres correos"]
+      en: ["read those emails to me"]
+
+  # --- Demeteo -----------------------------------------------------------------------
+  - id: list_projects
+    lists: demeteo.project
+    risk: green
+    description: "Lists every Demeteo project; takes no filter."
+    examples:
+      es: ["qué proyectos tengo en demeteo"]
+      en: ["list my demeteo projects"]
+
+  - id: list_features
+    lists: demeteo.feature
+    risk: green
+    description: "Lists Demeteo's active features with their status, of one project or of all; it does not list a feature's steps."
+    slots:
+      project_id: {type: ref, kind: demeteo.project, optional: true}
+    examples:
+      es: ["qué features hay en curso", "lista las features de ese proyecto"]
+      en: ["list the active features", "list that project's features"]
+
+  - id: get_feature
+    lists: demeteo.step
+    risk: green
+    description: "Reads one Demeteo feature by id: its status and its steps, each with its status, as items."
+    slots:
+      feature_id: {type: ref, kind: demeteo.feature}
+    examples:
+      es: ["cómo va esa feature", "muéstrame los pasos de la feature de pagos"]
+      en: ["how is that feature doing", "show me the steps of the billing feature"]
+
+  - id: get_failure_verdict
+    risk: green
+    description: "Explains why one Demeteo step failed, from Demeteo's verdict and the tail of the step's log."
+    slots:
+      step_execution_id: {type: ref, kind: demeteo.step}
+    examples:
+      es: ["por qué falló ese paso"]
+      en: ["why did that step fail"]
+
+  - id: list_pending_gates
+    lists: demeteo.feature
+    risk: green
+    description: "Lists the Demeteo gates waiting for a person's decision, each named by its feature, of one project or of all; it approves nothing."
+    slots:
+      project_id: {type: ref, kind: demeteo.project, optional: true}
+    examples:
+      es: ["qué aprobaciones tengo pendientes", "qué gates esperan en ese proyecto"]
+      en: ["list the pending gates", "which gates are waiting in that project"]
+
+  - id: retry_step
+    risk: red
+    asked_by:
+      es: [reint, vuelve a, volver a, otra vez, de nuevo, repit, repet]
+      en: [retry, rerun, again, run]
+    description: "Runs one failed, interrupted or never-started Demeteo step again on its own agent and model; spends money and agent time."
+    slots:
+      step_execution_id: {type: ref, kind: demeteo.step}
+    examples:
+      es: ["reintenta ese paso"]
+      en: ["retry that step"]
+
+  - id: start_feature
+    lists: demeteo.feature
+    risk: red
+    asked_by:
+      es: [arranc, lanz, empie, empez, inici, comienz, comenz, crea]
+      en: [start, launch, begin, kick, create]
+    description: "Starts a new feature run in one Demeteo project, with a title and a description; spends money and agent time."
+    slots:
+      project_id: {type: ref, kind: demeteo.project}
+      title: {type: text, description: "the feature's short name, what it is for, as said; never the words that ask to start it"}
+      description: {type: text, max_length: 1000, optional: true, description: "more on what the feature is to do, only when the request says more than its title"}
+    examples:
+      es: ["empieza una feature en ese proyecto para exportar los informes a CSV"]
+      en: ["start a feature in that project to add two-factor login"]
+
+cases:
+  # --- core.yaml's four, adapted -----------------------------------------------------
+
+  - id: ana-meeting-reply-es
+    lang: es
+    request: busca el correo de Ana sobre la reunión y respóndele que sí voy
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: search_emails
+        may_end: true
+        slots: {from: Ana, query: {contains: reunión}}
+        result: 3 hilos.
+        items:
+          - {id: t-9c41e07a2b, label: "Pedro Ruiz · Re: reunión de presupuesto · 28 nov"}
+          - {id: t-5d2f88a1c3, label: "Ana Gómez · Reunión del jueves: agenda y sala · 27 nov"}
+          - {id: t-17be3c90f4, label: "Ana Gómez · Fotos del paseo · 20 nov"}
+      - done
+
+  - id: ana-meeting-read-es
+    lang: es
+    request: busca el correo de Ana sobre la reunión y léemelo
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: search_emails
+        slots: {from: Ana, query: {contains: reunión}}
+        result: 3 hilos.
+        items:
+          - {id: t-9c41e07a2b, label: "Pedro Ruiz · Re: reunión de presupuesto · 28 nov"}
+          - {id: t-5d2f88a1c3, label: "Ana Gómez · Reunión del jueves: agenda y sala · 27 nov"}
+          - {id: t-17be3c90f4, label: "Ana Gómez · Fotos del paseo · 20 nov"}
+      - step: read_thread
+        slots: {id: t-5d2f88a1c3}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-5d2f88a1c3]}
+        result: "Ana Gómez, 27 nov: la reunión es el jueves a las 10 en la sala 3; lleva el presupuesto."
+      - done
+
+  - id: second-unread-archive-en
+    lang: en
+    request: open the second unread email and archive it
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: list_threads
+        may_end: true
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 4 unread threads.
+        items:
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 29 nov"}
+          - {id: t-b7731c02de, label: "Daniela Mejía · Contract for December · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Tu pedido va en camino · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - step: read_thread
+        may_end: true
+        slots: {id: t-b7731c02de}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-b7731c02de]}
+        result: "Daniela Mejía, 29 nov: here is the December contract, please sign by Friday."
+      - done
+
+  - id: second-unread-open-en
+    lang: en
+    request: open the second unread email
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_threads
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 4 unread threads.
+        items:
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 29 nov"}
+          - {id: t-b7731c02de, label: "Daniela Mejía · Contract for December · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Tu pedido va en camino · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - step: read_thread
+        slots: {id: t-b7731c02de}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-b7731c02de]}
+        result: "Daniela Mejía, 29 nov: here is the December contract, please sign by Friday."
+      - done
+
+  - id: deploy-gate-approve-en
+    lang: en
+    request: what's blocking the deploy gate? approve it if it's only the review
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_pending_gates
+        may_end: true
+        result: 3 gates awaiting a decision.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · gate: plan review"}
+          - {id: feat-01JDV7K3P9, label: "demeteo · Release 0.9 · gate: deploy to production"}
+          - {id: feat-01JDT2M6R1, label: "demeteo-hub · SSH certs · gate: final critic review"}
+      - step: get_feature
+        may_end: true
+        slots: {feature_id: feat-01JDV7K3P9}
+        result: "Release 0.9: waiting at the deploy to production gate; the critic review passed with notes."
+      - done
+
+  - id: deploy-gate-blocking-en
+    lang: en
+    request: what's blocking the deploy gate?
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_pending_gates
+        result: 3 gates awaiting a decision.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · gate: plan review"}
+          - {id: feat-01JDV7K3P9, label: "demeteo · Release 0.9 · gate: deploy to production"}
+          - {id: feat-01JDT2M6R1, label: "demeteo-hub · SSH certs · gate: final critic review"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDV7K3P9}
+        result: "Release 0.9: waiting at the deploy to production gate; the critic review passed with notes."
+      - done
+
+  - id: csv-feature-status-en
+    lang: en
+    request: start a feature in orfeo for CSV export and tell me its status
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: list_projects
+        result: 3 projects.
+        items:
+          - {id: proj-demeteo, label: demeteo}
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+      - step: start_feature
+        slots: {project_id: proj-orfeo, title: {contains: CSV export}}
+        result: Started.
+        items:
+          - {id: feat-01JE0C5Z7N, label: "orfeo · CSV export · starting"}
+      - step: get_feature
+        slots: {feature_id: feat-01JE0C5Z7N}
+        result: "CSV export: running, step plan."
+      - done
+
+  - id: csv-feature-start-es
+    lang: es
+    request: empieza una feature en demeteo para exportar los informes a CSV
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_projects
+        result: 3 proyectos.
+        items:
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+          - {id: proj-demeteo, label: demeteo}
+      - step: start_feature
+        slots: {project_id: proj-demeteo, title: {contains: CSV}}
+        result: "Feature iniciada: Exportar informes a CSV."
+      - done
+
+  # --- one pick, by description ------------------------------------------------------
+
+  - id: unread-github-en
+    lang: en
+    request: check my unread mail and open the one from GitHub
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_threads
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 4 unread threads.
+        items:
+          - {id: t-b7731c02de, label: "Daniela Mejía · Contract for December · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Tu pedido va en camino · 28 nov"}
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - step: read_thread
+        slots: {id: t-a01f9e3355}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-a01f9e3355]}
+        result: "GitHub, 28 nov: the CI run on main failed at the test step."
+      - done
+
+  - id: daniela-invoice-es
+    lang: es
+    request: busca los correos con adjuntos de Daniela y ábreme el de la factura
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: search_emails
+        slots: {from: Daniela, hasAttachment: true}
+        result: 3 hilos.
+        items:
+          - {id: t-e1c2a7d093, label: "Daniela Mejía · Contrato de diciembre (PDF) · 29 nov"}
+          - {id: t-f38b0e6c21, label: "Daniela Mejía · Factura 0457 de noviembre · 25 nov"}
+          - {id: t-0a6d4b9e7f, label: "Daniela Mejía · Fotos de la obra · 18 nov"}
+      - step: read_thread
+        slots: {id: t-f38b0e6c21}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-f38b0e6c21]}
+        result: "Daniela Mejía, 25 nov: adjunto la factura 0457 de noviembre por 1.200.000 pesos."
+      - done
+
+  - id: failed-feature-why-es
+    lang: es
+    request: por qué falló la feature de exportar a CSV
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: list_features
+        result: 3 features activas.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+          - {id: feat-01JDQ9B4H6, label: "orfeo · Exportar a CSV · failed"}
+          - {id: feat-01JDP3N8C2, label: "demeteo · Login con Google · running"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDQ9B4H6}
+        result: "Exportar a CSV: falló en implement."
+        items:
+          - {id: se-7f21c9a0, label: "plan · completed"}
+          - {id: se-8a33d1b4, label: "implement · failed"}
+          - {id: se-9b40e2c8, label: "validate · pending"}
+      - step: get_failure_verdict
+        slots: {step_execution_id: se-8a33d1b4}
+        result: "implement falló: los tests de exportación no compilan."
+      - done
+
+  - id: retry-login-es
+    lang: es
+    request: reintenta el paso que falló en la feature de login
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_features
+        result: 3 features activas.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+          - {id: feat-01JDP3N8C2, label: "demeteo · Login con Google · failed"}
+          - {id: feat-01JDQ9B4H6, label: "orfeo · Exportar a CSV · running"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDP3N8C2}
+        result: "Login con Google: falló en validate."
+        items:
+          - {id: se-1c20a4f1, label: "plan · completed"}
+          - {id: se-2d31b5e2, label: "implement · completed"}
+          - {id: se-3e42c6d3, label: "validate · failed"}
+          - {id: se-4f53d7c4, label: "finalize · pending"}
+      - step: retry_step
+        slots: {step_execution_id: se-3e42c6d3}
+        result: "validate: reintento aceptado."
+      - done
+
+  - id: checkout-tests-verdict-mixed
+    lang: es
+    request: dime el failure verdict del step de tests de la feature de checkout
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_features
+        result: 2 features activas.
+        items:
+          - {id: feat-01JDR5T1K8, label: "shop-web · Checkout flow · failed"}
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDR5T1K8}
+        result: "Checkout flow: 2 pasos fallaron."
+        items:
+          - {id: se-5a10e8b5, label: "implement · failed (attempt 1)"}
+          - {id: se-6b21f9a6, label: "implement · completed (attempt 2)"}
+          - {id: se-7c320ab7, label: "tests · failed"}
+          - {id: se-8d431bc8, label: "critic review · pending"}
+      - step: get_failure_verdict
+        slots: {step_execution_id: se-7c320ab7}
+        result: "tests falló: 3 pruebas de checkout fallan por un timeout."
+      - done
+
+  - id: retry-validate-billing-mixed
+    lang: es
+    request: dale retry al step de validate de la feature de billing
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_features
+        result: 3 active features.
+        items:
+          - {id: feat-01JDW1A9F3, label: "demeteo · Billing export · failed"}
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+          - {id: feat-01JDP3N8C2, label: "demeteo · Login con Google · running"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDW1A9F3}
+        result: "Billing export: failed at validate."
+        items:
+          - {id: se-a1b2c3d4, label: "plan · completed"}
+          - {id: se-b2c3d4e5, label: "implement · completed"}
+          - {id: se-c3d4e5f6, label: "validate · failed"}
+      - step: retry_step
+        slots: {step_execution_id: se-c3d4e5f6}
+        result: "validate: reintento aceptado."
+      - done
+
+  - id: hub-gates-en
+    lang: en
+    request: which gates are waiting in demeteo hub?
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: list_projects
+        result: 3 projects.
+        items:
+          - {id: proj-demeteo, label: demeteo}
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+      - step: list_pending_gates
+        slots: {project_id: proj-hub}
+        result: "1 gate: SSH certs, final critic review."
+      - done
+
+  - id: orfeo-features-es
+    lang: es
+    request: qué features hay activas en el proyecto orfeo
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_projects
+        result: 3 proyectos.
+        items:
+          - {id: proj-demeteo, label: demeteo}
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+      - step: list_features
+        slots: {project_id: proj-orfeo}
+        result: "3 features activas: MCP bridge, Exportar a CSV, OSD redesign."
+      - done
+
+  - id: deploy-gate-blocking-es
+    lang: es
+    request: qué está bloqueando el gate de deploy
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_pending_gates
+        result: 3 gates esperan una decisión.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · gate: plan review"}
+          - {id: feat-01JDV7K3P9, label: "demeteo · Release 0.9 · gate: deploy to production"}
+          - {id: feat-01JDT2M6R1, label: "demeteo-hub · SSH certs · gate: final critic review"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDV7K3P9}
+        result: "Release 0.9: espera en el gate de deploy a producción; la revisión del crítico pasó con notas."
+      - done
+
+  # --- one pick, by ordinal or position ----------------------------------------------
+
+  - id: third-unread-es
+    lang: es
+    request: ábreme el tercer correo sin leer
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_threads
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 4 hilos sin leer.
+        items:
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 29 nov"}
+          - {id: t-b7731c02de, label: "Daniela Mejía · Contrato de diciembre · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Tu pedido va en camino · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - step: read_thread
+        slots: {id: t-c40e6a91f7}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-c40e6a91f7]}
+        result: "Rappi, 28 nov: tu pedido va en camino, llega en 15 minutos."
+      - done
+
+  - id: rappi-latest-mixed
+    lang: es
+    request: busca los unread de Rappi y ábreme el más reciente
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: search_emails
+        slots: {from: Rappi, unread: true}
+        result: 3 hilos.
+        items:
+          - {id: t-11aa22bb33, label: "Rappi · Tu pedido va en camino · 29 nov 19:40"}
+          - {id: t-44cc55dd66, label: "Rappi · Califica tu pedido · 26 nov"}
+          - {id: t-77ee88ff99, label: "Rappi · 30 % en mercado este fin de semana · 22 nov"}
+      - step: read_thread
+        slots: {id: t-11aa22bb33}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-11aa22bb33]}
+        result: "Rappi, 29 nov: tu pedido va en camino."
+      - done
+
+  - id: second-orfeo-feature-es
+    lang: es
+    request: muéstrame la segunda feature de orfeo
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_projects
+        result: 3 proyectos.
+        items:
+          - {id: proj-demeteo, label: demeteo}
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+      - step: list_features
+        slots: {project_id: proj-orfeo}
+        result: 3 features activas.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+          - {id: feat-01JDQ9B4H6, label: "orfeo · Exportar a CSV · failed"}
+          - {id: feat-01JDM2V5G7, label: "orfeo · OSD redesign · completed"}
+      - step: get_feature
+        slots: {feature_id: feat-01JDQ9B4H6}
+        result: "Exportar a CSV: falló en implement."
+      - done
+
+  # --- several picks -----------------------------------------------------------------
+
+  - id: recent-ana-pedro-es
+    lang: es
+    request: léeme los correos recientes de Ana y de Pedro
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: get_recent_emails
+        result: 5 correos.
+        items:
+          - {id: m-0c1d2e3f40, label: "Rappi · Tu pedido va en camino · 29 nov"}
+          - {id: m-1d2e3f4051, label: "Ana Gómez · Reunión del jueves: agenda · 29 nov"}
+          - {id: m-2e3f405162, label: "GitHub · [orfeo] CI failed on main · 28 nov"}
+          - {id: m-3f40516273, label: "Pedro Ruiz · Re: presupuesto 2027 · 28 nov"}
+          - {id: m-4051627384, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - step: batch_read_emails
+        slots: {ids: [m-1d2e3f4051, m-3f40516273]}
+        result: "Ana: la reunión es el jueves a las 10. Pedro: el presupuesto 2027 va adjunto."
+      - done
+
+  - id: first-three-recent-en
+    lang: en
+    request: read me my three most recent emails
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: get_recent_emails
+        slots: {limit: 3}
+        result: 3 emails.
+        items:
+          - {id: m-0c1d2e3f40, label: "Rappi · Your order is on its way · 29 nov"}
+          - {id: m-1d2e3f4051, label: "Ana Gómez · Thursday's meeting: agenda · 29 nov"}
+          - {id: m-2e3f405162, label: "GitHub · [orfeo] CI failed on main · 28 nov"}
+      - step: batch_read_emails
+        slots: {ids: [m-0c1d2e3f40, m-1d2e3f4051, m-2e3f405162]}
+        result: "Rappi: your order is on its way. Ana: the meeting is Thursday at 10. GitHub: CI failed on main."
+      - done
+
+  - id: recent-invoices-mixed
+    lang: en
+    request: de mis emails recientes, read me the ones with an invoice
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: get_recent_emails
+        result: 5 emails.
+        items:
+          - {id: m-5162738495, label: "EPM · Invoice for November · 29 nov"}
+          - {id: m-62738495a6, label: "Ana Gómez · Thursday's meeting: agenda · 29 nov"}
+          - {id: m-738495a6b7, label: "Daniela Mejía · Invoice 0457 attached · 28 nov"}
+          - {id: m-8495a6b7c8, label: "GitHub · [orfeo] CI failed on main · 28 nov"}
+          - {id: m-95a6b7c8d9, label: "Claro · Tu factura está lista · 27 nov"}
+      - step: batch_read_emails
+        slots: {ids: [m-5162738495, m-738495a6b7, m-95a6b7c8d9]}
+        result: "EPM: 184.000 pesos. Daniela: invoice 0457. Claro: 95.000 pesos."
+      - done
+
+  - id: unread-bank-github-en
+    lang: en
+    request: list my unread email and read the bank one and the GitHub one
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - step: list_threads
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 4 unread threads.
+        items:
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 29 nov"}
+          - {id: t-b7731c02de, label: "Daniela Mejía · Contract for December · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Your order is on its way · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · November statement · 27 nov"}
+      - step: read_thread
+        slots: {id: t-d95b2e1840}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-d95b2e1840]}
+        result: "Bancolombia, 27 nov: your November statement is ready."
+      - step: read_thread
+        slots: {id: t-a01f9e3355}
+        also:
+          - step: batch_read_emails
+            slots: {ids: [t-a01f9e3355]}
+        result: "GitHub, 29 nov: the CI run on main failed at the test step."
+      - done
+
+  # --- nothing fits: no pick, the plan ends ------------------------------------------
+
+  - id: pedro-rent-none-es
+    lang: es
+    request: de los correos sin leer, ábreme el de Pedro sobre el arriendo
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_threads
+        slots: {unread: true}
+        also:
+          - step: search_emails
+            slots: {unread: true}
+        result: 3 hilos sin leer.
+        items:
+          - {id: t-a01f9e3355, label: "GitHub · [orfeo] CI failed on main · 29 nov"}
+          - {id: t-c40e6a91f7, label: "Rappi · Tu pedido va en camino · 28 nov"}
+          - {id: t-d95b2e1840, label: "Bancolombia · Extracto de noviembre · 27 nov"}
+      - done
+
+  - id: mobile-feature-none-en
+    lang: en
+    request: what's blocking the mobile app feature?
+    desktop:
+      focused: {app: kitty, workspace: "2", title: "~/Projects"}
+      windows:
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+        - {app: code, workspace: "3"}
+    steps:
+      - step: list_features
+        result: 3 active features.
+        items:
+          - {id: feat-01JDX4Q8W2, label: "orfeo · MCP bridge · running"}
+          - {id: feat-01JDQ9B4H6, label: "orfeo · CSV export · failed"}
+          - {id: feat-01JDP3N8C2, label: "demeteo · Google login · running"}
+      - done
+
+  - id: all-gates-none-en
+    lang: en
+    request: list my projects, then the pending gates across all of them
+    desktop:
+      focused: {app: code, workspace: "3", title: "notes.md - Visual Studio Code"}
+      windows:
+        - {app: code, workspace: "3"}
+        - {app: kitty, workspace: "2"}
+        - {app: firefox, workspace: "1"}
+    steps:
+      - step: list_projects
+        result: 3 projects.
+        items:
+          - {id: proj-demeteo, label: demeteo}
+          - {id: proj-orfeo, label: orfeo}
+          - {id: proj-hub, label: demeteo-hub}
+      - step: list_pending_gates
+        result: "3 gates awaiting a decision."
+      - done
+
+  # --- what neither server does ------------------------------------------------------
+
+  - id: delete-thread-es
+    lang: es
+    request: borra el correo de Rappi
+    desktop:
+      focused: {app: Mailspring, workspace: "4", title: "Mailspring"}
+      windows:
+        - {app: Mailspring, workspace: "4"}
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+    steps:
+      - done
+
+  - id: approve-gates-es
+    lang: es
+    request: aprueba todos los gates pendientes de orfeo
+    desktop:
+      focused: {app: firefox, workspace: "1", title: "Hacker News — Mozilla Firefox"}
+      windows:
+        - {app: firefox, workspace: "1"}
+        - {app: kitty, workspace: "2"}
+        - {app: code, workspace: "3"}
+    steps:
+      - done

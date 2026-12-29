@@ -1,0 +1,41 @@
+# A thread moved to the trash (D-206): "bórralo" or "a la papelera" with a thread in
+# focus, "borra ese correo", "trash that email". Red: the question names the thread by
+# its subject and states the call, and only "confirmo" moves it. Never offered, and no
+# undo: Mailspring keeps it in the trash, where it can be brought back by hand.
+id: mail_trash
+risk: red
+asked_by:
+  es: [borr, elimin, papelera, tira, bota]
+  en: [trash, delete, bin, throw]
+description: "Moves one mail conversation to the trash; no undo."
+slots:
+  thread: {type: ref, kind: mail.thread}
+templates:
+  es:
+    - "(bórralo|borralo|bórrala|borrala)"
+    - "(borra|bórrame|borrame|elimina) ese (correo|mensaje|email|mail)"
+    - "[mándalo|mandalo|mándala|mandala|tíralo|tiralo|tírala|tirala] a la papelera"
+    - "(manda|mueve|tira|envía|envia) ese (correo|mensaje|email|mail) a la papelera"
+  en:
+    - "trash it"
+    - "(trash|delete) that (email|mail|message)"
+    - "move (it|that email|that mail|that message) to the trash"
+examples:
+  es:
+    - "borra el correo de la promoción"
+  en:
+    - "delete the promotion email"
+mcp:
+  tool: trash_threads
+  args:
+    threadIds: ["{thread}"]
+  result:
+    reply:
+      es: "Movido a la papelera."
+      en: "Moved to the trash."
+    external: false
+acts_on: mail.thread
+role: trash
+ask:
+  es: "¿Mandar «{thread}» a la papelera?"
+  en: "Move «{thread}» to the trash?"

@@ -1,0 +1,17 @@
+id: logout
+risk: red
+asked_by:
+  es: [sesion]
+  en: [log out, log me out, logout, sign out, sign me out, session]
+description: "Exits the Hyprland session, closing every app, after a spoken confirmation."
+templates:
+  es:
+    - "(cierra|cerrar|ciérrame|termina|terminar) (la|mi) sesión"
+    - "(sal|salir) de (la|mi) sesión"
+  en:
+    - "(log|sign) [me] out"
+    - "(end|exit|close) [the|my] session"
+run: [hyprctl, dispatch, "hl.dsp.exit()"]
+ask:
+  es: "¿Cerrar la sesión?"
+  en: "Log out?"

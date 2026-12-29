@@ -1,0 +1,12 @@
+id: special_toggle
+risk: green
+description: "Shows or hides the special workspace (scratchpad)."
+templates:
+  es:
+    - "[(abre|muestra|esconde|oculta|cierra|alterna)] [el] scratchpad"
+    - "(abre|muestra|esconde|oculta|cierra|alterna) [el] (workspace|escritorio) especial"
+  en:
+    - "[(toggle|show|hide|open|close)] [the] scratchpad"
+    - "(toggle|show|hide|open|close) [the] special workspace"
+run: [hyprctl, dispatch, "hl.dsp.workspace.toggle_special()"]
+undo: [hyprctl, dispatch, "hl.dsp.workspace.toggle_special()"]

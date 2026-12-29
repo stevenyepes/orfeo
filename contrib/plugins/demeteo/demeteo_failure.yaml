@@ -1,0 +1,39 @@
+# Why a step failed (D-181), picked in a plan from a feature's steps: "¿por qué falló
+# la validación?". The agent answers from Demeteo's verdict and the log's tail, which
+# the run's agents wrote, so a value read there fills a later slot only once confirmed
+# aloud (D-123).
+id: demeteo_failure
+risk: green
+description: "Explains why one Demeteo step failed, from Demeteo's verdict and the tail of the step's log."
+slots:
+  step: {type: ref, kind: demeteo.step}
+# The step last read or picked (D-193).
+templates:
+  es:
+    - "(por qué|por que|porqué) (falló|fallo) ese paso"
+    - "(qué|que) pasó con ese paso"
+  en:
+    - "why did that step fail"
+    - "what went wrong with that step"
+examples:
+  es:
+    - "¿por qué falló el paso de validación de la feature del historial?"
+    - "¿qué pasó con el paso que falló?"
+  en:
+    - "why did the validation step of the history feature fail?"
+    - "what went wrong with the failed step?"
+mcp:
+  tool: get_failure_verdict
+  args:
+    step_execution_id: "{step}"
+  result:
+    answer: model
+    external: true
+acts_on: demeteo.step
+role: explain
+serves: [do]
+offer:
+  es: "¿Por qué falló «{item}»?"
+  en: "Why did «{item}» fail?"
+verb: {es: Explica, en: Explain}
+say: {es: explícalo, en: explain it}

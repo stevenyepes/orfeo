@@ -1,0 +1,29 @@
+# The herdr server Orfeo's voice sessions run in (D-137): Claude Code in a herdr pane.
+# herdr's CLI, which orfeod calls for every session, fails with `server_not_running`
+# until a server runs, and never starts one itself. `herdr server` is herdr without its
+# TUI, in the foreground; it is the same server `herdr` attaches to, so a session can be
+# watched and taken over by keyboard (`herdr agent attach orfeo-…`).
+#
+# A template: `mise run herdr-unit-install` replaces @HERDR@ with herdr's absolute path
+# ($HERDR, else mise's herdr 0.9.5, the version measured; never mise's shim, which
+# finds herdr only in a directory where mise activates it) and writes the result to
+# ~/.config/systemd/user/orfeo-herdr.service. Not enabled; by hand:
+#   systemctl --user enable --now orfeo-herdr
+# Logs: ~/.config/herdr/herdr-server.log
+#
+# The panes inherit this service's environment (what the user manager has, see
+# `systemctl --user show-environment`) and then their shell's startup files. Stopping
+# the service ends every session in it; a session is resumed by voice, from its id.
+
+[Unit]
+Description=herdr server for Orfeo's voice sessions with Claude Code
+
+[Service]
+Type=simple
+ExecStart=@HERDR@ server
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=default.target

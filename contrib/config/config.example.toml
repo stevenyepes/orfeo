@@ -1,0 +1,103 @@
+# Orfeo's settings: copy this file to ~/.config/orfeo/config.toml and edit the copy.
+#
+#   mkdir -p ~/.config/orfeo
+#   cp contrib/config/config.example.toml ~/.config/orfeo/config.toml
+#   orfeo config check        # every setting in force, or every problem at once
+#
+# Every key is optional: without a config.toml Orfeo uses its defaults. A running daemon
+# reloads the file when you save it; [stt] and [audio] source wait for a restart. An
+# invalid edit is refused and the settings in force stay.
+#
+# The blocks below are off. To turn one on, remove the "# " in front of its lines; lines
+# starting with "##" are comments and stay. The guide is docs/getting-started.md.
+
+# --- What every install needs ---------------------------------------------------------
+
+[stt]
+device = "cuda"             # installed with `--extra cpu`? Write "cpu" here.
+
+# --- What a local model may do: Ollama ------------------------------------------------
+## Without this block Orfeo understands the fixed phrases `orfeo help` lists. With it:
+##   slot    phrases said your own way
+##   agent   questions, and requests of several steps
+##   text    rewriting and translating what you dictated
+##   vision  questions about the focused window; the model must accept images
+## Pull the model first: ollama pull gemma4
+
+# [providers.ollama]
+# kind = "ollama"
+# base_url = "http://127.0.0.1:11434"
+# trust = "local"
+# num_ctx = 8192            # Orfeo's prompt can outgrow Ollama's default of 4096 tokens
+# keep_alive = "30m"        # how long the model stays in memory after its last use
+#
+# [layers.slot]
+# provider = "ollama"
+# model = "gemma4"
+#
+# [layers.agent]
+# provider = "ollama"
+# model = "gemma4"
+#
+# [layers.text]
+# provider = "ollama"
+# model = "gemma4"
+#
+# [layers.vision]
+# provider = "ollama"
+# model = "gemma4"
+
+# --- Spoken answers -------------------------------------------------------------------
+## Needs the `kokoro` extra, for both default voices.
+
+# [tts]
+# enabled = true
+# when = "always"           # "without_ui": quiet while the DMS plugin shows the answer
+# voices = { es = "ef_dora", en = "af_heart" }     # the defaults
+## Another Spanish voice, with the `phonon` extra and its models (non-commercial):
+## voices = { es = "phonon:Nico", en = "af_heart" }
+
+# --- Wake word ------------------------------------------------------------------------
+## Needs: orfeo models pull openwakeword-features wakeword-hey-jarvis  (non-commercial)
+
+# [wake_word]
+# enabled = true
+# model = "hey_jarvis"      # or the path of an openWakeWord .onnx model of your own
+# threshold = 0.5           # higher: fewer false wakes, more missed ones
+
+# --- Sites and search engine ----------------------------------------------------------
+## "abre github" / "open github" opens the site; a web search opens search_url.
+
+# [web]
+# search_url = "https://duckduckgo.com/?q={q}"     # the default is Google
+#
+# [web.sites]
+# github = "https://github.com"
+# "hacker news" = "https://news.ycombinator.com"
+
+# --- Audio ----------------------------------------------------------------------------
+## Names you say for your outputs, each with a piece of the name `wpctl status` shows.
+
+# [audio.outputs]
+# headphones = "Headset"
+# altavoces = "Speakers"
+
+# --- Notes ----------------------------------------------------------------------------
+## "apunta que ..." / "note that ..." writes a Markdown file under this directory.
+
+# [notes]
+# vault = "~/notes"
+
+# --- Data plugins ---------------------------------------------------------------------
+## The place you ask about goes to public weather services, so plugins must be allowed
+## to reach the cloud. Write the path of your own checkout.
+
+# [plugins]
+# enabled = ["~/orfeo/contrib/plugins/weather"]
+#
+# [plugins.config.weather]
+# home = "Madrid"           # the place when you name none
+# country_code = "ES"       # places are looked up here first
+#
+# [privacy.max_trust]
+# plugin = "cloud"

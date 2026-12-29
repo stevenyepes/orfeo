@@ -1,0 +1,12 @@
+id: mic_mute
+risk: green
+description: "Toggles mute on the default microphone."
+templates:
+  es:
+    - "(silencia|mutea|desmutea|apaga|enciende|activa|desactiva) [el] (micro|micrófono|mic)"
+    - "(micro|micrófono|mic) (en silencio|off|on)"
+  en:
+    - "(mute|unmute) [the|my] (mic|microphone)"
+    - "[toggle] (mic|microphone) mute"
+run: [wpctl, set-mute, "@DEFAULT_AUDIO_SOURCE@", toggle]
+undo: [wpctl, set-mute, "@DEFAULT_AUDIO_SOURCE@", toggle]

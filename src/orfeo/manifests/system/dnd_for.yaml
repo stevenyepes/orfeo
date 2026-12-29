@@ -1,0 +1,14 @@
+id: dnd_for
+risk: green
+description: "Turns do not disturb on for a number of minutes, silencing notifications."
+slots:
+  minutes: {type: int, range: [1, 720], description: "how long do not disturb stays on, in minutes"}
+templates:
+  es:
+    - "[(activa|pon|enciende)] [el] [modo] no molestar (durante|por) {minutes} (minutos|minuto)"
+    - "no me molestes (durante|por|en) {minutes} (minutos|minuto)"
+  en:
+    - "[(turn on|enable|activate)] [the] do not disturb [mode] for {minutes} (minutes|minute)"
+    - "(do not|don't) disturb me for {minutes} (minutes|minute)"
+run: [dms, ipc, call, notifications, enableDoNotDisturbFor, "{minutes}"]
+undo: [dms, ipc, call, notifications, disableDoNotDisturb]

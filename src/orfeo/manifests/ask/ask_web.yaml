@@ -1,0 +1,26 @@
+id: ask_web
+risk: green
+description: "Searches the web and answers in the OSD from the results' snippets, listing the links used; opens no browser."
+# A question answered from a web search (D-127): the search engine of [search] is asked
+# once, and the agent model answers the whole utterance from the snippets it found. The
+# slot LLM routes here a question whose answer is current or must be looked up; these
+# templates catch the explicit forms. "Busca X" / "search for X" stay web_search, which
+# opens the browser on the results.
+slots:
+  query: {type: text, description: "what to look up, the whole question; not the words asking for a web search"}
+templates:
+  es:
+    - "(busca|búscame|buscar|mira|consulta|averigua) en (internet|la web|la red) {query}"
+    - "(busca|búscame|buscar|averigua) {query} en (internet|la web|la red)"
+  en:
+    - "(search|look|check) (the web|the internet|online) for {query}"
+    - "(search|check) {query} (online|on the web|on the internet)"
+    - "look up {query}"
+examples:
+  es:
+    - "¿qué tiempo hace mañana en Bogotá?"
+    - "¿quién ganó el partido de la selección anoche?"
+  en:
+    - "what's the weather like tomorrow in Bogotá?"
+    - "who won the game last night?"
+meta: ask_web

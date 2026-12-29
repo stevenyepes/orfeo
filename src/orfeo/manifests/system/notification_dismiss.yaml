@@ -1,0 +1,10 @@
+id: notification_dismiss
+risk: green
+description: "Dismisses only the latest notification."
+templates:
+  es:
+    - "(descarta|cierra|quita|oculta) [la] [última] notificación"
+    - "(descarta|cierra|quita|oculta) [la] notificación [de] (arriba|abajo)"
+  en:
+    - "(dismiss|close|hide) [the] [last|latest] notification"
+run: [dms, ipc, call, notifications, dismiss]

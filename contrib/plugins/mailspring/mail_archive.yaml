@@ -1,0 +1,46 @@
+# A thread archived (D-206): "archívalo" with a thread in focus (focus_act), "la tres
+# archívala" on a listing (item_act), "archiva ese correo", or its offer. Yellow:
+# "deshaz" gives the thread back the labels it had, read with get_thread just before,
+# which puts it back in the inbox. set_labels is Gmail's own: on another kind of account
+# the undo fails, saying so. Mailspring at Read Only refuses it, and says how to allow it.
+id: mail_archive
+risk: yellow
+description: "Archives one mail conversation, taking it out of the inbox; undo gives back the labels it had."
+slots:
+  thread: {type: ref, kind: mail.thread}
+templates:
+  es:
+    - "(archiva|archívame|archivame) ese (correo|mensaje|email|mail)"
+  en:
+    - "archive that (email|mail|message)"
+examples:
+  es:
+    - "archiva el correo del banco"
+  en:
+    - "archive the email from the bank"
+mcp:
+  tool: archive_threads
+  args:
+    threadIds: ["{thread}"]
+  result:
+    reply:
+      es: "Archivado."
+      en: "Archived."
+    external: false
+  undo:
+    before:
+      tool: get_thread
+      args:
+        threadId: "{thread}"
+    tool: set_labels
+    args:
+      threadIds: ["{thread}"]
+      labelsToAdd: {before: "categories[*].id"}
+acts_on: mail.thread
+role: archive
+serves: [none, read]
+offer:
+  es: "Archivar «{item}»"
+  en: "Archive «{item}»"
+verb: {es: Archivar, en: Archive}
+say: {es: archívalo, en: archive it}

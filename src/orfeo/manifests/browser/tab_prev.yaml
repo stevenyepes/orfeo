@@ -1,0 +1,10 @@
+id: tab_prev
+risk: green
+description: "Switches the browser to the previous tab with its own key."
+templates:
+  es:
+    - "[(ve|vete|pasa|cambia|salta|vuelve) a la] (pestaña|tab) anterior"
+    - "[(ve|vete|pasa|cambia|salta|vuelve) a la] anterior (pestaña|tab)"
+  en:
+    - "[(go|switch|move|jump) [back] to] [the] previous tab"
+handler: orfeo.browser:tab_prev

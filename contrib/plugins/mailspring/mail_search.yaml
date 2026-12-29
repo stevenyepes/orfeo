@@ -1,0 +1,47 @@
+# A search of the mail (D-181): "busca correos sobre la factura de la luz", "busca los
+# correos de Ana". `query` goes to Mailspring's search as said. Its own syntax
+# (`from:`, `is:unread`) is never added to it, since an argument is a whole slot or a
+# constant, never one spliced into a string; so "de Ana" is a query, and who sent a mail
+# is found only if the search matches names in plain words.
+id: mail_search
+risk: green
+description: "Searches all Mailspring mail for the words said, up to 20 matching conversations; not limited to the inbox or to dates."
+slots:
+  query: {type: text, max_length: 100, description: "the words to find in the mail, a topic or a sender's name; never 'unread', dates or 'mail'"}
+templates:
+  es:
+    - "(busca|búscame|buscame) (en el correo|en mi correo|en los correos|correo|el correo|un correo|correos|los correos|mensajes|emails|mails) (sobre|acerca de|de lo de|que digan|que hablen de|con) {query}"
+    - "(correo|correos|el correo|los correos) (sobre|acerca de|de lo de) {query}"
+    - "(qué|que|cuáles|cuales) (correos|mensajes|emails|mails) tengo (de|sobre|acerca de) {query}"
+    - "(encuentra|búscame|buscame) (el correo|los correos|correos|el mensaje) (sobre|acerca de|de lo de|que habla de) {query}"
+    - "(busca|búscame|buscame) [los|mis] (correos|mensajes|emails|mails) de {query}"
+  en:
+    - "(search|look) [in] my (mail|email|emails|inbox) for {query}"
+    - "(search|find|look for) (emails|mails|messages|the email) (about|on|mentioning|with) {query}"
+    - "(search|find|look for) [my] (emails|mails|messages) from {query}"
+    - "(emails|mail|messages) (about|on) {query}"
+    - "(what|which) (emails|mails|messages) do i have (from|about) {query}"
+examples:
+  es:
+    - "busca correos sobre la factura de la luz"
+    - "busca los correos de Ana"
+  en:
+    - "search my mail for the electricity bill"
+    - "find emails from Ana"
+mcp:
+  tool: search_mail
+  args:
+    query: "{query}"
+    limit: 20
+  result:
+    items: {path: "[*]", id: id, label: "{subject}", kind: mail.thread}
+    reply:
+      es: "Encontré {count}: {list}"
+      en: "Found {count}: {list}"
+    empty:
+      es: "No encontré correos con eso."
+      en: "No mail matches that."
+    external: true
+answers: true
+acts_on: mail.thread
+role: list

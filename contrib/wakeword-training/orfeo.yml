@@ -1,0 +1,236 @@
+# Training config for the "Orfeo" wake word.
+#
+# The top-level keys are openWakeWord's own `train.py` config (same names and meaning as
+# upstream examples/custom_model.yml at the pinned commit). Every path is relative to the
+# work directory: run.sh changes into it before calling train.py.
+#
+# The `orfeo:` block is ours. train.py ignores it; scripts/generate.py,
+# scripts/adversarial.py and scripts/features.py read it. Upstream's own clip generation
+# (`train.py --generate_clips`) is never used: it is English-only (one LibriTTS generator,
+# CMUdict adversarial words) and its pinned generator API no longer exists upstream.
+
+model_name: "orfeo"
+
+# Only read by train.py's own generation step, which this recipe does not run.
+target_phrase:
+  - "orfeo"
+custom_negative_phrases: []
+
+# Clips per split. Upstream: "minimum of 20,000 recommended, often 100,000+ is best".
+# The positive and adversarial-negative training sets both get n_samples clips; the two
+# test sets (used for early stopping and recall) get n_samples_val.
+n_samples: 50000
+n_samples_val: 5000
+
+# Unused (train.py's generation step), kept because train.py reads the whole config.
+tts_batch_size: 50
+
+augmentation_batch_size: 16
+
+# A stub module: train.py imports `generate_samples` from here at start-up even when it
+# is not asked to generate. run.sh copies shim/ into the work directory.
+piper_sample_generator_path: "./shim"
+
+output_dir: "./output"
+
+rir_paths:
+  - "./data/mit_rirs"
+
+# audioset_16k is fetched; own_background is yours (16 kHz mono WAV of your room, TV,
+# music, games). Oversample it: it is the closest thing to the deployment environment.
+background_paths:
+  - "./data/audioset_16k"
+  - "./data/own_background"
+background_paths_duplication_rate:
+  - 1
+  - 3
+
+# ~11.3 h of mixed speech/noise/music features. train.py hard-codes 11.3 h for this file
+# when it computes false positives per hour, so do not swap in a different file here;
+# measure other sets with scripts/evaluate.py instead.
+false_positive_validation_data_path: "./data/validation_set_features.npy"
+
+# Keep at 1. At the pinned commit a higher value does nothing: train.py sizes each feature
+# file by the number of clips on disk and stops writing when it is full, so the extra
+# rounds are computed and dropped (seen in a smoke run of this recipe). For more variety,
+# raise n_samples instead.
+augmentation_rounds: 1
+
+# Pre-computed negative features, memory-mapped during training.
+#   ACAV100M_sample: ~2,000 h of mostly YouTube audio (upstream's general negative set).
+#   mls_es: Spanish read speech (Multilingual LibriSpeech), computed by
+#           `run.sh features`; ACAV100M alone under-represents Spanish speech.
+feature_data_files:
+  "ACAV100M_sample": "./data/openwakeword_features_ACAV100M_2000_hrs_16bit.npy"
+  "mls_es": "./data/mls_es_features.npy"
+
+# Rows drawn from each source per batch. `positive` and `adversarial_negative` are the
+# generated clips. Upstream defaults are 1024 / 50 / 50; mls_es is our addition.
+batch_n_per_class:
+  "ACAV100M_sample": 1024
+  "mls_es": 512
+  "adversarial_negative": 50
+  "positive": 50
+
+model_type: "dnn"
+layer_size: 32
+
+steps: 50000
+max_negative_weight: 1500
+target_false_positives_per_hour: 0.2
+
+orfeo:
+  # Piper voices repository revision on Hugging Face (rhasspy/piper-voices).
+  piper_voices_revision: "04ca88f5685ca5253c701af3687e155b113bd512"
+
+  # Every Spanish Piper voice that exists (nine speakers in total; es_ES-sharvard has two).
+  spanish_voices: &spanish_voices
+    - es_ES-davefx-medium
+    - es_ES-sharvard-medium
+    - es_ES-carlfm-x_low
+    - es_ES-mls_10246-low
+    - es_ES-mls_9972-low
+    - es_MX-ald-medium
+    - es_MX-claude-high
+    - es_AR-daniela-high
+
+  # The multi-speaker generator (904 LibriTTS-R English speakers, mixed by SLERP). Fed
+  # phonemes directly, so it can say Spanish phones with English voices ("Orfeo" from an
+  # anglophone) and English phones the English espeak voice gets wrong (espeak reads the
+  # text "Orfeo" as /ˈɔːɹfiː/, dropping the final vowel).
+  generator:
+    file: "en_US-libritts_r-medium.pt"
+    # piper-sample-generator's README: stay below 904, late speakers have little data.
+    max_speakers: 800
+    batch_size: 32
+    # Speakers are paired as (0,0), (0,1), (0,2)...; with only 0.5 the first speaker of
+    # every pair would be one of the first few dozen. 1.0 sweeps the second speaker alone.
+    slerp_weights: [0.5, 0.75, 1.0]
+
+  length_scales: [0.8, 0.9, 1.0, 1.1, 1.25, 1.4]
+  noise_scales: [0.667, 0.8, 0.98]
+  noise_scale_ws: [0.8, 0.98]
+
+  # Each source gets `share` of the split's clip count. Sources:
+  #   engine: piper      -> Piper .onnx voices read `texts`
+  #   engine: generator  -> the generator says `phonemes` (IPA, verbatim), or `texts`
+  #                         phonemized by espeak-ng with `espeak_voice`
+  positive:
+    - name: es-voices
+      engine: piper
+      voices: *spanish_voices
+      # Punctuation changes Piper's prosody: a call, a question, a sentence start. No
+      # opening ¡ ¿: in one process with other espeak-ng users they left piper-tts 1.3.0's
+      # espeak returning empty phonemes for every later text (seen while testing this
+      # recipe); the closing mark alone still gives the intonation.
+      texts: ["Orfeo", "Orfeo.", "Orfeo!", "Orfeo?", "Orfeo,", "Oye, Orfeo."]
+      share: 0.4
+    - name: es-phones-many-speakers
+      engine: generator
+      espeak_voice: es
+      texts: ["Orfeo", "Orfeo.", "Orfeo!"]
+      share: 0.3
+    - name: en-phones-many-speakers
+      engine: generator
+      # or-FAY-oh (rhotic and non-rhotic), first-syllable stress, and a glide.
+      phonemes: ["ɔːɹfˈeɪoʊ", "ɔɹfˈeɪoʊ", "ɔːfˈeɪəʊ", "ˈɔːɹfeɪˌoʊ", "ɔːɹfˈeɪjoʊ"]
+      share: 0.3
+
+  negative:
+    - name: es-voices
+      engine: piper
+      voices: *spanish_voices
+      texts: &spanish_adversarial
+        # Near rhymes and shared syllables. "Morfeo" matters: "en brazos de Morfeo" is
+        # everyday Spanish. "Orfeo y Eurídice" is NOT here: it contains the wake word.
+        - "Morfeo"
+        - "en brazos de Morfeo"
+        - "orfeón"
+        - "el orfeón del pueblo"
+        - "orfebre"
+        - "orfanato"
+        - "huérfano"
+        - "horario"
+        - "Romeo"
+        - "Mateo"
+        - "Timoteo"
+        - "Alfeo"
+        - "trofeo"
+        - "sorteo"
+        - "correo"
+        - "paseo"
+        - "deseo"
+        - "rodeo"
+        - "recreo"
+        - "ateo"
+        - "europeo"
+        - "chequeo"
+        - "feo"
+        - "qué feo"
+        - "por feo"
+        - "o feo"
+        - "or"
+        - "Orlando"
+        - "orden"
+        - "ordenador"
+        - "ofrezco"
+        - "olfateo"
+        - "Orfa"
+        # Things said to Orfeo after the wake word must not wake it on their own.
+        - "abre Firefox"
+        - "mueve esto al workspace tres"
+        - "otra vez"
+        - "escribe esto"
+        - "qué puedo decir?"
+        - "confirmo"
+      share: 0.35
+    - name: es-phones-many-speakers
+      engine: generator
+      espeak_voice: es
+      texts: *spanish_adversarial
+      share: 0.25
+    - name: en-many-speakers
+      engine: generator
+      espeak_voice: en-us
+      texts:
+        - "Orpheus"
+        - "Morpheus"
+        - "Romeo"
+        - "Oreo"
+        - "rodeo"
+        - "video"
+        - "audio"
+        - "radio"
+        - "stereo"
+        - "cameo"
+        - "patio"
+        - "Alfredo"
+        - "Orlando"
+        - "Oregon"
+        - "orphan"
+        - "orphanage"
+        - "for you"
+        - "or for"
+        - "or fail"
+        - "four fair"
+        - "fail"
+        - "fayo"
+        - "open Firefox"
+        - "move this to workspace three"
+        - "again"
+      # Also read data/adversarial_en.txt (run.sh adversarial): CMUdict words that share
+      # most phonemes with /ɔɹ f eɪ oʊ/.
+      include_file: "./data/adversarial_en.txt"
+      share: 0.4
+
+  # Multilingual LibriSpeech, Spanish (facebook/multilingual_librispeech on Hugging Face).
+  # Train shards are ~30 h each; `test` (~10 h) is held out for evaluation only.
+  mls_spanish:
+    train_shards: [0, 1, 2]
+    window_stride: 8
+    # Drop utterances that could contain the wake word (mythology does turn up in
+    # audiobooks). Matched case-insensitively against the transcript.
+    exclude_regex: "orfe"
+
+  # AudioSet balanced-train parquet shards (~0.7 GB, ~1.6 h each) used as background.
+  audioset_shards: [0, 1, 2, 3]

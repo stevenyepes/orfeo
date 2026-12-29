@@ -1,0 +1,16 @@
+# A question that points at the focus item, "¿y qué dice ese?" (D-203): it is read by
+# the action of role read for its kind, as "ábrelo" opens it. With nothing in focus the
+# templates miss, and the slot LLM hears it as it did before. "Eso" and "léelo" stay
+# misroute's and answer_say's; "esto" and "this" are what is on screen or selected.
+id: focus_read
+risk: green
+description: "Reads the focused listing item, such as a picked mail or to-do, and shows what it says."
+templates:
+  es:
+    - "[y] (qué|que) dice (ese|esa)"
+    - "[y] de (qué|que) (trata|va) (ese|esa)"
+    - "[y] de (qué|que) trata"
+  en:
+    - "[and] what does (it|that|that one) say"
+    - "[and] (what's|what is) (it|that|that one) about"
+meta: focus_read

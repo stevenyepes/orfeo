@@ -1,0 +1,46 @@
+# A verb alone on the focus item (D-201): "la tres" picks it, then "hecho", "ábrelo",
+# "explícalo", and on a mail "archívalo", "márcalo como leído", "destácalo" (D-206).
+# The action is the one its listing gave the item for that role, else the intent of
+# that role for its kind that may be offered: never a red one, so "bórralo" is
+# mail_trash's own, confirmed aloud. "Mañana",
+# "pospón" and "más tarde" are later's, which puts off any item. «Léelo» stays
+# answer_say's: a picked item is opened.
+id: focus_act
+risk: green
+description: "Acts on the focused listing item with a bare verb: done, open, explain, refresh, archive, mark read or star."
+slots:
+  act:
+    type: choice
+    phrases:
+      es:
+        {hecho: done, hecha: done, terminado: done, terminada: done, completado: done,
+         completada: done,
+         "ábrelo": read, abrelo: read, "ábrela": read, abrela: read, "ábremelo": read,
+         abremelo: read, "ábremela": read, abremela: read,
+         "explícalo": explain, explicalo: explain, "explícala": explain, explicala: explain,
+         "explícamelo": explain, explicamelo: explain, "explícamela": explain,
+         explicamela: explain,
+         "actualízalo": refresh, actualizalo: refresh, "actualízala": refresh,
+         actualizala: refresh,
+         "archívalo": archive, archivalo: archive, "archívala": archive,
+         archivala: archive,
+         "márcalo como leído": mark_read, "marcalo como leido": mark_read,
+         "márcala como leída": mark_read, "marcala como leida": mark_read,
+         "destácalo": star, destacalo: star, "destácala": star, destacala: star,
+         "márcalo con estrella": star, "marcalo con estrella": star,
+         "márcala con estrella": star, "marcala con estrella": star}
+      en:
+        {done: done, "it's done": done, finished: done, completed: done,
+         open it: read, open that: read,
+         explain it: explain, explain that: explain,
+         refresh it: refresh, refresh that: refresh,
+         archive it: archive, archive that: archive,
+         mark it read: mark_read, mark it as read: mark_read, mark that read: mark_read,
+         star it: star, star that: star}
+templates:
+  es:
+    - "{act}"
+    - "ya (está|esta) {act}"
+  en:
+    - "{act}"
+meta: focus_act

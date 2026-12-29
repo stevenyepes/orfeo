@@ -1,0 +1,10 @@
+# A plugin handler that returns argv, which Orfeo runs under this manifest's risk, with
+# an undo the plugin resolves too (D-119): "nota de prueba", then "deshaz".
+id: demo_note
+risk: yellow
+description: "Shows a test desktop notification from the demo plugin; undo shows another notification."
+templates:
+  es: ["nota de prueba"]
+  en: ["test note"]
+handler: demo:note
+undo: {handler: "demo:unnote"}

@@ -1,0 +1,21 @@
+id: session_resume
+risk: green
+description: "Resumes a past Claude Code voice session found by its title, newest first."
+# Finds a voice session by its title, the newest first (D-137). Claude as Parakeet
+# spells it (see session_open). "Resume" (Spanish: summarize) only without a title, and
+# "abre" only with "la última", so neither takes a request about something else (D-171).
+slots:
+  title: {type: text, description: "the past session's title, or words of it, as said"}
+templates:
+  es:
+    - "(retoma|retomar|retorna|retornar|reanuda|reanudar|continúa|continuar|vuelve a|volver a) [la] sesión [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] (de|sobre|del|de la) {title}"
+    - "(retoma|retomar|retorna|retornar|reanuda|reanudar|continúa|continuar|vuelve a|volver a) [la] sesión {title}"
+    - "(retoma|retomar|retorna|retornar|reanuda|reanudar|continúa|continuar|vuelve a|volver a|resume) [la] [última] sesión [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(abre|abrir|reabre|reabrir) la última sesión [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(resume|continue|reopen|go back to) [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] session (about|on|for) {title}"
+    - "(resume|continue|reopen|go back to) [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] session {title}"
+    - "(resume|continue|reopen|go back to) [the] [last] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] session"
+    - "(open|reopen|resume|continue) [the] last [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] session"
+    - "(open|reopen|resume|continue) [the] last session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+meta: session_resume

@@ -1,0 +1,13 @@
+id: wake_word_on
+risk: green
+description: "Turns the wake word on, so Orfeo listens for it without a key press."
+templates:
+  es:
+    - "(activa|enciende|pon) [la] palabra de (activación|activacion)"
+    - "(activa|enciende) [la] escucha"
+    - "(empieza|ponte|vuelve) a escuchar"
+  en:
+    - "(turn on|enable|activate) [the] wake word"
+    - "turn [the] wake word on"
+    - "(start|resume) listening"
+meta: wake_word_on

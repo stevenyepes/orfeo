@@ -1,0 +1,14 @@
+id: float
+risk: green
+description: "Toggles floating for the focused window."
+this_window: true
+templates:
+  es:
+    - "(pon|haz|deja) (la ventana|esto|esta ventana) flotante"
+    - "(alterna|activa|desactiva|quita) [el] [modo] flotante"
+    - "(ventana flotante|flota [la ventana|esto|esta ventana])"
+  en:
+    - "[toggle] (float|floating) [the window|this|this window]"
+    - "make (it|this|the window|this window) (float|floating)"
+run: [hyprctl, dispatch, 'hl.dsp.window.float({{ action = "toggle" }})']
+undo: [hyprctl, dispatch, 'hl.dsp.window.float({{ action = "toggle" }})']

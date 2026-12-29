@@ -1,0 +1,17 @@
+id: dictate_start
+risk: green
+description: "Latches dictation on, so each following press types what is said until it is latched off."
+# The voice twin of the double-tap and `orfeo latch` (D-064, D-104). "Dicta" alone is
+# this, not an empty dictation; "dicta <texto>" types the text.
+templates:
+  es:
+    - "(comienza|empieza|inicia|arranca|activa) [el] dictado [continuo]"
+    - "(comienza|empieza|ponte) a dictar"
+    - "[modo] dictado [continuo]"
+    - "dicta"
+  en:
+    - "(start|begin) [the] dictation"
+    - "(start|begin) dictating"
+    - "dictation mode"
+    - "continuous dictation"
+meta: dictate_start

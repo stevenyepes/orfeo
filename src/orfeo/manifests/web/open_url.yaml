@@ -1,0 +1,23 @@
+id: open_url
+risk: green
+description: "Opens a website said by name in the browser: a [web.sites] entry, else the site a search for the name finds; reads nothing back."
+slots:
+  site: {type: dynamic, source: web_sites}
+  bare_site: {type: dynamic, source: web_sites_bare}
+  # Any name, said only as a site; one [web.sites] does not list is looked up (D-233).
+  name: {type: text, max_length: 60, description: "the website's name, as said ('github', 'el tiempo'); never a full link or a search"}
+templates:
+  es:
+    - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) (la página|la web|la página web|el sitio|el sitio web|página|web|sitio) [de] {site}"
+    - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) {site} en el navegador"
+    - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) {bare_site}"
+    - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) (la página|la web|la página web|el sitio|el sitio web) de {name}"
+    - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) {name} en el navegador"
+  en:
+    - "(open|go to|visit|take me to) (the site|the website|the web site|the page|the web page|site|website|page) [of|for] {site}"
+    - "(open|go to|visit|take me to) [the] {site} (site|website|web site|page|web page)"
+    - "(open|go to|visit|take me to) {site} in the browser"
+    - "(open|go to|visit|take me to) {bare_site}"
+    - "(open|go to|visit|take me to) the {name} (site|website|web site|page|web page)"
+    - "(open|go to|visit|take me to) {name} in the browser"
+handler: orfeo.web:open

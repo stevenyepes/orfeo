@@ -1,0 +1,26 @@
+# Put a to-do off (D-200): to the time said, else tomorrow at nine, said back; it rings
+# again then. Reached as todo_done is; "más tarde" alone is later's, which puts off
+# whatever item is in focus. "Deshaz" puts its due time back. The time is any date
+# dates.py reads ("al 15", "el próximo lunes por la tarde", D-205).
+id: todo_later
+risk: green
+description: "Puts a to-do off to a date said, or to tomorrow."
+slots:
+  todo: {type: ref, kind: todo.item}
+  when: {type: date, optional: true, description: "when to put the to-do off to; none when not said, which means tomorrow at nine"}
+templates:
+  es:
+    - "(pospón|pospon|posponer|aplaza|aplazar|mueve|muévelo|muevelo) ese pendiente [[para|a] {when}]"
+    - "deja ese pendiente para ({when}|más tarde|mas tarde|luego|después|despues)"
+  en:
+    - "(postpone|put off|push back|snooze|defer|delay) that (to-do|todo|task) [[until|till|to] {when}]"
+    - "move that (to-do|todo|task) to {when}"
+meta: todo_later
+acts_on: todo.item
+role: later
+serves: [do]
+offer:
+  es: "Mañana: «{item}»"
+  en: "Tomorrow: «{item}»"
+verb: {es: Mañana, en: Tomorrow}
+say: {es: mañana, en: tomorrow}

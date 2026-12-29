@@ -1,0 +1,40 @@
+# What waits for a person in Demeteo (D-181): "¿qué está esperando mi aprobación en
+# Demeteo?". Each gate is an item a later step may pick, to send it back to its critic's
+# review (demeteo_rework). Orfeo never approves a gate: no manifest calls a tool that
+# does, and Demeteo has none.
+id: demeteo_gates
+risk: green
+description: "Lists the Demeteo gates waiting for a person's decision, of one project or of all, up to 50; it approves nothing."
+slots:
+  project: {type: ref, kind: demeteo.project, optional: true}
+templates:
+  es:
+    - "(qué|que) (está|esta|hay) esperando (mi aprobación|aprobación|mi decisión|una decisión) en (demeteo|deméteo)"
+    - "(hay|tengo) (aprobaciones|compuertas|gates) pendientes en (demeteo|deméteo)"
+    - "(qué|que) (aprobaciones|compuertas|gates) (hay|tengo) pendientes en (demeteo|deméteo)"
+  en:
+    - "(what's|what is) waiting for (my approval|approval|my decision|a decision) in demeteo"
+    - "(are there|do i have) [any] pending (gates|approvals) in demeteo"
+    - "(what|which) (gates|approvals) are pending in demeteo"
+examples:
+  es:
+    - "¿qué está esperando mi aprobación en Demeteo?"
+  en:
+    - "do I have any pending gates in Demeteo?"
+mcp:
+  tool: list_pending_gates
+  args:
+    project_id: "{project}"
+    limit: 50
+  result:
+    items: {path: "items[*]", id: decision.step_execution_id, label: "{feature_title}", kind: demeteo.gate, need: decide}
+    reply:
+      es: "Esperando tu decisión: {count}. {list}"
+      en: "Waiting for your decision: {count}. {list}"
+    empty:
+      es: "Nada espera tu decisión en Demeteo."
+      en: "Nothing in Demeteo is waiting for you."
+    external: true
+answers: true
+acts_on: demeteo.gate
+role: list

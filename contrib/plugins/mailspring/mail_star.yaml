@@ -1,0 +1,47 @@
+# A thread starred (D-206): "destácalo" or "márcalo con estrella" with a thread in focus
+# (focus_act), "la tres destácala" on a listing (item_act), "destaca ese correo", or
+# its offer. Green, and "deshaz" puts back whether it was starred, read with get_thread
+# just before.
+id: mail_star
+risk: green
+description: "Stars one mail conversation; undo restores whether it was starred."
+slots:
+  thread: {type: ref, kind: mail.thread}
+templates:
+  es:
+    - "(destaca|destácame|destacame) ese (correo|mensaje|email|mail)"
+    - "(marca|márcame|marcame) ese (correo|mensaje|email|mail) con (estrella|una estrella)"
+  en:
+    - "star that (email|mail|message)"
+examples:
+  es:
+    - "destaca el correo del contrato"
+  en:
+    - "star the email about the contract"
+mcp:
+  tool: set_starred
+  args:
+    threadIds: ["{thread}"]
+    starred: true
+  result:
+    reply:
+      es: "Destacado."
+      en: "Starred."
+    external: false
+  undo:
+    before:
+      tool: get_thread
+      args:
+        threadId: "{thread}"
+    tool: set_starred
+    args:
+      threadIds: ["{thread}"]
+      starred: {before: starred}
+acts_on: mail.thread
+role: star
+serves: [respond, decide, do, attend]
+offer:
+  es: "Destacar «{item}»"
+  en: "Star «{item}»"
+verb: {es: Destacar, en: Star}
+say: {es: destácalo, en: star it}

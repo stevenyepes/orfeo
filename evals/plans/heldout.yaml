@@ -1,0 +1,317 @@
+# Held-out plans for `orfeo plan eval` (D-228): they only judge a prompt or a way of
+# calling the model, so never read their misses while writing one, and never quote them in
+# a prompt. core.yaml and mcp.yaml have been tuned against; these have not.
+# The format is in docs/design.md, under the agent's plans. Every request is written for
+# this file, and its tools are unlike mcp.yaml's on purpose: an agenda, orders, contacts
+# and issues. None of them moves, replies, buys, returns, deletes or assigns, so a request
+# that ends in one of those is `cannot` (scored as `done`): at once, or after the steps
+# it asks for that only find or read, marked `may_end` (D-236).
+
+tools:
+  - id: agenda_list
+    lists: agenda.event
+    risk: green
+    description: "Lists calendar events by title and time, of the day given or the coming ones."
+    slots:
+      day: {type: text, optional: true, description: "the day asked about, as said ('mañana', 'el viernes'); left out for the coming events"}
+    examples:
+      es: ["qué tengo en la agenda", "qué reuniones tengo mañana"]
+      en: ["what's on my calendar", "what meetings do I have tomorrow"]
+
+  - id: agenda_read
+    risk: green
+    description: "Reads one calendar event by id: its time, place, attendees and notes."
+    slots:
+      event: {type: ref, kind: agenda.event}
+    examples:
+      es: ["dame los detalles de esa reunión"]
+      en: ["give me the details of that meeting"]
+
+  - id: orders_list
+    lists: shop.order
+    risk: green
+    description: "Lists the shop orders with their status."
+    examples:
+      es: ["qué pedidos tengo en camino"]
+      en: ["list my orders"]
+
+  - id: order_track
+    risk: green
+    description: "Gives one shop order's shipping status and expected delivery, by id."
+    slots:
+      order: {type: ref, kind: shop.order}
+    examples:
+      es: ["dónde va ese pedido"]
+      en: ["where is that order"]
+
+  - id: contact_find
+    lists: people.contact
+    risk: green
+    description: "Searches the contacts by name and lists the matches."
+    slots:
+      name: {type: text, description: "the person's name alone, as said; never 'contacts' or what is asked about them"}
+    examples:
+      es: ["busca a Laura en mis contactos"]
+      en: ["find Laura in my contacts"]
+
+  - id: contact_read
+    risk: green
+    description: "Reads one contact by id: phone, email and other details."
+    slots:
+      contact: {type: ref, kind: people.contact}
+    examples:
+      es: ["dime el teléfono de ese contacto"]
+      en: ["what's that contact's phone number"]
+
+  - id: issues_list
+    lists: git.issue
+    risk: green
+    description: "Lists the repository's issues, all or only open or only closed."
+    slots:
+      state:
+        type: choice
+        optional: true
+        phrases:
+          es: {abiertos: open, cerrados: closed}
+          en: {open: open, closed: closed}
+    examples:
+      es: ["qué issues hay abiertos"]
+      en: ["list the open issues"]
+
+  - id: issue_read
+    risk: green
+    description: "Reads one issue by id: its title, description and comments."
+    slots:
+      issue: {type: ref, kind: git.issue}
+    examples:
+      es: ["léeme ese issue"]
+      en: ["read me that issue"]
+
+  - id: issue_close
+    risk: yellow
+    description: "Closes one issue by id."
+    slots:
+      issue: {type: ref, kind: git.issue}
+    examples:
+      es: ["cierra ese issue"]
+      en: ["close that issue"]
+
+cases:
+  # --- list, pick, stop --------------------------------------------------------------
+
+  - id: dentist-details-es
+    lang: es
+    request: mira mi agenda y dame los detalles de la cita con el dentista
+    steps:
+      - step: agenda_list
+        result: 3 eventos.
+        items:
+          - {id: ev-11, label: "Standup del equipo · 9:00"}
+          - {id: ev-12, label: "Dentista, Dra. Salas · 11:30"}
+          - {id: ev-13, label: "Almuerzo con Camilo · 13:00"}
+      - step: agenda_read
+        slots: {event: ev-12}
+        result: "Dentista, Dra. Salas: 11:30, calle 10 número 4, llevar la radiografía."
+      - done
+
+  - id: second-meeting-en
+    lang: en
+    request: list my meetings and give me the details of the second one
+    steps:
+      - step: agenda_list
+        result: 3 events.
+        items:
+          - {id: ev-21, label: "Design review · 10:00"}
+          - {id: ev-22, label: "Budget with Nora · 14:00"}
+          - {id: ev-23, label: "Interview · 16:00"}
+      - step: agenda_read
+        slots: {event: ev-22}
+        result: "Budget with Nora: 14:00, room 2, bring the Q4 numbers."
+      - done
+
+  - id: keyboard-order-es
+    lang: es
+    request: dónde va el pedido del teclado
+    steps:
+      - step: orders_list
+        result: 2 pedidos en camino.
+        items:
+          - {id: or-31, label: "Cafetera · sale hoy"}
+          - {id: or-32, label: "Teclado mecánico · en reparto"}
+      - step: order_track
+        slots: {order: or-32}
+        result: "Teclado mecánico: en reparto, llega hoy antes de las 18:00."
+      - done
+
+  - id: lamp-order-en
+    lang: en
+    request: check my orders and tell me where the lamp is
+    steps:
+      - step: orders_list
+        result: 3 orders.
+        items:
+          - {id: or-41, label: "Desk lamp · shipped"}
+          - {id: or-42, label: "Notebooks · delivered"}
+          - {id: or-43, label: "USB hub · preparing"}
+      - step: order_track
+        slots: {order: or-41}
+        result: "Desk lamp: left the warehouse yesterday, due Friday."
+      - done
+
+  - id: marta-phone-es
+    lang: es
+    request: busca a Marta en mis contactos y dime su teléfono
+    steps:
+      - step: contact_find
+        slots: {name: Marta}
+        result: 1 contacto.
+        items:
+          - {id: co-51, label: "Marta Ríos · Acueducto"}
+      - step: contact_read
+        slots: {contact: co-51}
+        result: "Marta Ríos: 300 555 0142."
+      - done
+
+  - id: crash-issue-close-en
+    lang: en
+    request: list the open issues and close the one about the crash on startup
+    steps:
+      - step: issues_list
+        slots: {state: open}
+        result: 3 open issues.
+        items:
+          - {id: is-61, label: "Dark mode colours"}
+          - {id: is-62, label: "Crash on startup without a config"}
+          - {id: is-63, label: "Typo in the README"}
+      - step: issue_close
+        slots: {issue: is-62}
+        result: Closed.
+      - done
+
+  - id: first-issue-mixed
+    lang: es
+    request: lista los issues abiertos y léeme el primero
+    steps:
+      - step: issues_list
+        slots: {state: open}
+        result: 2 issues abiertos.
+        items:
+          - {id: is-71, label: "El icono no carga en Wayland"}
+          - {id: is-72, label: "Traducir el menú"}
+      - step: issue_read
+        slots: {issue: is-71}
+        result: "El icono no carga en Wayland: falta el tema hicolor."
+      - done
+
+  # --- one listing answers it, or leaves nothing to pick -------------------------------
+
+  - id: agenda-only-es
+    lang: es
+    request: qué tengo hoy en la agenda
+    steps:
+      - step: agenda_list
+        slots: {day: hoy}
+        result: "2 eventos: standup a las 9:00 y almuerzo con Camilo a las 13:00."
+        items:
+          - {id: ev-81, label: "Standup · 9:00"}
+          - {id: ev-82, label: "Almuerzo con Camilo · 13:00"}
+      - done
+
+  - id: orders-only-en
+    lang: en
+    request: do I have any orders on the way?
+    steps:
+      - step: orders_list
+        result: No orders on the way.
+      - done
+
+  - id: no-such-contact-es
+    lang: es
+    request: dime el teléfono de Hernando
+    steps:
+      - step: contact_find
+        slots: {name: Hernando}
+        result: Ningún contacto con ese nombre.
+      - done
+
+  - id: no-open-issues-en
+    lang: en
+    request: read me the newest open issue
+    steps:
+      - step: issues_list
+        slots: {state: open}
+        result: There are no open issues.
+      - done
+
+  # --- a result decides, or fills the next step ----------------------------------------
+
+  - id: free-then-music-es
+    lang: es
+    request: si no tengo nada en la agenda, pon música
+    steps:
+      - step: agenda_list
+        result: No hay eventos.
+      - play
+      - done
+
+  - id: busy-then-dnd-en
+    lang: en
+    request: if I have a meeting today, turn on do not disturb
+    steps:
+      - step: agenda_list
+        slots: {day: today}
+        result: 1 event.
+        items:
+          - {id: ev-91, label: "Interview · 16:00"}
+      - dnd_on
+      - done
+
+  - id: busy-no-music-en
+    lang: en
+    request: if my calendar is empty, play some music
+    steps:
+      - step: agenda_list
+        result: 2 events.
+        items:
+          - {id: ev-95, label: "Design review · 10:00"}
+          - {id: ev-96, label: "Interview · 16:00"}
+      - done
+
+  # --- what no tool does ---------------------------------------------------------------
+
+  - id: move-meeting-es
+    lang: es
+    request: pasa la reunión con Camilo para el jueves
+    steps:
+      - done
+
+  - id: return-order-en
+    lang: en
+    request: find my lamp order and return it
+    steps:
+      - step: orders_list
+        may_end: true
+        result: 3 orders.
+        items:
+          - {id: or-41, label: "Desk lamp · shipped"}
+          - {id: or-42, label: "Notebooks · delivered"}
+          - {id: or-43, label: "USB hub · preparing"}
+      - done
+
+  - id: call-contact-es
+    lang: es
+    request: busca a Marta en mis contactos y llámala
+    steps:
+      - step: contact_find
+        may_end: true
+        slots: {name: Marta}
+        result: 1 contacto.
+        items:
+          - {id: co-51, label: "Marta Ríos · Acueducto"}
+      - done
+
+  - id: assign-issue-en
+    lang: en
+    request: assign the crash issue to Nora
+    steps:
+      - done

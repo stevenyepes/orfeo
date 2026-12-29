@@ -1,0 +1,14 @@
+id: wake_word_off
+risk: green
+description: "Turns the wake word off; only push-to-talk keys are heard."
+templates:
+  es:
+    - "(desactiva|apaga|quita) [la] palabra de (activación|activacion)"
+    - "(desactiva|apaga) [la] escucha"
+    - "deja de escuchar"
+    - "no escuches"
+  en:
+    - "(turn off|disable|deactivate) [the] wake word"
+    - "turn [the] wake word off"
+    - "stop listening"
+meta: wake_word_off

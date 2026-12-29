@@ -1,0 +1,6 @@
+module qs.DCommon.Widgets
+DIcon 1.0 DIcon.qml
+StyledText 1.0 StyledText.qml
+DFlickable 1.0 DFlickable.qml
+DKeycap 1.0 DKeycap.qml
+DTooltipHost 1.0 DTooltipHost.qml

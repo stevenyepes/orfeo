@@ -1,0 +1,14 @@
+id: answer_close
+risk: green
+description: "Closes the answer panel or list panel on screen; changes nothing else."
+# Closes the answer panel, or the list panel (D-201), which only a UI has (D-094).
+# "Cierra eso" / "close it" stay window_close: the daemon cannot know whether the panel
+# is still open.
+templates:
+  es:
+    - "(cierra|cerrar|oculta|quita) (la respuesta|el panel de la respuesta|el panel de respuesta)"
+    - "(cierra|cerrar|oculta|quita) (el panel|la lista)"
+  en:
+    - "(close|hide|dismiss) the (answer|answer panel)"
+    - "(close|hide|dismiss) the (panel|list)"
+meta: answer_close

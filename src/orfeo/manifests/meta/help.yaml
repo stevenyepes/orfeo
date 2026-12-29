@@ -1,0 +1,13 @@
+id: help
+risk: green
+description: "Shows the cheat sheet of what can be said; changes nothing."
+templates:
+  es:
+    - "(qué|que) (puedo|se puede) decir"
+    - "(qué|que) (comandos|órdenes|ordenes) hay"
+    - "ayuda"
+  en:
+    - "what can i say"
+    - "what commands are there"
+    - "help"
+meta: help

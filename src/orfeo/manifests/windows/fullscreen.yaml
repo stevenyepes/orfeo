@@ -1,0 +1,14 @@
+id: fullscreen
+risk: green
+description: "Toggles fullscreen for the focused window."
+this_window: true
+templates:
+  es:
+    - "(pantalla completa|maximiza [la ventana|esto])"
+    - "(quita|sal de|salir de) [la] pantalla completa"
+  en:
+    - "[toggle] (fullscreen|full screen)"
+    - "maximize [the window|this]"
+    - "(exit|leave) [the] (fullscreen|full screen)"
+run: [hyprctl, dispatch, 'hl.dsp.window.fullscreen({{ mode = "fullscreen" }})']
+undo: [hyprctl, dispatch, 'hl.dsp.window.fullscreen({{ mode = "fullscreen" }})']

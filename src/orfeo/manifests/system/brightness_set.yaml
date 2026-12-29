@@ -1,0 +1,13 @@
+id: brightness_set
+risk: green
+description: "Sets the screen brightness to an exact percentage, 0 to 100."
+slots:
+  pct: {type: int, range: [0, 100]}
+templates:
+  es:
+    - "(pon|sube|baja|ajusta) el brillo (a|al) {pct} [por ciento]"
+    - "brillo [al] {pct} [por ciento]"
+  en:
+    - "(set|turn) [the] brightness to {pct} [percent]"
+    - "brightness [to] {pct} [percent]"
+run: [dms, ipc, call, brightness, set, "{pct}", ""]

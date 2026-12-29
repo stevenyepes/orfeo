@@ -1,0 +1,11 @@
+id: page_reload
+risk: green
+description: "Presses the browser's reload key in its window, reloading the current tab."
+templates:
+  es:
+    - "(recarga|recargar|recárgala|refresca|refrescar|refréscala|actualiza|actualizar) (la|esta) (página|pestaña|web)"
+    - "(recarga|recárgala|refresca|refréscala)"
+  en:
+    - "(reload|refresh) [the|this] (page|tab)"
+    - "(reload|refresh)"
+handler: orfeo.browser:page_reload

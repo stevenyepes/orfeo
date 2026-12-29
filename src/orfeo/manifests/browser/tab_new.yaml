@@ -1,0 +1,15 @@
+id: tab_new
+risk: green
+description: "Opens a new empty tab in the browser with its own key; loads no page."
+templates:
+  es:
+    - "(abre|ábreme|abrir|crea|crear|pon) [una] (pestaña|tab) nueva"
+    - "(abre|ábreme|abrir|crea|crear|pon) [una] nueva (pestaña|tab)"
+    - "(abre|ábreme|abrir|crea|crear|pon) una (pestaña|tab)"
+    - "nueva (pestaña|tab)"
+    - "(pestaña|tab) nueva"
+  en:
+    - "(open|create) [a] new tab"
+    - "(open|create) a tab"
+    - "new tab"
+handler: orfeo.browser:tab_new

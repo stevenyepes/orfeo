@@ -1,0 +1,22 @@
+id: brightness_step
+risk: green
+description: "Raises or lowers the screen brightness by 10 percent."
+slots:
+  dir:
+    type: choice
+    phrases:
+      es: {sube: increment, súbele: increment, aumenta: increment, baja: decrement, bájale: decrement, reduce: decrement}
+      en: {up: increment, down: decrement}
+templates:
+  es:
+    - "{dir} [un poco] el brillo [de la pantalla]"
+    - "brillo {dir}"
+  en:
+    - "turn [the] brightness {dir}"
+    - "turn {dir} the brightness"
+    - "brightness {dir}"
+run: [dms, ipc, call, brightness, "{dir}", "10", ""]
+undo:
+  argv: [dms, ipc, call, brightness, "{dir}", "10", ""]
+  inverse:
+    dir: {increment: decrement, decrement: increment}

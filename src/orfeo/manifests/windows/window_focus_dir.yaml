@@ -1,0 +1,20 @@
+id: window_focus_dir
+risk: green
+description: "Moves the focus to the neighbouring window left, right, up or down."
+slots:
+  dir:
+    type: choice
+    phrases:
+      es: {izquierda: l, derecha: r, arriba: u, abajo: d}
+      en: {left: l, right: r, up: u, down: d, above: u, below: d}
+templates:
+  es:
+    - "(ve|vete|pasa|cambia|salta) a la ventana de [la] {dir}"
+    - "(enfoca|selecciona) la ventana de [la] {dir}"
+    - "[(mueve|pasa|cambia)] [el] foco [(a|hacia)] [la] {dir}"
+  en:
+    - "(focus|go to|switch to|select) the {dir} window"
+    - "(focus|go to|switch to|select) the window (to the|on the) {dir}"
+    - "(focus|go to|switch to|select) the window {dir}"
+    - "[move] focus [to the] {dir}"
+run: [hyprctl, dispatch, 'hl.dsp.focus({{ direction = "{dir}" }})']

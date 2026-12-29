@@ -1,0 +1,46 @@
+# A mail kept as a to-do (D-200): "recuérdame ese correo mañana", the offer "Mañana:
+# «…»" on a listed thread, or "más tarde" with a thread in focus (later). The thread is
+# read with get_thread, which changes nothing in the mailbox: the to-do is Orfeo's. Its
+# title is the subject as the result gives it, never the body, and never what a model
+# wrote; it is someone else's text, said back quoted. It links to the latest message's
+# Message-ID, with the thread's id as a hint; a thread without one keeps no to-do. Due
+# at the time said, else tomorrow at nine; "deshaz" removes it.
+id: mail_later
+risk: yellow
+description: "Keeps one mail conversation as an Orfeo to-do titled by its subject, due at the time said or tomorrow at nine; changes nothing in the mailbox."
+slots:
+  thread: {type: ref, kind: mail.thread}
+  when: {type: date, optional: true, description: "when to be reminded of the mail; none when not said, which means tomorrow at nine"}
+# The thread in focus, named by a demonstrative and a noun (D-193): "más tarde" alone
+# is later's, which reaches this intent too.
+templates:
+  es:
+    - "(recuérdame|recuerdame) ese (correo|mensaje|email|mail) [más tarde|mas tarde|luego|después|despues|[para] {when}]"
+    - "(deja|déjame|dejame) ese (correo|mensaje|email|mail) para (más tarde|mas tarde|luego|después|despues|{when})"
+  en:
+    - "remind me about that (email|mail|message) [later|{when}]"
+    - "(snooze|postpone|put off) that (email|mail|message) [[until|till] {when}]"
+examples:
+  es:
+    - "recuérdame mañana el primer correo sin leer"
+    - "déjame el correo de Ana para el viernes"
+  en:
+    - "remind me about the first unread email tomorrow"
+    - "snooze Ana's email until friday"
+mcp:
+  tool: get_thread
+  args:
+    threadId: "{thread}"
+  result:
+    todo:
+      title: "{subject}"
+      link: {path: "messages[*]", each: "{headerMessageId}"}
+      kind: mail.thread
+acts_on: mail.thread
+role: later
+serves: [respond, decide, do]
+offer:
+  es: "Mañana: «{item}»"
+  en: "Tomorrow: «{item}»"
+verb: {es: Mañana, en: Tomorrow}
+say: {es: mañana, en: tomorrow}

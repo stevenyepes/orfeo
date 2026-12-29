@@ -1,0 +1,13 @@
+id: screen_off
+risk: yellow
+description: "Turns the monitors off (DPMS); the session keeps running and is not locked."
+templates:
+  es:
+    - "(apaga|apagar|apágame) [la|las] (pantalla|pantallas)"
+    - "(apaga|apagar|apágame) [el|los] (monitor|monitores)"
+  en:
+    - "(turn|switch) off the (screen|screens|monitor|monitors|display|displays)"
+    - "(turn|switch) the (screen|screens|monitor|monitors|display|displays) off"
+    - "(screen|screens|monitor|monitors|display|displays) off"
+run: [hyprctl, dispatch, 'hl.dsp.dpms({{ action = "disable" }})']
+undo: [hyprctl, dispatch, 'hl.dsp.dpms({{ action = "enable" }})']

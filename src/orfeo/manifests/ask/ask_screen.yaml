@@ -1,0 +1,31 @@
+id: ask_screen
+risk: green
+description: "Sends a screenshot of the focused window to the vision model and answers a question about what it shows; changes nothing."
+# A question about what is on screen: a screenshot of the focused window goes to the
+# vision model beside the whole utterance (D-111); the slot LLM routes other phrasings
+# here. "Haz una captura" / "take a screenshot" stay screenshot, which saves one.
+# "Mira la pantalla y …" / "look at the screen and …" start a plan (act, D-124) unless
+# what follows asks to be told ("dime", "tell me"): that reading leaves less free text,
+# so the template matcher takes it.
+slots:
+  question: {type: text, max_length: 300, description: "what is asked about the screen; not the words that point at it ('mira la pantalla')"}
+templates:
+  es:
+    - "qué (hay|ves|aparece|sale|se ve) en (la|mi|esta) (pantalla|ventana)"
+    - "qué (dice|pone) (la pantalla|mi pantalla|esta ventana|este error|este mensaje|este aviso|este diálogo)"
+    - "qué (significa|quiere decir) (este error|este mensaje|este aviso) [en (la|mi) pantalla]"
+    - "(describe|descríbeme|lee|léeme) (la pantalla|mi pantalla|esta ventana|lo que hay en (la|mi) pantalla)"
+    - "(mira|fíjate en|mirando) (la pantalla|mi pantalla|esta ventana|la ventana)[,] [y] (dime|explícame|cuéntame|descríbeme) {question}"
+    - "(fíjate en|mirando) (la pantalla|mi pantalla|esta ventana)[,] [y] {question}"
+    - "mira (mi pantalla|esta ventana)[,] [y] {question}"
+  en:
+    - "what's (on|in) (the|my) (screen|window)"
+    - "what is (on|in) (the|my|this) (screen|window)"
+    - "what do you see on (the|my) screen"
+    - "what does (the screen|my screen|this window|this error|this message|this dialog|this warning) say"
+    - "what does (this error|this message|this warning) mean [on (the|my) screen]"
+    - "(describe|read) (the screen|my screen|this window|what's on (the|my) screen)"
+    - "(look at|looking at) (the screen|my screen|this window|the window)[,] [and] (tell me|explain|describe) {question}"
+    - "looking at (the screen|my screen|this window)[,] [and] {question}"
+    - "look at (my screen|this window)[,] [and] {question}"
+meta: ask_screen

@@ -1,0 +1,19 @@
+id: session_auto_on
+# Red: in auto mode Claude Code's own classifier runs most tool calls unasked, so far
+# fewer reach "confirmo" (D-167). The session's agent starts again in it.
+risk: red
+description: "Restarts the voice session's Claude Code in auto mode, where its own classifier approves most tool calls; confirmed first."
+templates:
+  es:
+    - "(activa|activar|enciende|encender|pon|poner|usa|usar) [el] modo (auto|automático) [(en|a|de|para) [la] sesión] [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(cambia|cambiar|pasa|pasar) [la sesión] al modo (auto|automático) [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "modo (auto|automático) [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(enable|turn on|switch on|use|start) [the] auto mode [(for|in) [the] session] [(for|with|in) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(switch|change|go|put) [[the] session] to auto mode [(for|with|in) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "turn [the] auto mode on"
+    - "auto mode [on]"
+meta: session_auto_on
+ask:
+  es: "¿Reiniciar la sesión de Claude Code en modo auto?"
+  en: "Restart the Claude Code session in auto mode?"

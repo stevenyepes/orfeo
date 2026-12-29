@@ -1,0 +1,13 @@
+# The held form's fields filled so far, by name, never by value (D-226, F1b): "¿qué he
+# puesto?". Without a form held it says so.
+id: form_filled
+risk: green
+description: "Names the fields filled so far in the held form; changes nothing."
+templates:
+  es:
+    - "[y] (qué|que) (he puesto|he escrito|he rellenado|llevo puesto)"
+    - "(qué|que|cuáles|cuales) campos (he rellenado|llevo|he puesto)"
+  en:
+    - "[and] what (did I|have I) (fill|filled|put|write|written|typed) [in] [so far]"
+    - "which fields (did I fill|have I filled) [so far]"
+meta: form_filled

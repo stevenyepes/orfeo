@@ -1,0 +1,20 @@
+# Find the notes about what was said (D-200): "¿qué apunté sobre el router?". Reads the
+# vault's notes folders, not only where Orfeo writes, and says the best match and the
+# titles of the next. Idle without [notes] vault, as note_add is.
+id: note_search
+risk: green
+description: "Searches the notes in the [notes] vault for a query and lists the ones found; writes nothing."
+slots:
+  query: {type: text, max_length: 100, description: "the words to find in the notes; not the words asking to search them"}
+templates:
+  es:
+    - "(qué|que) (apunté|apunte|anoté|anote) (sobre|de|acerca de) {query}"
+    - "(busca|buscar) en (mis|las) notas [(sobre|de|acerca de)] {query}"
+    - "(qué|que) (tengo|hay) en (mis|las) notas (sobre|de|acerca de) {query}"
+    - "(qué|que) dicen (mis|las) notas (sobre|de|acerca de) {query}"
+  en:
+    - "what did i (note|write down|jot down) (about|on) {query}"
+    - "(search|check|look in) my notes (for|about|on) {query}"
+    - "what do my notes say about {query}"
+    - "find my notes (about|on) {query}"
+meta: note_search

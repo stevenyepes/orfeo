@@ -1,0 +1,59 @@
+# A conversation read and told (D-181): in a plan, after mail_unread, mail_search or
+# mail_recent listed it, "léeme el primero", "¿qué dice el de Ana?". The thread is
+# picked by number (D-178). Its latest message is read out as written, sender first,
+# its first words said and the whole of it shown (D-189), not retold by a model; it
+# is other people's text, so a value read there fills a later slot only once
+# confirmed aloud (D-123). Plain text, not the thread's JSON, which is mostly HTML
+# (D-182).
+id: mail_read
+risk: green
+description: "Reads one mail conversation by id and returns its latest message as written, sender first; leaves it unread."
+slots:
+  thread: {type: ref, kind: mail.thread}
+# The thread last read or picked, named by a demonstrative and a noun (D-193): "léelo"
+# alone is answer_say's.
+templates:
+  es:
+    - "(léeme|leeme|lee) ese (correo|mensaje|email|mail)"
+    - "(qué|que) dice ese (correo|mensaje|email|mail)"
+  en:
+    - "read [me] that (email|mail|message)"
+    - "what does that (email|mail|message) say"
+examples:
+  es:
+    - "léeme el primer correo sin leer"
+    - "¿qué dice el correo de Ana sobre el contrato?"
+    - "resúmeme el último correo que me llegó"
+  en:
+    - "read me the first unread email"
+    - "what does Ana's email about the contract say?"
+    - "summarize the last email I got"
+mcp:
+  tool: get_thread
+  args:
+    threadId: "{thread}"
+  result:
+    answer: read
+    text:
+      path: "messages[*]"
+      each: "{from.0.name}: {body}"
+      html: [body]
+      last: 1
+    # What the reader reads of an unread thread (D-196): its latest message's sender
+    # and how its text begins, cut to 300 characters. The body made plain, not the
+    # snippet, which Mailspring leaves empty (D-198). get_thread leaves it unread.
+    glance:
+      path: "messages[*]"
+      each: "{from.0.name}: {body}"
+      html: [body]
+      last: 1
+    external: true
+acts_on: mail.thread
+role: read
+serves: [respond, decide, do, attend, read]
+offer:
+  es: "Léeme «{item}»"
+  en: "Read me «{item}»"
+# «Léelo» alone is answer_say's: a picked item is opened (D-201).
+verb: {es: Ábrelo, en: Open}
+say: {es: ábrelo, en: open it}

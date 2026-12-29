@@ -1,0 +1,13 @@
+id: screen_on
+risk: green
+description: "Turns the monitors back on (DPMS)."
+templates:
+  es:
+    - "(enciende|encender|enciéndeme|prende|prender|despierta) [la|las] (pantalla|pantallas)"
+    - "(enciende|encender|enciéndeme|prende|prender|despierta) [el|los] (monitor|monitores)"
+  en:
+    - "(turn|switch) on the (screen|screens|monitor|monitors|display|displays)"
+    - "(turn|switch) the (screen|screens|monitor|monitors|display|displays) on"
+    - "wake [up] the (screen|screens|monitor|monitors|display|displays)"
+    - "(screen|screens|monitor|monitors|display|displays) on"
+run: [hyprctl, dispatch, 'hl.dsp.dpms({{ action = "enable" }})']

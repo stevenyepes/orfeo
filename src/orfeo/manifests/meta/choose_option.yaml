@@ -1,0 +1,43 @@
+id: choose_option
+risk: green
+description: "Picks an option by its number: one of two readings offered, an option of a coding agent's question, or an item of the last listing."
+slots:
+  option:
+    type: choice
+    # Three and four name an option of the coding agent's questions (D-168); with no
+    # choice or question open, a number picks a listed item, up to the 20 a listing
+    # numbers (D-201).
+    values: {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "11": "11", "12": "12", "13": "13", "14": "14", "15": "15", "16": "16", "17": "17", "18": "18", "19": "19", "20": "20"}
+    phrases:
+      es:
+        {uno: "1", una: "1", primero: "1", primera: "1", dos: "2", segundo: "2", segunda: "2",
+         tres: "3", tercero: "3", tercera: "3", cuatro: "4", cuarto: "4", cuarta: "4",
+         cinco: "5", quinto: "5", quinta: "5", seis: "6", sexto: "6", sexta: "6",
+         siete: "7", "séptimo": "7", "séptima": "7", septimo: "7", septima: "7",
+         ocho: "8", octavo: "8", octava: "8", nueve: "9", noveno: "9", novena: "9",
+         diez: "10", "décimo": "10", "décima": "10", decimo: "10", decima: "10",
+         once: "11", doce: "12", trece: "13", catorce: "14", quince: "15",
+         "dieciséis": "16", dieciseis: "16", diecisiete: "17", dieciocho: "18",
+         diecinueve: "19", veinte: "20"}
+      en:
+        {one: "1", first: "1", two: "2", second: "2", three: "3", third: "3", four: "4",
+         fourth: "4", five: "5", fifth: "5", six: "6", sixth: "6", seven: "7",
+         seventh: "7", eight: "8", eighth: "8", nine: "9", ninth: "9", ten: "10",
+         tenth: "10", eleven: "11", eleventh: "11", twelve: "12", twelfth: "12",
+         thirteen: "13", fourteen: "14", fifteen: "15", sixteen: "16", seventeen: "17",
+         eighteen: "18", nineteen: "19", twenty: "20"}
+templates:
+  # The first of each is how a listing says to pick its item, "la tres" (D-201).
+  es:
+    - "(la|el) {option}"
+    - "[(el|la)] [(opción|número)] {option}"
+    - "[(el|la)] {option} opción"
+    - "(elijo|escojo|quiero|prefiero|elige|escoge) [(el|la)] [(opción|número)] {option}"
+    - "(elijo|escojo|quiero|prefiero|elige|escoge) [(el|la)] {option} opción"
+  en:
+    - "number {option}"
+    - "[the] [(option|number)] {option} [one]"
+    - "[the] {option} option"
+    - "(choose|pick|take|i choose|i pick|i'll take|i want) [the] [(option|number)] {option} [one]"
+    - "(choose|pick|take|i choose|i pick|i'll take|i want) [the] {option} option"
+meta: choose_option

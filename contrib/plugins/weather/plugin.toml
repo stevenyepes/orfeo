@@ -1,0 +1,13 @@
+# The weather (D-156): current conditions and a forecast from Open-Meteo, wttr.in when
+# it fails. Runs only if config.toml enables this directory and lets plugins reach the
+# cloud; see README.md.
+name = "weather"
+
+[handler]
+command = ["python3", "handler.py"]
+timeout_seconds = 5
+
+# The place said, or the configured home, goes to Open-Meteo, Nominatim and wttr.in
+# (D-134, D-159).
+[network]
+reaches = "cloud"

@@ -1,0 +1,128 @@
+# What one unit of a currency is worth in another (D-157): "¿a cómo está el dólar?",
+# "TRM de mañana", "how much is the euro in pesos?". Without a "to" currency, the
+# home currency of [plugins.config.currency] (COP unless set). Anything with pesos
+# goes through the official TRM. The Peruvian sol is "sol peruano" here, never "sol"
+# alone, which is also the sun: "¿cómo está el sol hoy?" (D-160).
+id: currency_rate
+risk: green
+description: "Gives what one unit of a currency is worth in another, the home currency if none is said, today or tomorrow; pesos use the official TRM."
+slots:
+  currency: &currency
+    description: "the currency whose worth is asked"
+    type: choice
+    phrases:
+      es:
+        dólar: USD
+        dólares: USD
+        dólar estadounidense: USD
+        dólares estadounidenses: USD
+        dólar americano: USD
+        dólares americanos: USD
+        euro: EUR
+        euros: EUR
+        peso: COP
+        pesos: COP
+        peso colombiano: COP
+        pesos colombianos: COP
+        libra: GBP
+        libras: GBP
+        libra esterlina: GBP
+        libras esterlinas: GBP
+        yen: JPY
+        yenes: JPY
+        real: BRL
+        reales: BRL
+        real brasileño: BRL
+        reales brasileños: BRL
+        peso mexicano: MXN
+        pesos mexicanos: MXN
+        dólar canadiense: CAD
+        dólares canadienses: CAD
+        franco suizo: CHF
+        francos suizos: CHF
+        yuan: CNY
+        yuanes: CNY
+        dólar australiano: AUD
+        dólares australianos: AUD
+        peso chileno: CLP
+        pesos chilenos: CLP
+        sol peruano: PEN
+        soles peruanos: PEN
+      en:
+        dollar: USD
+        dollars: USD
+        us dollar: USD
+        us dollars: USD
+        american dollar: USD
+        american dollars: USD
+        euro: EUR
+        euros: EUR
+        peso: COP
+        pesos: COP
+        colombian peso: COP
+        colombian pesos: COP
+        pound: GBP
+        pounds: GBP
+        pound sterling: GBP
+        pounds sterling: GBP
+        british pound: GBP
+        british pounds: GBP
+        yen: JPY
+        real: BRL
+        reais: BRL
+        reals: BRL
+        brazilian real: BRL
+        brazilian reais: BRL
+        mexican peso: MXN
+        mexican pesos: MXN
+        canadian dollar: CAD
+        canadian dollars: CAD
+        swiss franc: CHF
+        swiss francs: CHF
+        yuan: CNY
+        australian dollar: AUD
+        australian dollars: AUD
+        chilean peso: CLP
+        chilean pesos: CLP
+        peruvian sol: PEN
+        peruvian soles: PEN
+  target: {<<: *currency, description: "the currency it is priced in; none when not said, which means the home currency"}
+  day:
+    type: choice
+    phrases:
+      es: {hoy: today, mañana: tomorrow}
+      en: {today: today, "today's": today, tomorrow: tomorrow, "tomorrow's": tomorrow}
+templates:
+  es:
+    - "(a cómo|cómo|en cuánto|a cuánto) (está|esta|va|anda|quedó|cerró|estará|va a estar) (el|la) {currency} [{day}] [(en|a) {target}] [{day}]"
+    - "(cuál es|dime|dame) (el precio|el valor|la tasa de cambio|el cambio|la cotización) (del|de la) {currency} [{day}] [(en|a) {target}] [{day}]"
+    - "(precio|valor|tasa de cambio|cotización) (del|de la) {currency} [{day}] [(en|a) {target}]"
+    - "(cuánto|cuántos|cuántas) {target} (es|son|vale|cuesta|valen|cuestan) (un|una) {currency} [{day}]"
+    - "(cuánto|cuánta plata) (vale|cuesta|está) (el|la|un|una) {currency} [{day}] [(en|a) {target}] [{day}]"
+    - "(cuál es|cuál será|dime|dame|cómo está|a cómo está|de cuánto es) la (trm|TRM|tasa representativa del mercado|tasa representativa) [(de|para) {day}]"
+    - "[la] (trm|TRM|tasa representativa del mercado) [(de|para) {day}]"
+  en:
+    - "(how much is|what's|what is|how's|how is) the {currency} [{day}] [(in|to) {target}] [{day}]"
+    - "(what's|what is) the {currency} (worth|at|trading at) [{day}] [(in|to) {target}] [{day}]"
+    - "(what's|what is) the [{day}] {currency} [to {target}] [exchange] rate [{day}]"
+    - "[the] [{day}] {currency} to {target} [exchange] rate [{day}]"
+    - "(what's|what is) the [exchange] rate (of|for) the {currency} [(in|to) {target}] [{day}]"
+    - "how many {target} (is|are|for|per|to) (a|one) {currency} [{day}]"
+    - "(what's|what is|what will be|tell me) (the TRM|the trm|{day} TRM|{day} trm) [(for|of) {day}]"
+    - "[{day}] (TRM|trm) [(for|of) {day}]"
+examples:
+  es:
+    - "¿a cómo está el dólar?"
+    - "¿cuál es la TRM de hoy?"
+    - "TRM de mañana"
+    - "¿en cuánto cerró el euro?"
+    - "¿cuántos pesos vale un dólar hoy?"
+    - "¿a cómo está la libra en dólares?"
+  en:
+    - "how much is the euro in pesos?"
+    - "what's the dollar at today?"
+    - "what's tomorrow's TRM?"
+    - "what's the exchange rate for the pound in dollars?"
+    - "how many pesos is one dollar?"
+handler: currency:rate
+answers: true

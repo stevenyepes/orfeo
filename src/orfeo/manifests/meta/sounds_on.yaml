@@ -1,0 +1,16 @@
+id: sounds_on
+risk: green
+description: "Turns Orfeo's own earcons back on; the system sound is unchanged."
+# Orfeo's earcons over the profile's `earcons`, remembered in state.toml (D-142). Always
+# "los sonidos" / "the sounds", plural: "activa el sonido" and "unmute the sound" are
+# the system's mute.
+templates:
+  es:
+    - "activa los sonidos"
+    - "(enciende|pon) los (sonidos|pitidos) [de orfeo]"
+    - "activa los (sonidos de orfeo|pitidos [de orfeo])"
+  en:
+    - "turn the sounds on"
+    - "(turn on|enable|activate|unmute) [the] (sounds|beeps|earcons)"
+    - "turn (sounds|beeps|earcons|the beeps|the earcons) on"
+meta: sounds_on

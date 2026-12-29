@@ -1,0 +1,22 @@
+# Stop a to-do from repeating (D-208): it is closed, kept as stopped. Reached by a
+# demonstrative, on the to-do last listed alone, picked, rung or acted on (D-193), as
+# todo_done is. A to-do that does not repeat is refused, saying so. "Deshaz" opens it
+# again, still repeating.
+id: todo_stop
+risk: green
+description: "Stops a recurring to-do from repeating and closes it."
+slots:
+  todo: {type: ref, kind: todo.item}
+templates:
+  es:
+    - "(deja|para) de (repetir|recordarme) ese pendiente"
+    - "ya no (repitas|me recuerdes) ese pendiente"
+    - "ya no me lo (recuerdes|repitas)"
+    - "(deja|para) de (repetirlo|recordármelo|recordarmelo)"
+    - "que ya no se repita"
+  en:
+    - "stop repeating (that|this) (to-do|todo|task)"
+    - "stop reminding me (about|of) (that|this) (to-do|todo|task)"
+    - "stop repeating (it|that)"
+    - "(stop reminding me|don't remind me) (about|of) (it|that) [again|anymore|any more]"
+meta: todo_stop

@@ -1,0 +1,49 @@
+# Whether it will rain (D-156): "¿va a llover mañana en Cali?", "is it raining in
+# Bogotá?". Without a day it is today; without a place, the configured home.
+id: weather_rain
+risk: green
+description: "Says whether it will rain, or is raining, on a day at a place or the configured home, with the chance of rain."
+slots:
+  day:
+    type: choice
+    phrases:
+      es: {ahora: now, ahorita: now, ya: now, en este momento: now, hoy: today, mañana: tomorrow, pasado mañana: day_after, el lunes: monday, lunes: monday, el martes: tuesday, martes: tuesday, el miércoles: wednesday, miércoles: wednesday, el jueves: thursday, jueves: thursday, el viernes: friday, viernes: friday, el sábado: saturday, sábado: saturday, el domingo: sunday, domingo: sunday}
+      en: {now: now, right now: now, today: today, tomorrow: tomorrow, the day after tomorrow: day_after, day after tomorrow: day_after, monday: monday, on monday: monday, tuesday: tuesday, on tuesday: tuesday, wednesday: wednesday, on wednesday: wednesday, thursday: thursday, on thursday: thursday, friday: friday, on friday: friday, saturday: saturday, on saturday: saturday, sunday: sunday, on sunday: sunday}
+  place: {type: text, max_length: 100, description: "the place named; none when not said, which means the configured home; never the day"}
+templates:
+  es:
+    - "(va a|irá a) llover [{day}] [en {place}]"
+    - "(va a|irá a) llover en {place} {day}"
+    - "(lloverá|llueve) [{day}] [en {place}]"
+    - "(lloverá|llueve) en {place} {day}"
+    - "(está|esta) lloviendo en {place}"
+    - "(está|esta) lloviendo en {place} {day}"
+    - "(hay|habrá) (probabilidad|posibilidad) de lluvia [{day}] [en {place}]"
+    - "(hay|habrá) (probabilidad|posibilidad) de lluvia en {place} {day}"
+    - "(necesito|debo llevar) (paraguas|sombrilla) [{day}] [en {place}]"
+    - "(necesito|debo llevar) (paraguas|sombrilla) en {place} {day}"
+  en:
+    - "(will it|is it going to|is it gonna|does it) rain [{day}] [in {place}]"
+    - "(will it|is it going to|is it gonna) rain in {place} {day}"
+    - "is it raining in {place}"
+    - "is it raining in {place} {day}"
+    - "(is there|will there be) (a chance of|any) rain [{day}] [in {place}]"
+    - "(is there|will there be) (a chance of|any) rain in {place} {day}"
+    - "do i need an umbrella [{day}] [in {place}]"
+    - "do i need an umbrella in {place} {day}"
+examples:
+  es:
+    - "¿va a llover mañana en Cali?"
+    - "¿está lloviendo en Bogotá?"
+    - "¿llueve hoy en Medellín?"
+    - "¿necesito paraguas el viernes?"
+    - "¿cuál es la probabilidad de lluvia pasado mañana?"
+    - "¿será que llueve esta tarde?"
+  en:
+    - "will it rain tomorrow in Cali?"
+    - "is it raining in Bogotá right now?"
+    - "do I need an umbrella today?"
+    - "what's the chance of rain on Friday?"
+    - "is it going to rain the day after tomorrow in Medellín?"
+handler: weather:rain
+answers: true

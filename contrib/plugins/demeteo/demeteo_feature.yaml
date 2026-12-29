@@ -1,0 +1,46 @@
+# One feature and its steps (D-181), picked in a plan from demeteo_features: "¿cómo va
+# la de exportar CSV?". Each step is an item a later step may pick: why it failed
+# (demeteo_failure) or a retry (demeteo_retry).
+id: demeteo_feature
+risk: green
+description: "Reads one Demeteo feature by id from Demeteo's stored state: its status and its steps, each with its status, as items."
+slots:
+  feature: {type: ref, kind: demeteo.feature}
+# The feature last read or picked (D-193).
+templates:
+  es:
+    - "(cómo|como) va esa feature"
+    - "(en qué|en que) paso va esa feature"
+  en:
+    - "how is that feature (going|doing)"
+    - "which step is that feature on"
+examples:
+  es:
+    - "¿cómo va la feature de exportar CSV en Demeteo?"
+    - "¿en qué paso va la feature del historial?"
+  en:
+    - "how is the CSV export feature doing in Demeteo?"
+    - "which step is the history feature on?"
+mcp:
+  tool: get_feature
+  args:
+    feature_id: "{feature}"
+  result:
+    items:
+      path: "steps[*]"
+      id: id
+      label: "{step_id}: {status}"
+      kind: demeteo.step
+      need: {field: status, values: {failed: do, interrupted: do, awaiting_gate: decide}, otherwise: none}
+    reply:
+      es: "{feature.title}: {feature.status}; {count} pasos."
+      en: "{feature.title}: {feature.status}; {count} steps."
+    external: true
+acts_on: demeteo.feature
+role: read
+serves: [do, read, none]
+offer:
+  es: "¿Cómo va «{item}»?"
+  en: "How is «{item}» going?"
+verb: {es: Ábrela, en: Open}
+say: {es: ábrela, en: open it}

@@ -1,0 +1,13 @@
+id: window_pin
+risk: green
+description: "Toggles pinning the focused floating window to all workspaces."
+this_window: true
+templates:
+  es:
+    - "(fija|ancla|desfija|desancla) (la ventana|esto|esta ventana|eso)"
+    - "(fija|ancla) (la ventana|esto|esta ventana) en todos los (workspaces|escritorios)"
+  en:
+    - "(pin|unpin) (the window|this|this window|it)"
+    - "pin (the window|this|this window|it) to all workspaces"
+run: [hyprctl, dispatch, "hl.dsp.window.pin()"]
+undo: [hyprctl, dispatch, "hl.dsp.window.pin()"]

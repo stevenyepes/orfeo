@@ -1,0 +1,13 @@
+id: overview
+risk: green
+description: "Opens or closes the desktop overview of all workspaces and windows."
+templates:
+  es:
+    - "[(abre|muestra|cierra|alterna)] [la] vista general"
+    - "[(abre|muestra|cierra|alterna)] [el] overview"
+    - "(muestra|enséñame) (todos los escritorios|todas las ventanas)"
+  en:
+    - "[(toggle|show|open|close)] [the] overview"
+    - "show [me] all [the] (workspaces|windows|desktops)"
+run: [dms, ipc, call, hypr, toggleOverview]
+undo: [dms, ipc, call, hypr, toggleOverview]

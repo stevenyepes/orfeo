@@ -1,0 +1,26 @@
+# Lets the demo intents' handlers run (D-119). Orfeo runs `command` (argv, never a
+# shell) in this directory, once per match: the match as JSON on stdin, one JSON answer
+# on stdout (a reply may name its "sources", D-154). Its code runs only if config.toml
+# names this directory:
+#   [plugins]
+#   enabled = ["/path/to/orfeo/contrib/demo-plugin"]
+# and its handlers are given [plugins.config.demo] as "settings" (D-153). A plugin that
+# needs an API key declares the settings that hold one (D-161), which config.toml then
+# gives only as a reference ("secret:attribute=value" or "env:VAR"), resolved for it:
+#   [settings]
+#   secrets = ["api_key"]
+# A plugin with dependencies points `command` at its own venv instead, e.g.
+# [".venv/bin/python", "handler.py"].
+name = "demo"
+
+[handler]
+command = ["python3", "handler.py"]
+timeout_seconds = 5
+
+# Where its handlers send what they are given (D-134): "local" (this machine; the
+# default when the table is left out), "lan" or "cloud", held to
+# [privacy] max_trust.plugin. `sends` names any other data kind a handler reads on its
+# own and sends on, each held to its own cap. A declaration, not a sandbox: enabling
+# this directory is what trusts its code to keep to it.
+[network]
+reaches = "local"

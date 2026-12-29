@@ -1,0 +1,12 @@
+id: cancel
+risk: green
+description: "Cancels what is waiting, such as a held confirmation or a running turn; runs nothing."
+templates:
+  es:
+    - "no"
+    - "(cancela|cancelar|cancélalo|déjalo|olvídalo)"
+    - "no (lo hagas|hagas nada)"
+  en:
+    - "(no|nope|cancel|stop|never mind|forget it)"
+    - "(don't|do not) [do it]"
+meta: cancel

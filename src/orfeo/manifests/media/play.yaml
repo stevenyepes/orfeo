@@ -1,0 +1,14 @@
+id: play
+risk: green
+description: "Starts or resumes playback in the active media player."
+templates:
+  es:
+    - "(play|dale play|dale al play|reanuda|continúa|quita la pausa)"
+    - "(reanuda|continúa|reproduce) [la] (música|canción|reproducción)"
+    - "pon [la] música"
+  en:
+    - "(play|resume|unpause) [the] [music|song|playback]"
+    - "(continue|keep) playing"
+    - "continue the (music|song|playback)"
+run: [playerctl, play]
+undo: [playerctl, pause]

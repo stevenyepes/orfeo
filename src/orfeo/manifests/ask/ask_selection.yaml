@@ -1,0 +1,34 @@
+id: ask_selection
+risk: green
+description: "Sends the selected text to the agent model with a question about it (its meaning, a translation) and shows the answer; not the clipboard."
+# A question about the selected text: the primary selection, read as it is, goes to the
+# agent model beside the whole utterance (D-111). Nothing is typed: "corrige esto" /
+# "fix this" rewrite it (dictate_edit), "está bien escrito esto" only answers.
+# "Explícame esto mejor" / "explain this better" are ask_more's. "Sobre lo
+# seleccionado, …" / "about the selection, …" take any question: how the app's chat
+# sends a typed one with the selection (D-215).
+templates:
+  es:
+    - "[y] qué (significa|quiere decir) (esto|lo seleccionado|la selección|el texto seleccionado|lo que he seleccionado|este texto|esta palabra|esta frase|esta expresión)"
+    - "(explícame|explica|explícanos) (lo seleccionado|la selección|el texto seleccionado|lo que he seleccionado|este texto|esta palabra|esta frase|esta expresión)"
+    - "de qué (va|trata) (lo seleccionado|la selección|el texto seleccionado|este texto)"
+    - "(está bien escrito|es correcto|está bien|tiene faltas) (esto|lo seleccionado|la selección|el texto seleccionado|este texto)"
+    - "cómo se (dice|traduce) (esto|lo seleccionado|la selección|esta palabra|esta frase) (en|al) {lang}"
+    - "(sobre|acerca de|respecto a) (lo seleccionado|la selección|el texto seleccionado)[,] {question}"
+  en:
+    - "what (does|do) (this|the selection|the selected text|what i selected|this text|this word|this phrase|these words) mean"
+    - "what's the meaning of (this|the selection|the selected text|this word|this phrase)"
+    - "explain (the selection|the selected text|what i selected|what i've selected|this text|this word|this phrase)"
+    - "what is (the selection|the selected text|this text) about"
+    - "is (the selection|the selected text|this text) (correct|right|spelled right|well written)"
+    - "how do (you|i) say (this|the selection|this word|this phrase) in {lang}"
+    - "(about|regarding) (the selection|the selected text|what i selected)[,] {question}"
+slots:
+  question: {type: text, max_length: 300, description: "what is asked about the selected text; not the words that point at the selection"}
+  lang:
+    description: "the language to translate the selected text into"
+    type: choice
+    phrases:
+      es: {inglés: en, español: es, castellano: es, francés: fr, alemán: de, portugués: pt, italiano: it}
+      en: {english: en, spanish: es, french: fr, german: de, portuguese: pt, italian: it}
+meta: ask_selection

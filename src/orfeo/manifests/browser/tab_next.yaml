@@ -1,0 +1,10 @@
+id: tab_next
+risk: green
+description: "Switches the browser to the next tab with its own key."
+templates:
+  es:
+    - "[(ve|vete|pasa|cambia|salta) a la] (siguiente|próxima) (pestaña|tab)"
+    - "[(ve|vete|pasa|cambia|salta) a la] (pestaña|tab) siguiente"
+  en:
+    - "[(go|switch|move|jump) to] [the] next tab"
+handler: orfeo.browser:tab_next

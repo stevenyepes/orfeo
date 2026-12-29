@@ -1,0 +1,14 @@
+# Send the held form (D-226, F1b): its "Enviar" or "Send" control pressed through
+# press_control's hold, whose question also names the fields filled. While a form is
+# held, press_enter's "envíalo" / "send it" means this too: Return in a mail's body is a
+# new line. Without a form held it sends nothing and says so.
+id: form_submit
+risk: yellow
+description: "Presses the held form's send button, such as a mail's Send, always after confirmation."
+templates:
+  es:
+    - "(envía|envia|manda) el (formulario|correo|email|mail)"
+  en:
+    - "(send|submit) the (form|email|mail)"
+    - "submit [it]"
+meta: form_submit

@@ -1,0 +1,48 @@
+# A feature started in Demeteo (D-181), spending money and agent time: red, confirmed
+# aloud with the call whole. Reached only in a plan, after demeteo_projects listed the
+# project: "en Demeteo, arranca en Orfeo una feature para exportar el historial a CSV".
+# The workflow is one of Demeteo's starters, which every install seeds under these ids;
+# no tool lists workflows, and a second id from another list could not be picked in the
+# same plan (D-178). Placement, caps and attachments are left out: the project's own
+# compute, and its run shape.
+id: demeteo_start
+risk: red
+asked_by:
+  es: [arranc, lanz, empie, empez, inici, comienz, comenz, crea]
+  en: [start, launch, begin, kick, create]
+description: "Starts a new feature run in one Demeteo project from a starter workflow, with a title and a description; spends money and agent time."
+slots:
+  project: {type: ref, kind: demeteo.project}
+  workflow:
+    description: "the kind of work the run does: a feature, a bug fix, a refactor or docs"
+    type: choice
+    phrases:
+      es: {feature: wf-starter-standard, funcionalidad: wf-starter-standard, bug: wf-starter-bugfix, arreglo: wf-starter-bugfix, refactor: wf-starter-refactor, refactorización: wf-starter-refactor, documentación: wf-starter-docs-update, docs: wf-starter-docs-update}
+      en: {feature: wf-starter-standard, bug: wf-starter-bugfix, bugfix: wf-starter-bugfix, fix: wf-starter-bugfix, refactor: wf-starter-refactor, docs: wf-starter-docs-update, documentation: wf-starter-docs-update}
+  title: {type: text, max_length: 100, description: "a short name for the work, a few words; never the project's name"}
+  description: {type: text, max_length: 500, description: "what the work should do, in full, as asked; never the project's name or the kind of work"}
+examples:
+  es:
+    - "en Demeteo, arranca en el proyecto Orfeo una feature para exportar el historial a CSV"
+    - "lanza en Demeteo un arreglo en Orfeo: el wake word no se apaga al grabar"
+  en:
+    - "in Demeteo, start a feature in the Orfeo project to export the history as CSV"
+    - "start a bugfix in Orfeo on Demeteo: the wake word stays on while recording"
+mcp:
+  tool: start_feature
+  args:
+    project_id: "{project}"
+    workflow_id: "{workflow}"
+    title: "{title}"
+    description: "{description}"
+  result:
+    reply:
+      es: "Arrancó «{title}»: {status}."
+      en: "Started «{title}»: {status}."
+    external: true
+acts_on: demeteo.project
+role: start
+serves: [do]
+ask:
+  es: "¿Arrancar «{title}» en «{project}»?"
+  en: "Start «{title}» in «{project}»?"

@@ -1,0 +1,17 @@
+id: press_enter
+# Return as it is, even in a chat app where a dictated line break is Shift+Return
+# (D-101): it sends. Yellow: in a terminal it runs the line, and a message sent cannot
+# be unsent. Pressed through the dictation's typer, so wtype is no new program (D-104).
+risk: yellow
+description: "Presses Return in the focused window, which sends a chat message or runs a terminal line; types no text."
+templates:
+  es:
+    - "(envía|envia|manda) [el] mensaje"
+    - "(envía|envia|enviar|envíalo|envialo|mándalo|mandalo)"
+    - "(presiona|pulsa|aprieta|dale|da) [a|al] (enter|intro)"
+    - "intro"
+  en:
+    - "(press|hit) (enter|return)"
+    - "send (it|the message)"
+    - "send"
+meta: press_enter

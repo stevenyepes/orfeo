@@ -1,0 +1,40 @@
+# One feature's run read again from the machine it runs on (D-181), picked in a plan:
+# "actualiza la feature del historial en Demeteo". Demeteo only refreshes a detached
+# run while someone looks at it; this asks its runner now. It writes only what that
+# refresh writes unasked, so Demeteo prices it `read`. Its steps are items, as
+# demeteo_feature's.
+id: demeteo_refresh
+risk: green
+description: "Asks the machine running one Demeteo feature for its current state, then returns its status and steps as items, like demeteo_feature."
+slots:
+  feature: {type: ref, kind: demeteo.feature}
+examples:
+  es:
+    - "actualiza el estado de la feature del historial en Demeteo"
+    - "pregúntale a la máquina remota cómo va la feature de exportar CSV"
+  en:
+    - "refresh the history feature's run in Demeteo"
+    - "ask the remote machine how the CSV export feature is doing"
+mcp:
+  tool: refresh_run
+  args:
+    feature_id: "{feature}"
+  result:
+    items:
+      path: "steps[*]"
+      id: id
+      label: "{step_id}: {status}"
+      kind: demeteo.step
+      need: {field: status, values: {failed: do, interrupted: do, awaiting_gate: decide}, otherwise: none}
+    reply:
+      es: "{feature.title}: {feature.status}; {count} pasos."
+      en: "{feature.title}: {feature.status}; {count} steps."
+    external: true
+acts_on: demeteo.feature
+role: refresh
+serves: [do]
+offer:
+  es: "Actualiza «{item}»"
+  en: "Refresh «{item}»"
+verb: {es: Actualiza, en: Refresh}
+say: {es: actualízala, en: refresh it}

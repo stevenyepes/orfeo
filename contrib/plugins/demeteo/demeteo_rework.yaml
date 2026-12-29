@@ -1,0 +1,35 @@
+# A Standard pipeline's final gate sent back to fix what its critic found (D-181): red,
+# since the rework spends. Reached only in a plan, after demeteo_gates listed the gate:
+# "devuelve a corrección la feature del historial". Demeteo reads the critic's review
+# itself and takes no text, refuses any other gate, a PASS and a third rework; it never
+# approves a gate, and neither does Orfeo.
+id: demeteo_rework
+risk: red
+asked_by:
+  es: [devuel, devolv, corrig, corrij, correg, arregl]
+  en: [send, fix, rework, redo]
+description: "Sends one Demeteo gate back so the feature fixes what its critic's review found; spends money and agent time, and approves nothing."
+slots:
+  gate: {type: ref, kind: demeteo.gate}
+examples:
+  es:
+    - "devuelve a corrección la feature del historial en Demeteo, con lo que dijo la crítica"
+    - "que corrija lo que encontró el crítico en la feature de exportar CSV"
+  en:
+    - "send the history feature back to fix its critic review in Demeteo"
+    - "have the CSV export feature fix what the critic found"
+mcp:
+  tool: rework_from_critic
+  args:
+    step_execution_id: "{gate}"
+  result:
+    reply:
+      es: "Devuelta a corrección ({verdict}); quedan {reworks_remaining} reenvíos."
+      en: "Sent back to fix the critic's findings ({verdict}); {reworks_remaining} reworks left."
+    external: true
+acts_on: demeteo.gate
+role: rework
+serves: [decide]
+ask:
+  es: "¿Devolver «{gate}» a corrección con lo que dijo la crítica?"
+  en: "Send «{gate}» back to fix what the critic found?"

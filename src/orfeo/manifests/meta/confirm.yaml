@@ -1,0 +1,11 @@
+id: confirm
+risk: green
+description: "Confirms the action held for confirmation, which then runs."
+templates:
+  es:
+    - "(confirmo|sí|si|confirma|confírmalo|adelante|hazlo)"
+    - "(sí|si) (hazlo|confirmo|confirma|adelante)"
+  en:
+    - "(confirm|yes|yeah|yep|confirmed|go ahead|do it)"
+    - "yes (do it|confirm|go ahead)"
+meta: confirm

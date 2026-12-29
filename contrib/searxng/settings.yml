@@ -1,0 +1,70 @@
+# Orfeo's SearXNG: the defaults, plus what Orfeo's search adapter needs.
+# `mise run searxng-install` writes it to ~/.config/searxng/settings.yml with a fresh
+# secret_key in place of @SECRET_KEY@, and never overwrites one already there.
+use_default_settings:
+  engines:
+    # These three cannot load without general.contact_url, which is left unset: it
+    # would send a contact address to Wikimedia and OpenStreetMap with every query.
+    remove:
+      - wikipedia
+      - wikidata
+      - openstreetmap
+      # Onion search, which cannot load without a Tor proxy.
+      - ahmia
+      - torch
+
+general:
+  instance_name: "orfeo"
+
+search:
+  # 0 off, 1 moderate, 2 strict.
+  safe_search: 1
+  # json is the format Orfeo reads; html keeps the page usable in a browser.
+  formats:
+    - html
+    - json
+
+server:
+  base_url: "http://127.0.0.1:8888/"
+  secret_key: "@SECRET_KEY@"
+  # Published on loopback only, for one user: no bot detection, so no valkey either.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+# The general engines Orfeo's lookups reach, measured on 13 spoken queries, twice each,
+# in es-CO and en-US (D-130). Each is named, on or off, so an image bump that changes
+# SearXNG's defaults cannot change the set unnoticed.
+engines:
+  # On: answered all 26, on topic; "too many requests" after some 70 queries in half an
+  # hour, which yahoo covered.
+  - name: google cse
+    disabled: false
+  # On: answered all 26, on topic.
+  - name: yahoo
+    disabled: false
+  # Off: answered all 26, but a Russian company under Russian law, which gives the
+  # state access to its data; each query and this machine's IP would go there.
+  - name: yandex
+    disabled: true
+  # Off: CAPTCHA'd, on 2 of 26 here and repeatedly in live use.
+  - name: duckduckgo
+    disabled: true
+  # Off: answered, but off topic for 6 of the 13 queries (WhatsApp for Hyprland).
+  - name: bing
+    disabled: true
+  # Off: off topic for 7 of the 13 (pages sharing a word), empty for 2 of 26.
+  - name: mwmbl
+    disabled: true
+  # Off: "access denied" on 24 of 26.
+  - name: google
+    disabled: true
+  # Off: "access denied" on all 26.
+  - name: qwant
+    disabled: true
+  # Off: "too many requests" on 17 of 26, at one query every 20 seconds or so.
+  - name: brave
+    disabled: true
+  # Off: an HTTP error on all 26.
+  - name: yep
+    disabled: true

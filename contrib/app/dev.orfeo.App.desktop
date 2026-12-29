@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Orfeo
+GenericName=Voice control
+Comment=Orfeo's settings: models by profile, providers, plugins
+Comment[es]=Ajustes de Orfeo: modelos por perfil, proveedores, plugins
+Exec=orfeo app
+Icon=audio-input-microphone-symbolic
+Terminal=false
+Categories=Settings;Utility;
+Keywords=voice;speech;orfeo;voz;
+StartupNotify=true

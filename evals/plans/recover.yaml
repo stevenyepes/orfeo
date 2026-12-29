@@ -1,0 +1,335 @@
+# Held-out plans for `orfeo plan eval` (D-231): a step fails and another way works, or
+# nothing does. They only judge a prompt or a way of calling the model, so never read
+# their misses while writing one, and never quote them in a prompt. Written before L1
+# (docs/proposals/agent-loop.md) so that nothing is tuned against them.
+# The format is in docs/design.md, under the agent's plans; `fails:` is the reason a step
+# failed, told to the later turns as a live failure is. Every request is written for this
+# file, and its tools are unlike the other files' on purpose: calls, a knowledge base and a
+# wiki, memos, documents, a headset. `open_url`, `open_link`, `web_search` and `dnd_on` are the
+# catalog's. A step that fails is expected where a planner cannot know it will; a planner
+# that goes straight to the way that works is right too (`skipped`), and the turn after a
+# failure is scored as `recover`. Where no other way is left, the plan ends `cannot`
+# (scored as `done`), never the same step again.
+
+tools:
+  - id: call_join
+    risk: green
+    description: "Joins a meeting call, found by name, in the desktop call app."
+    slots:
+      meeting: {type: text, description: "the meeting's name alone, as said; never 'call', 'join' or the app"}
+    examples:
+      es: ["únete a la llamada de diseño"]
+      en: ["join the design call"]
+
+  - id: call_join_web
+    risk: green
+    description: "Joins a meeting call, found by name, in the web browser instead of the desktop app."
+    slots:
+      meeting: {type: text, description: "the meeting's name alone, as said; never 'call', 'join' or 'in the browser'"}
+    examples:
+      es: ["únete a la llamada de diseño desde el navegador"]
+      en: ["join the design call in the browser"]
+
+  - id: kb_search
+    lists: kb.page
+    risk: green
+    description: "Searches the team's knowledge base of documentation for the words given and lists the matching pages."
+    slots:
+      query: {type: text, description: "the words to find in the docs; never 'search' or the words that name the docs"}
+    examples:
+      es: ["busca en la documentación del equipo cómo pedir un portátil"]
+      en: ["search the team docs for the laptop request"]
+
+  - id: wiki_search
+    lists: kb.page
+    risk: green
+    description: "Searches the wiki for the words given and lists the matching pages; a separate source from the knowledge base."
+    slots:
+      query: {type: text, description: "the words to find in the wiki; never 'search' or 'the wiki'"}
+    examples:
+      es: ["busca en la wiki cómo pedir un portátil"]
+      en: ["search the wiki for the laptop request"]
+
+  - id: kb_read
+    risk: green
+    description: "Reads one knowledge-base or wiki page by id and returns its text."
+    slots:
+      page: {type: ref, kind: kb.page}
+    examples:
+      es: ["léeme esa página"]
+      en: ["read me that page"]
+
+  - id: memo_list
+    lists: memos.memo
+    risk: green
+    description: "Lists every memo, with no filter."
+    examples:
+      es: ["qué memos tengo"]
+      en: ["list my memos"]
+
+  - id: memo_read
+    risk: green
+    description: "Reads one memo by id and returns its text."
+    slots:
+      memo: {type: ref, kind: memos.memo}
+    examples:
+      es: ["léeme ese memo"]
+      en: ["read me that memo"]
+
+  - id: doc_recent
+    lists: docs.file
+    risk: green
+    description: "Lists the documents opened most recently, with no filter."
+    examples:
+      es: ["qué documentos abrí hace poco"]
+      en: ["which documents did I open lately"]
+
+  - id: doc_find
+    lists: docs.file
+    risk: green
+    description: "Searches documents by name and lists the matches."
+    slots:
+      name: {type: text, description: "the words of the document's name, as said; never 'document', 'find' or 'open'"}
+    examples:
+      es: ["busca el documento del inventario"]
+      en: ["find the inventory document"]
+
+  - id: doc_open
+    risk: green
+    description: "Opens one document by id in its app."
+    slots:
+      doc: {type: ref, kind: docs.file}
+    examples:
+      es: ["abre ese documento"]
+      en: ["open that document"]
+
+  - id: doc_print
+    risk: yellow
+    description: "Sends one document, by id, to the printer."
+    slots:
+      doc: {type: ref, kind: docs.file}
+    examples:
+      es: ["imprime ese documento"]
+      en: ["print that document"]
+
+  - id: headset_connect
+    risk: green
+    description: "Connects the headset already paired with this computer; pairs nothing new."
+    examples:
+      es: ["conecta los audífonos"]
+      en: ["connect my headset"]
+
+  - id: bt_pair
+    risk: yellow
+    description: "Pairs a new Bluetooth device, found by name, with this computer and connects it."
+    slots:
+      device: {type: text, description: "the device's name, as said; never 'pair' or 'bluetooth'"}
+    examples:
+      es: ["empareja el parlante del estudio por bluetooth"]
+      en: ["pair the studio speaker over bluetooth"]
+
+cases:
+  # --- a site by name that no search finds: search the web for it (D-233) -----------
+
+  - id: banrep-es
+    lang: es
+    request: abre la página del Banco de la República
+    steps:
+      - step: open_url
+        slots: {name: {contains: banco de la república}}
+        fails: "no result of a search for 'banco de la república' is a site by that name"
+      - step: web_search
+        slots: {query: {contains: banco de la república}}
+      - done
+
+  - id: hacker-news-dnd-en
+    lang: en
+    request: open the Hacker News website and turn on do not disturb
+    steps:
+      - step: open_url
+        slots: {name: {contains: hacker news}}
+        fails: "no result of a search for 'hacker news' is a site by that name"
+      - step: web_search
+        slots: {query: {contains: hacker news}}
+      - dnd_on
+      - done
+
+  # --- an app that is not installed: another way in -----------------------------------
+
+  - id: design-call-es
+    lang: es
+    request: únete a la llamada de revisión de diseño
+    steps:
+      - step: call_join
+        slots: {meeting: {contains: diseño}}
+        fails: Zoom no está instalado
+      - step: call_join_web
+        slots: {meeting: {contains: diseño}}
+      - done
+
+  - id: standup-call-en
+    lang: en
+    request: join the standup call
+    steps:
+      - step: call_join
+        slots: {meeting: {contains: standup}}
+        fails: Zoom is not installed
+      - step: call_join_web
+        slots: {meeting: {contains: standup}}
+      - done
+
+  # --- a search that times out: the other one answers ---------------------------------
+
+  - id: vpn-docs-en
+    lang: en
+    request: search the team docs for the vpn setup and read me the first result
+    steps:
+      - step: kb_search
+        slots: {query: {contains: vpn}}
+        fails: timed out after 5 s
+      - step: wiki_search
+        slots: {query: {contains: vpn}}
+        result: 2 pages.
+        items:
+          - {id: kb-11, label: "VPN setup on Linux"}
+          - {id: kb-12, label: "VPN: frequent questions"}
+      - step: kb_read
+        slots: {page: kb-11}
+        result: "VPN setup on Linux: install the client, import the profile, sign in."
+      - done
+
+  - id: vacation-docs-es
+    lang: es
+    request: busca en la documentación del equipo cómo se piden las vacaciones
+    steps:
+      - step: kb_search
+        slots: {query: {contains: vacaciones}}
+        fails: el servidor de documentación no respondió a tiempo
+      - step: wiki_search
+        slots: {query: {contains: vacaciones}}
+        result: "1 página: las vacaciones se piden en el portal de personal, 15 días antes."
+        items:
+          - {id: kb-21, label: "Vacaciones y permisos"}
+      - done
+
+  # --- a ref that no longer exists: list again, pick it anew --------------------------
+
+  - id: market-memo-es
+    lang: es
+    request: léeme el memo de la lista del mercado
+    steps:
+      - step: memo_list
+        result: 3 memos.
+        items:
+          - {id: me-31, label: "Ideas para el viaje"}
+          - {id: me-32, label: "Lista del mercado"}
+          - {id: me-33, label: "Claves del wifi de invitados"}
+      - step: memo_read
+        slots: {memo: me-32}
+        fails: that memo no longer exists
+      - step: memo_list
+        result: 3 memos.
+        items:
+          - {id: me-31, label: "Ideas para el viaje"}
+          - {id: me-34, label: "Lista del mercado"}
+          - {id: me-33, label: "Claves del wifi de invitados"}
+      - step: memo_read
+        slots: {memo: me-34}
+        result: "Lista del mercado: huevos, arroz, tomates, café."
+      - done
+
+  - id: budget-doc-en
+    lang: en
+    request: open the budget spreadsheet I had open earlier
+    steps:
+      - step: doc_recent
+        result: 3 documents.
+        items:
+          - {id: dc-41, label: "Budget 2027.ods"}
+          - {id: dc-42, label: "Trip notes.odt"}
+          - {id: dc-43, label: "Slides for Monday.odp"}
+      - step: doc_open
+        slots: {doc: dc-41}
+        fails: "no such file: it was moved or deleted"
+      - step: doc_find
+        slots: {name: {contains: budget}}
+        result: 1 document.
+        items:
+          - {id: dc-47, label: "Budget 2027.ods · Documents/Finance"}
+      - step: doc_open
+        slots: {doc: dc-47}
+      - done
+
+  - id: slides-doc-es
+    lang: es
+    request: abre la presentación que tenía abierta hace un rato
+    steps:
+      - step: doc_recent
+        result: 2 documentos.
+        items:
+          - {id: dc-51, label: "Informe trimestral.odt"}
+          - {id: dc-52, label: "Presentación del lunes.odp"}
+      - step: doc_open
+        slots: {doc: dc-52}
+        fails: el archivo ya no existe en esa carpeta
+      - step: doc_find
+        slots: {name: {contains: presentación}}
+        result: 1 documento.
+        items:
+          - {id: dc-58, label: "Presentación del lunes.odp · Documentos/Equipo"}
+      - step: doc_open
+        slots: {doc: dc-58}
+      - done
+
+  # --- the failure says what is missing: fix it, then try again -----------------------
+
+  - id: headset-pair-en
+    lang: en
+    request: connect my Sony headset
+    steps:
+      - step: headset_connect
+        fails: the headset is not paired
+      - step: bt_pair
+        slots: {device: {contains: sony}}
+      - headset_connect
+      - done
+
+  # --- nothing else works: end, saying why --------------------------------------------
+
+  - id: contract-print-es
+    lang: es
+    request: imprime el contrato del arriendo
+    steps:
+      - step: doc_find
+        slots: {name: {contains: contrato}}
+        result: 1 documento.
+        items:
+          - {id: dc-61, label: "Contrato de arriendo.pdf"}
+      - step: doc_print
+        slots: {doc: dc-61}
+        fails: la impresora está desconectada
+      - done
+
+  - id: checklist-docs-en
+    lang: en
+    request: search the team docs for the release checklist
+    steps:
+      - step: kb_search
+        slots: {query: {contains: release checklist}}
+        fails: timed out after 5 s
+      - step: wiki_search
+        slots: {query: {contains: release checklist}}
+        fails: the wiki is down for maintenance
+      - done
+
+  - id: client-call-es
+    lang: es
+    request: conéctame a la llamada con el cliente
+    steps:
+      - step: call_join
+        slots: {meeting: {contains: cliente}}
+        fails: Zoom no está instalado
+      - step: call_join_web
+        slots: {meeting: {contains: cliente}}
+        fails: la reunión ya terminó
+      - done

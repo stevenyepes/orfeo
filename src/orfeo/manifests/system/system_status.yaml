@@ -1,0 +1,13 @@
+id: system_status
+risk: green
+description: "Reports the machine's overall CPU, RAM, VRAM and battery use and uptime; lists no processes."
+templates:
+  es:
+    - "(cómo|como) (está|va|anda) (el sistema|el equipo|el ordenador|la computadora|la compu|el pc)"
+    - "[(dame|muéstrame|muestra|dime)] [el] estado del (sistema|equipo|ordenador|pc)"
+    - "(cuánta|cuanta) (memoria|ram) (queda|hay libre|estoy usando|se está usando)"
+  en:
+    - "[(show|give|tell)] [me] [the] system status"
+    - "(how's|how is) the (system|computer|machine|pc) [doing]"
+    - "how much (memory|ram) (is left|is free|is used|am i using)"
+handler: orfeo.system:status

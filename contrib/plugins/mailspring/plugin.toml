@@ -1,0 +1,32 @@
+# Mail from Mailspring (D-181), read and tidied through the MCP server built into
+# Mailspring: "¿tengo correos sin leer?", "busca correos sobre la factura", "archívalo"
+# (D-206). Runs only if config.toml enables this directory and gives the token's
+# reference, and `orfeo mcp pin mailspring` has pinned its tools; see README.md.
+name = "mailspring"
+
+# Mailspring's own server (Preferences → MCP Server), at its default port. It asks for
+# the bearer token Mailspring shows there. Its Access Level decides what it carries out:
+# Read Only refuses every tool that would change the mailbox, Organize & Draft allows the
+# writes these manifests map, and only Full Access would send, which none maps.
+[mcp]
+url = "http://127.0.0.1:2587/mcp"
+auth = "bearer"
+token = "token"
+# Mailspring 2.0 waits up to 15 s on the mail server for a search and up to 20 s for a
+# body it has not downloaded (D-242).
+timeout_seconds = 25
+
+# A write refused at Read Only, told in the user's words (D-206).
+[mcp.refused]
+contains = "Access denied: 'write' operations require"
+es = "Mailspring no permite cambios: pon su acceso en Organize & Draft."
+en = "Mailspring doesn't allow changes: set its access to Organize & Draft."
+
+# The token: [plugins.config.mailspring] token = "secret:…" (D-161).
+[settings]
+secrets = ["token"]
+
+# Mailspring runs on this machine, but since 2.0 it searches the account's own mail
+# server, so a search's words reach the mail provider (D-134, D-242).
+[network]
+reaches = "cloud"

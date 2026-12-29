@@ -1,0 +1,29 @@
+id: act
+risk: green
+description: "Carries out a request of several steps, or one that depends on what is found, as a plan of catalog intents run one checked step at a time."
+# A request for several actions, or one that depends on what is found, is free text:
+# the slot LLM routes it here from these examples, and the agent model carries it out
+# one catalog intent at a time, each under its own risk (D-116). The templates only
+# start a plan with a look (D-124); the plan's request is the whole utterance, so
+# `then` is never read.
+examples:
+  es:
+    - "pon música y sube el volumen"
+    - "cierra esta ventana y abre firefox en el workspace 2"
+    - "si no está sonando nada, pon algo"
+  en:
+    - "play some music and turn the volume up"
+    - "close this window and open firefox on workspace 2"
+    - "if nothing is playing, play something"
+slots:
+  then:
+    description: "what to do after looking at the screen or reading the selection"
+    type: text
+templates:
+  es:
+    - "mira (la pantalla|la ventana) y {then}"
+    - "lee (lo seleccionado|la selección|lo que he seleccionado) y {then}"
+  en:
+    - "look at (the screen|the window) and {then}"
+    - "read (the selection|what I selected|what I've selected) and {then}"
+meta: act

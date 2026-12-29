@@ -1,0 +1,16 @@
+id: clipboard_read
+risk: green
+description: "Shows the clipboard's current text in the OSD; reaches no model and answers no question about it."
+templates:
+  es:
+    - "qué (tengo|hay) (copiado|en el portapapeles) [ahora]"
+    - "qué (he copiado|copié) [antes|ahora]"
+    - "(lee|léeme|dime) (el portapapeles|lo que (tengo|hay) copiado|lo que copié)"
+    - "qué dice el portapapeles"
+  en:
+    - "(what's|what is) (on|in) [the|my] clipboard [now|right now]"
+    - "what (did i|have i) (just copied|copied|copy|just copy)"
+    - "(read|tell me) [me] (the|my) clipboard"
+    - "(read|tell me) [me] what i (copied|just copied)"
+    - "what do i have (copied|on my clipboard)"
+handler: orfeo.clipboard:read

@@ -1,0 +1,46 @@
+# A thread marked read (D-206): "márcalo como leído" with a thread in focus
+# (focus_act), "la tres márcala como leída" on a listing (item_act), "marca ese correo
+# como leído", or its offer. Green, and "deshaz" puts back whether it was unread, read
+# with get_thread just before: a thread already read stays read.
+id: mail_mark_read
+risk: green
+description: "Marks one mail conversation as read; undo restores whether it was unread."
+slots:
+  thread: {type: ref, kind: mail.thread}
+templates:
+  es:
+    - "(marca|márcame|marcame) ese (correo|mensaje|email|mail) como (leído|leido)"
+  en:
+    - "mark that (email|mail|message) [as] read"
+examples:
+  es:
+    - "marca como leído el correo del banco"
+  en:
+    - "mark the email from the bank as read"
+mcp:
+  tool: set_unread
+  args:
+    threadIds: ["{thread}"]
+    unread: false
+  result:
+    reply:
+      es: "Marcado como leído."
+      en: "Marked read."
+    external: false
+  undo:
+    before:
+      tool: get_thread
+      args:
+        threadId: "{thread}"
+    tool: set_unread
+    args:
+      threadIds: ["{thread}"]
+      unread: {before: unread}
+acts_on: mail.thread
+role: mark_read
+serves: [none, read]
+offer:
+  es: "Marcar leído «{item}»"
+  en: "Mark read «{item}»"
+verb: {es: Leído, en: Read}
+say: {es: márcalo como leído, en: mark it read}

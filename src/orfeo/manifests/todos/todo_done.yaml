@@ -1,0 +1,28 @@
+# Mark a to-do done (D-200): it is kept, as history. Reached by an offer of todo_list,
+# or by a demonstrative, on the to-do last listed alone, rung or acted on (D-193).
+# "Deshaz" opens it again.
+id: todo_done
+risk: green
+description: "Marks a to-do done; a recurring one moves on to its next time."
+slots:
+  todo: {type: ref, kind: todo.item}
+templates:
+  es:
+    - "(marca|márcalo|marcalo) ese pendiente como (hecho|terminado|completado|listo)"
+    - "(completa|termina|tacha) ese pendiente"
+    - "ese pendiente [ya] (está|esta) (hecho|listo|terminado)"
+    - "ya (hice|terminé|termine) ese pendiente"
+  en:
+    - "mark that (to-do|todo|task) [as] (done|complete|completed|finished)"
+    - "(complete|finish|check off|tick off|cross off) that (to-do|todo|task)"
+    - "that (to-do|todo|task) is done"
+    - "i (did|finished|completed) that (to-do|todo|task)"
+meta: todo_done
+acts_on: todo.item
+role: done
+serves: [do]
+offer:
+  es: "Hecho: «{item}»"
+  en: "Done: «{item}»"
+verb: {es: Hecho, en: Done}
+say: {es: hecho, en: done}

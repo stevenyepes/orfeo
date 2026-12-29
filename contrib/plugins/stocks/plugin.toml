@@ -1,0 +1,17 @@
+# Stock quotes by voice (D-162): Twelve Data's quote, with your free Basic key.
+# Standard library only, with contrib/plugins/plugin_kit (D-155); see README.md for the
+# config that enables it and where the key goes.
+name = "stocks"
+
+[handler]
+command = ["python3", "handler.py"]
+timeout_seconds = 5
+
+# Asks api.twelvedata.com for the symbol of the name you say: it reaches the cloud.
+[network]
+reaches = "cloud"
+
+# The Twelve Data key: config.toml gives it only as a "secret:" or "env:" reference,
+# resolved for this plugin alone (D-161).
+[settings]
+secrets = ["api_key"]

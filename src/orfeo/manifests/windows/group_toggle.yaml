@@ -1,0 +1,12 @@
+id: group_toggle
+risk: green
+description: "Turns the focused window into a window group, or breaks up its group."
+this_window: true
+templates:
+  es:
+    - "(agrupa|desagrupa) (la ventana|esto|esta ventana|las ventanas|estas ventanas)"
+    - "(crea|haz|deshaz|quita|alterna) [un|el] grupo [de ventanas]"
+  en:
+    - "(group|ungroup) (the window|this|this window|these|these windows|the windows)"
+    - "(toggle|make|create|remove|break) [a|the] [window] group"
+run: [hyprctl, dispatch, "hl.dsp.group.toggle()"]

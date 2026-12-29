@@ -1,0 +1,38 @@
+# The latest conversations in the inbox, read or not (D-181): "¿cuáles son mis últimos
+# correos?", through a fixed search, newest first. Each is an item mail_read may open.
+id: mail_recent
+risk: green
+description: "Lists the newest 10 conversations in the Mailspring inbox, read or unread, with no filter."
+templates:
+  es:
+    - "(cuáles|cuales|qué|que) (son|fueron) (los|mis) (últimos|ultimos) (correos|mensajes|emails|mails)"
+    - "(muéstrame|muestrame|dime|lístame|listame) (los|mis) (últimos|ultimos) (correos|mensajes|emails|mails)"
+    - "(muéstrame|muestrame|dime|lístame|listame) (los|mis) (correos|mensajes|emails|mails) (recientes|más recientes|mas recientes)"
+    - "(qué|que) (me ha llegado|me llegó|me llego|ha llegado) (al|por) correo"
+  en:
+    - "(what are|show me|list|tell me) my (latest|recent|last) (emails|mail|messages)"
+    - "(what's|what has) (come in|arrived) (by mail|by email|in my inbox)"
+examples:
+  es:
+    - "¿cuáles son mis últimos correos?"
+    - "¿qué me ha llegado al correo?"
+  en:
+    - "what are my latest emails?"
+    - "what's come in by email?"
+mcp:
+  tool: search_mail
+  args:
+    query: "in:inbox"
+    limit: 10
+  result:
+    items: {path: "[*]", id: id, label: "{subject}", kind: mail.thread}
+    reply:
+      es: "Tus últimos correos: {list}"
+      en: "Your latest mail: {list}"
+    empty:
+      es: "No hay correos recientes."
+      en: "There is no recent mail."
+    external: true
+answers: true
+acts_on: mail.thread
+role: list

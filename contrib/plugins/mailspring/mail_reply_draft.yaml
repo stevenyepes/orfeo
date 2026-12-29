@@ -1,0 +1,40 @@
+# A reply to a thread, saved as a draft and never sent (D-206): "respóndele que sí, que
+# el jueves", "reply that I'll be there", with a thread in focus. reply_to_thread
+# saves a reply to the thread's latest visible message as a draft and sends nothing;
+# no `type` is given, so it is a reply, never reply-all. The user reads, edits and
+# sends it from Mailspring. The body is the words as said, not tidied by a model, and
+# private: kept out of the history and every record, as a dictation is. No undo: no
+# tool deletes a draft; Mailspring discards it. Tracking is turned off by name: left out,
+# Mailspring 2.0 applies the composer's default, which is on until changed (D-242).
+id: mail_reply_draft
+risk: yellow
+description: "Saves a reply to one mail conversation's latest message as a draft with the words said; sends nothing."
+slots:
+  thread: {type: ref, kind: mail.thread}
+  body: {type: text, max_length: 1000, private: true, description: "the reply's words, after 'que' or 'saying'; never who it is to or which mail"}
+templates:
+  es:
+    - "(respóndele|respondele|contéstale|contestale) [diciendo] que {body}"
+    - "(responde|contesta) [a] ese (correo|mensaje|email|mail) [diciendo] que {body}"
+  en:
+    - "reply (that|saying) {body}"
+    - "reply to (it|them|that email|that mail|that message) (that|saying) {body}"
+examples:
+  es:
+    - "respóndele al correo de Ana que sí, que el jueves"
+  en:
+    - "reply to Ana's email saying yes, on Thursday"
+mcp:
+  tool: reply_to_thread
+  args:
+    threadId: "{thread}"
+    body: "{body}"
+    trackOpens: false
+    trackLinks: false
+  result:
+    reply:
+      es: "Respuesta guardada como borrador: revísala y envíala desde Mailspring."
+      en: "Reply saved as a draft: review it and send it from Mailspring."
+    external: false
+acts_on: mail.thread
+role: reply_draft

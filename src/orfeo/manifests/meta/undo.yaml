@@ -1,0 +1,13 @@
+id: undo
+risk: green
+description: "Undoes the last action that declared an undo."
+templates:
+  es:
+    # After the words themselves, "deshaz" and "deshazlo" as Parakeet has heard them,
+    # grown from the history (D-137, D-209).
+    - "(deshaz|deshacer|deshazlo|revierte|reviértelo|revertir|anula|anúlalo|desas|des as|the sass|the sas|this has) [eso|lo último|law|lo]"
+    - "(vuelve|déjalo|ponlo) como estaba"
+  en:
+    - "(undo|revert) [that|it|the last one]"
+    - "put it back"
+meta: undo

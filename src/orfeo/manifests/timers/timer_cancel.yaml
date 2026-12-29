@@ -1,0 +1,15 @@
+id: timer_cancel
+risk: green
+description: "Cancels the newest timer or reminder, or all of them."
+slots:
+  which:
+    type: choice
+    phrases:
+      es: {el temporizador: last, mi temporizador: last, ese temporizador: last, la cuenta atrás: last, la alarma: last, el recordatorio: last, mi recordatorio: last, los temporizadores: all, todos los temporizadores: all, mis temporizadores: all, los recordatorios: all, todos los recordatorios: all, las alarmas: all, todas las alarmas: all}
+      en: {the timer: last, my timer: last, that timer: last, the alarm: last, the reminder: last, my reminder: last, the timers: all, all timers: all, all the timers: all, all my timers: all, my timers: all, the reminders: all, all reminders: all, all the reminders: all, all alarms: all}
+templates:
+  es:
+    - "(cancela|cancelar|quita|quitar|borra|borrar|elimina|eliminar|para|parar|detén|detener|apaga|apagar) {which}"
+  en:
+    - "(cancel|stop|delete|remove|clear|kill|turn off) {which}"
+meta: timer_cancel

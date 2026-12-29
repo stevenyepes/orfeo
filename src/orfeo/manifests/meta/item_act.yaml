@@ -1,0 +1,109 @@
+# Act on an item of the last listing by its number, in one go (D-201): "la tres hecha",
+# "la dos ábrela", "number one done". A button on a listed item sends the same phrase,
+# built from the first template and each slot's first phrase, so a press does nothing a
+# voice could not (D-148). The role said picks the action that listing offered for the
+# item; a role it offered none of fails saying why. A date said in place of a role ("pon
+# la tres para el viernes") puts the item off to it, as the listing's later act (D-205).
+id: item_act
+risk: green
+description: "Acts on item number N of the last listing in one go: marks it done, opens it, or puts it off to a date said."
+slots:
+  number:
+    description: "the listed item's number, as said ('la tres', 'number three')"
+    type: choice
+    values: {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "11": "11", "12": "12", "13": "13", "14": "14", "15": "15", "16": "16", "17": "17", "18": "18", "19": "19", "20": "20"}
+    phrases:
+      es:
+        {uno: "1", una: "1", dos: "2", tres: "3", cuatro: "4", cinco: "5", seis: "6",
+         siete: "7", ocho: "8", nueve: "9", diez: "10", once: "11", doce: "12",
+         trece: "13", catorce: "14", quince: "15", dieciséis: "16", dieciseis: "16",
+         diecisiete: "17", dieciocho: "18", diecinueve: "19", veinte: "20",
+         primera: "1", primero: "1", segunda: "2", segundo: "2", tercera: "3",
+         tercero: "3", cuarta: "4", cuarto: "4", quinta: "5", quinto: "5", sexta: "6",
+         sexto: "6", "séptima": "7", "séptimo": "7", septima: "7", septimo: "7",
+         octava: "8", octavo: "8", novena: "9", noveno: "9", "décima": "10",
+         "décimo": "10", decima: "10", decimo: "10"}
+      en:
+        {one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7",
+         eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12", thirteen: "13",
+         fourteen: "14", fifteen: "15", sixteen: "16", seventeen: "17", eighteen: "18",
+         nineteen: "19", twenty: "20", first: "1", second: "2", third: "3", fourth: "4",
+         fifth: "5", sixth: "6", seventh: "7", eighth: "8", ninth: "9", tenth: "10",
+         eleventh: "11", twelfth: "12"}
+  # Each role's first phrase is what a button says: the gender is a listing's "la".
+  act:
+    type: choice
+    phrases:
+      es:
+        {"ábrela": read, "abrela": read, "ábrelo": read, "abrelo": read,
+         "léemela": read, "leemela": read, "léemelo": read, "leemelo": read,
+         hecha: done, hecho: done, lista: done, listo: done, terminada: done,
+         terminado: done, completada: done, completado: done,
+         "para mañana": later, "mañana": later, "más tarde": later, "mas tarde": later,
+         "pospónla": later, "posponla": later, "pospónlo": later, "posponlo": later,
+         "aplázala": later, "aplazala": later, "aplázalo": later, "aplazalo": later,
+         "actualízala": refresh, "actualizala": refresh, "actualízalo": refresh,
+         "actualizalo": refresh,
+         "explícala": explain, "explicala": explain, "explícalo": explain,
+         "explicalo": explain,
+         "márcala como leída": mark_read, "marcala como leida": mark_read,
+         "destácala": star, "destacala": star,
+         "archívala": archive, "archivala": archive, "archívalo": archive,
+         "archivalo": archive,
+         "bórrala": trash, "borrala": trash, "bórralo": trash, "borralo": trash,
+         "contéstala": reply_draft, "contestala": reply_draft,
+         "respóndela": reply_draft, "respondela": reply_draft,
+         "reinténtala": retry, "reintentala": retry, "reinténtalo": retry,
+         "reintentalo": retry,
+         "rehazla": rework, "rehazlo": rework,
+         "empiézala": start, "empiezala": start, "empiézalo": start, "empiezalo": start,
+         "ábreme": read, "abreme": read, abre: read, "léeme": read, leeme: read,
+         "como hecha": done, "como hecho": done, "como terminada": done,
+         "como terminado": done, completa: done, termina: done, tacha: done,
+         "pospón": later, pospon: later, aplaza: later, "para luego": later,
+         actualiza: refresh, "explícame": explain, explicame: explain, explica: explain,
+         archiva: archive, borra: trash, destaca: star, contesta: reply_draft,
+         responde: reply_draft, reintenta: retry, rehaz: rework, empieza: start}
+      en:
+        {open it: read, open: read, read it: read,
+         done: done, finished: done, complete: done, completed: done,
+         tomorrow: later, for tomorrow: later, later: later, postpone it: later,
+         snooze it: later,
+         refresh it: refresh, refresh: refresh,
+         explain it: explain, explain: explain,
+         mark it read: mark_read, mark read: mark_read,
+         star it: star, star: star,
+         archive it: archive, archive: archive,
+         trash it: trash, delete it: trash,
+         reply to it: reply_draft, answer it: reply_draft,
+         retry it: retry, retry: retry,
+         rework it: rework, rework: rework,
+         start it: start, start: start,
+         finish: done, postpone: later, snooze: later, reply to: reply_draft,
+         answer: reply_draft, delete: trash}
+  # A day said puts the item off to it, whatever role it names (D-205): "pon la tres
+  # para el viernes", "move number two to monday".
+  when: {type: date, optional: true, description: "the date to put the item off to, said in place of a verb; none when not said"}
+# The first template is the one a button's phrase is built from. The rest are what is
+# said in one go too: "pon la tres para mañana", "marca la dos como hecha", "ábreme la
+# segunda", "open the second one", "mark number three done", "pon la tres para el
+# viernes".
+templates:
+  es:
+    - "(la|el) [número|numero] {number} {act}"
+    - "(número|numero) {number} {act}"
+    - "(pon|ponme|deja|déjame|dejame|marca|márcame|marcame) (la|el) [número|numero] {number} {act}"
+    - "{act} (la|el) [número|numero] {number}"
+    - "(pon|ponme|deja|déjame|dejame|pasa|mueve|pospón|pospon|aplaza) (la|el) [número|numero] {number} [para|a] {when}"
+    - "(la|el) [número|numero] {number} para {when}"
+  en:
+    - "(number|item) {number} {act}"
+    - "the (number|item) {number} {act}"
+    - "the {number} one {act}"
+    - "(mark|put|move|set) [the] (number|item) {number} [as|to|for] {act}"
+    - "(mark|put|move|set) the {number} one [as|to|for] {act}"
+    - "{act} [the] (number|item) {number}"
+    - "{act} the {number} one"
+    - "(put|move|set|push|postpone|snooze) [the] (number|item) {number} [to|until|till] {when}"
+    - "(put|move|set|push|postpone|snooze) the {number} one [to|until|till] {when}"
+meta: item_act

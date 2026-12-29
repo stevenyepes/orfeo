@@ -1,0 +1,8 @@
+# The gen venv: Piper TTS and the multi-speaker generator. piper-sample-generator 3.2.0
+# itself goes on PYTHONPATH from a checkout (see run.sh): its wheel omits the piper_train
+# package that the generator checkpoint unpickles into. Pins follow that release.
+torch==2.8.0
+piper-tts==1.3.0
+numpy>=2,<3
+soxr
+pyyaml>=6,<7

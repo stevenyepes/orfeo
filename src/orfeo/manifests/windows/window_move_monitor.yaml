@@ -1,0 +1,18 @@
+id: window_move_monitor
+risk: green
+description: "Moves the focused window to the monitor left, right, above or below the current one."
+this_window: true
+slots:
+  dir:
+    type: choice
+    phrases:
+      es: {izquierda: l, izquierdo: l, derecha: r, derecho: r, arriba: u, superior: u, abajo: d, inferior: d}
+      en: {left: l, right: r, top: u, upper: u, bottom: d, lower: d}
+templates:
+  es:
+    - "(mueve|manda|lleva|pasa|pon) [la ventana|esto|esta ventana] (al|a la) (monitor|pantalla) de [la] {dir}"
+    - "(mueve|manda|lleva|pasa|pon) [la ventana|esto|esta ventana] (al monitor|a la pantalla) {dir}"
+  en:
+    - "(move|send|put) [the window|this|this window|it] to the {dir} (monitor|screen|display)"
+    - "(move|send|put) [the window|this|this window|it] to the (monitor|screen|display) (on the|to the) {dir}"
+run: [hyprctl, dispatch, 'hl.dsp.window.move({{ monitor = "{dir}" }})']

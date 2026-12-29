@@ -1,0 +1,49 @@
+# The inbox's conversations of the days said (D-205): "¿qué correos me llegaron el
+# lunes?", "los correos desde el lunes", "los correos del 1 al 5 de diciembre", "my
+# emails since monday". The search is written from the days alone, never from the
+# words: since its first day began and before the day after its last, as hours ago,
+# the form Mailspring's search was seen to honour (mail_period). mail_period's fixed
+# phrases ("ayer", "esta semana") stay its own, tried first. Each conversation is an
+# item a later step may pick (D-178).
+id: mail_dated
+risk: green
+description: "Lists the inbox conversations received on or between the dates said, up to 50, by subject."
+slots:
+  when:
+    description: "the days the mail came in; never words to find in it"
+    type: date
+    span: true
+    query: {since: 'in:inbox since:"{hours} hours ago"', before: ' before:"{hours} hours ago"'}
+templates:
+  es:
+    - "(qué|que|cuáles|cuales) correos (me llegaron|me han llegado|recibí|he recibido) {when}"
+    - "(muéstrame|muestrame|lístame|listame|dime) (los|mis) correos [de] {when}"
+    - "(los|mis) correos [de] {when}"
+  en:
+    - "(what|which) (emails|mail|messages) (came in|did i get|have i got|arrived) {when}"
+    - "(show|list|tell) [me] my (emails|mail|messages) [from] {when}"
+    - "my (emails|mail|messages) [from] {when}"
+examples:
+  es:
+    - "¿qué correos me llegaron desde el lunes?"
+    - "muéstrame los correos del 1 al 5 de diciembre"
+  en:
+    - "what emails came in since monday?"
+    - "show me my mail from december 1st"
+mcp:
+  tool: search_mail
+  args:
+    query: "{when}"
+    limit: 50
+  result:
+    items: {path: "[*]", id: id, label: "{subject}", kind: mail.thread}
+    reply:
+      es: "Correos: {count}. {list}"
+      en: "Mail: {count}. {list}"
+    empty:
+      es: "No llegaron correos esos días."
+      en: "No mail came in those days."
+    external: true
+answers: true
+acts_on: mail.thread
+role: list

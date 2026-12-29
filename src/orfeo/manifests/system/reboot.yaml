@@ -1,0 +1,16 @@
+id: reboot
+risk: red
+asked_by:
+  es: [reinici]
+  en: [reboot, restart]
+description: "Restarts the computer, after a spoken confirmation."
+templates:
+  es:
+    - "(reinicia|reiniciar|reiníciame) [el|la] (equipo|ordenador|computadora|compu|pc|sistema|máquina)"
+  en:
+    - "(reboot|restart) [the] (computer|system|machine|pc)"
+    - "reboot"
+run: [systemctl, reboot]
+ask:
+  es: "¿Reiniciar el equipo?"
+  en: "Restart the computer?"

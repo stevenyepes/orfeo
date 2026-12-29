@@ -1,0 +1,15 @@
+id: answer_say_panel
+risk: green
+description: "Says aloud the answer the answer panel is showing, not the last short answer in the OSD."
+# The answer panel's «Leer en voz alta» (D-147): what the panel shows, not the last
+# answer shown, which may be a short one in the OSD since. `answer_say` says that one.
+templates:
+  es:
+    - "(lee|léeme|leeme) la respuesta del panel [en voz alta]"
+    - "(léela|leela|léemela|leemela) del panel"
+    - "(dime|di) la respuesta del panel en voz alta"
+  en:
+    - "read [me] the panel's answer [(aloud|out loud|out)]"
+    - "read [me] the answer (in|on) the panel [(aloud|out loud|out)]"
+    - "say the panel's answer (aloud|out loud)"
+meta: answer_say_panel

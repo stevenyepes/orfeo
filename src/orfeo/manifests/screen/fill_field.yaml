@@ -1,0 +1,32 @@
+# Types into a field of the focused window found by its name (D-226, F1): "en el asunto
+# pon prueba". The text is set through the field's own accessibility tree where its
+# toolkit takes it, else the field is focused and the text typed. In place of what it
+# held, or after it with "añade". The value is the user's content: private, kept out of
+# the history, never said back. A password field is refused. Yellow: "deshaz" puts back
+# what the field held.
+id: fill_field
+risk: yellow
+description: "Sets a named field of the focused window's form to a text, or appends to it; never a password field."
+slots:
+  field: {type: text, max_length: 80, description: "the field's name, as said ('el asunto', 'subject'); never its value"}
+  value: {type: text, max_length: 2000, private: true, description: "the text to put in the field; never the field's name"}
+  mode:
+    description: "only when the request says to add to what the field already holds"
+    type: choice
+    phrases:
+      es: {añade: append, agrega: append, añádele: append, agrégale: append}
+      en: {add: append, append: append}
+templates:
+  es:
+    - "(en|al) [el|la] [campo [de|del]] {field} (pon|escribe|di|mete|coloca) {value}"
+    - "(pon|mete|coloca) {value} (en|al) [el|la] [campo [de|del]] {field}"
+    - "escribe {value} en el [campo [de|del]] {field}"
+    - "rellena [el|la] [campo [de|del]] {field} con {value}"
+    - "{mode} {value} (al|a la|en el|en la) [campo [de|del]] {field}"
+  en:
+    - "in the [field] {field} (put|write|type|enter) {value}"
+    - "(put|type|enter) {value} (in|into) the [field] {field}"
+    - "write {value} in the [field] {field}"
+    - "fill [in] the [field] {field} with {value}"
+    - "{mode} {value} to the [field] {field}"
+handler: orfeo.screen:fill

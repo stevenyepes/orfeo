@@ -1,0 +1,12 @@
+id: pause
+risk: green
+description: "Pauses the active media player."
+templates:
+  es:
+    - "(pausa|pause|ponlo en pausa|pon pausa)"
+    - "(pausa|para|detén) [la] (música|canción|reproducción)"
+  en:
+    - "pause [the] [music|song|playback]"
+    - "stop the (music|song|playback)"
+run: [playerctl, pause]
+undo: [playerctl, play]

@@ -1,0 +1,22 @@
+id: volume_step
+risk: green
+description: "Raises or lowers the default audio output's volume by 5 percent."
+slots:
+  dir:
+    type: choice
+    phrases:
+      es: {sube: "+", súbele: "+", aumenta: "+", baja: "-", bájale: "-", reduce: "-"}
+      en: {up: "+", down: "-"}
+templates:
+  es:
+    - "{dir} [un poco] [el] volumen"
+    - "volumen {dir}"
+  en:
+    - "turn [the] (volume|sound|it) {dir}"
+    - "volume {dir}"
+    - "turn {dir} the (volume|sound)"
+run: [wpctl, set-volume, -l, "1.0", "@DEFAULT_AUDIO_SINK@", "5%{dir}"]
+undo:
+  argv: [wpctl, set-volume, -l, "1.0", "@DEFAULT_AUDIO_SINK@", "5%{dir}"]
+  inverse:
+    dir: {"+": "-", "-": "+"}

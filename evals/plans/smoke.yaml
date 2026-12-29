@@ -1,0 +1,43 @@
+# A smoke run of `orfeo plan eval` (D-177): a look, a plan of several steps, a fake tool.
+# The format is in docs/design.md, under the agent's plans.
+
+tools:
+  - id: errand_add
+    risk: green
+    slots:
+      task: {type: text}
+    examples:
+      es: ["apunta comprar leche en mis tareas"]
+      en: ["add buy milk to my to-do list"]
+
+cases:
+  - id: selection-search
+    lang: es
+    request: busca en google lo que tengo seleccionado
+    steps:
+      - step: read_selection
+        read: receta de arepas de queso
+      - step: web_search
+        slots: {query: receta de arepas de queso}
+      - done
+
+  - id: nothing-playing
+    lang: es
+    request: si no está sonando nada, pon música y ve al escritorio 3
+    steps:
+      - step: now_playing
+        result: No suena nada.
+      - play
+      - step: workspace_go
+        slots: {ws: 3}
+      - done
+
+  - id: fake-todo
+    lang: en
+    request: add call the dentist to my to-do list and go to workspace 2
+    steps:
+      - step: errand_add
+        slots: {task: {contains: call the dentist}}
+      - step: workspace_go
+        slots: {ws: 2}
+      - done

@@ -1,0 +1,11 @@
+id: workspace_next
+risk: green
+description: "Switches to the next workspace."
+templates:
+  es:
+    - "[(ve|vete|ir|cambia|pasa) al] (siguiente|próximo) (workspace|escritorio)"
+    - "[(ve|vete|ir|cambia|pasa) al] (workspace|escritorio) siguiente"
+  en:
+    - "[(go|switch|move) to] [the] next (workspace|desktop)"
+run: [hyprctl, dispatch, 'hl.dsp.focus({{ workspace = "e+1" }})']
+undo: [hyprctl, dispatch, 'hl.dsp.focus({{ workspace = "previous" }})']

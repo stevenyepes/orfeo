@@ -1,0 +1,16 @@
+id: profile_set
+risk: green
+description: "Switches Orfeo to a named profile, which decides which models are loaded where."
+slots:
+  profile: {type: dynamic, source: profiles}
+templates:
+  es:
+    - "(cambia|pasa|vuelve) al perfil {profile}"
+    - "(pon|activa|usa) el perfil {profile}"
+    - "perfil {profile}"
+  en:
+    - "(switch|change|go) to [the] {profile} profile"
+    - "(switch|change|go) to profile {profile}"
+    - "(use|activate) [the] {profile} profile"
+    - "profile {profile}"
+meta: profile_set

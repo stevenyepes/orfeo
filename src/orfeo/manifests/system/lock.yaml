@@ -1,0 +1,11 @@
+id: lock
+risk: yellow
+description: "Locks the screen; the session and its apps keep running."
+templates:
+  es:
+    - "(bloquea|bloquear) [la] (pantalla|sesión|computadora|ordenador|compu|pc)"
+    - "bloquea"
+  en:
+    - "lock [the] (screen|session|computer)"
+    - "lock"
+run: [loginctl, lock-session]

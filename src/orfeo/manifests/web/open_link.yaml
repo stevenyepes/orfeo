@@ -1,0 +1,24 @@
+id: open_link
+risk: green
+description: "Opens an http or https link said in full, or one a plan found, in the browser, on a workspace if given; reads nothing back."
+# A link said whole, or one a plan read in a search result and the user confirmed aloud
+# (D-127). Only http and https ever open; a bare host ("hyprland.org") opens as https.
+# Sites by name stay open_url's (D-083). With a workspace, in a new window of the
+# browser there (D-135).
+slots:
+  url: {type: text, max_length: 2000, description: "the http or https link, or a bare host like 'hyprland.org', as said or as found"}
+  workspace: {type: int, range: [1, 10], description: "the workspace to open the link on; none when not said"}
+templates:
+  es:
+    - "(abre|ábreme|abrir|ve a|entra en|visita|sigue) (el|este|ese) (enlace|link|vínculo) {url}"
+    - "(abre|ábreme|abrir|ve a|entra en|visita) (la|esta|esa) (url|dirección) {url}"
+    - "(abre|ábreme|abrir|visita|sigue) (el|este|ese) (enlace|link|vínculo) {url} (en|al) [el] [(workspace|escritorio)] {workspace}"
+    - "(abre|ábreme|abrir|visita) (la|esta|esa) (url|dirección) {url} (en|al) [el] [(workspace|escritorio)] {workspace}"
+    - "(abre|ábreme|abrir|visita) {url} (en|al) [el] [(workspace|escritorio)] {workspace}"
+  en:
+    - "(open|go to|visit|follow) (the|this|that) (link|url|URL) {url}"
+    - "(open|go to|visit) (the|this|that) [web] address {url}"
+    - "(open|visit|follow) (the|this|that) (link|url|URL) {url} (on|in|to) [the] [(workspace|desktop)] {workspace}"
+    - "(open|visit) (the|this|that) [web] address {url} (on|in|to) [the] [(workspace|desktop)] {workspace}"
+    - "(open|visit) {url} (on|in|to) [the] (workspace|desktop) {workspace}"
+handler: orfeo.web:link

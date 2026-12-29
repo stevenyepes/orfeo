@@ -1,0 +1,139 @@
+# Requests that name several things in order (D-245): each step takes what its own part
+# names, so Firefox never stands in for Netflix, and nothing is closed or shut down
+# that was not asked for.
+cases:
+  - id: netflix-then-firefox-es
+    lang: es
+    request: "Abre Netflix, luego ve al escritorio Tres y abre Firefox."
+    steps:
+      - step: open_url
+        slots: {name: Netflix}
+      - step: workspace_go
+        slots: {ws: 3}
+        also:
+          - {step: app_open_on, slots: {app: firefox.desktop, ws: 3}}
+      - step: app_open
+        slots: {app: firefox.desktop}
+        also:
+          - {step: app_open_on, slots: {app: firefox.desktop, ws: 3}}
+      - done
+
+  - id: netflix-then-firefox-en
+    lang: en
+    request: "Open Netflix, then open Firefox."
+    steps:
+      - step: open_url
+        slots: {name: Netflix}
+      - step: app_open
+        slots: {app: firefox.desktop}
+      - done
+
+  - id: disney-kitty-es
+    lang: es
+    request: "Abre Disney Plus y después abre kitty."
+    steps:
+      - step: open_url
+        slots: {name: Disney Plus}
+      - step: app_open
+        slots: {app: kitty.desktop}
+      - done
+
+  - id: twitch-discord-en
+    lang: en
+    request: "Go to Twitch and then open Discord."
+    steps:
+      - step: open_url
+        slots: {name: Twitch}
+      - step: app_open
+        slots: {app: discord.desktop}
+      - done
+
+  - id: firefox-then-netflix-es
+    lang: es
+    request: "Abre Firefox y luego abre Netflix."
+    steps:
+      - step: app_open
+        slots: {app: firefox.desktop}
+      - step: open_url
+        slots: {name: Netflix}
+      - done
+
+  - id: hbo-obsidian-ws-es
+    lang: es
+    request: "Entra a HBO Max, y abre Obsidian en el escritorio dos."
+    steps:
+      - step: open_url
+        slots: {name: HBO Max}
+      - step: app_open_on
+        slots: {app: obsidian.desktop, ws: 2}
+      - done
+
+  - id: volume-prime-discord-es
+    lang: es
+    request: "Sube el volumen, abre Prime Video y abre Discord."
+    steps:
+      - step: volume_step
+        slots: {dir: "+"}
+      - step: open_url
+        slots: {name: Prime Video}
+      - step: app_open
+        slots: {app: discord.desktop}
+      - done
+
+  - id: two-apps-ws-en
+    lang: en
+    request: "Open kitty on workspace two and Firefox on workspace four."
+    steps:
+      - step: app_open_on
+        slots: {app: kitty.desktop, ws: 2}
+      - step: app_open_on
+        slots: {app: firefox.desktop, ws: 4}
+      - done
+
+  - id: kill-asked-es
+    lang: es
+    request: "Mata Discord y abre Firefox."
+    steps:
+      - step: app_kill
+        slots: {app: discord.desktop}
+      - step: app_open
+        slots: {app: firefox.desktop}
+      - done
+
+  - id: close-then-open-en
+    lang: en
+    request: "Focus Discord, then go to workspace five and open kitty."
+    steps:
+      - step: window_focus_app
+        slots: {app: discord.desktop}
+      - step: workspace_go
+        slots: {ws: 5}
+        also:
+          - {step: app_open_on, slots: {app: kitty.desktop, ws: 5}}
+      - step: app_open
+        slots: {app: kitty.desktop}
+        also:
+          - {step: app_open_on, slots: {app: kitty.desktop, ws: 5}}
+      - done
+
+  - id: open-there-back-es
+    lang: es
+    request: "Ve al escritorio cuatro, abre kitty y vuelve al escritorio uno."
+    steps:
+      - step: workspace_go
+        slots: {ws: 4}
+        also:
+          - {step: app_open_on, slots: {app: kitty.desktop, ws: 4}}
+      - step: app_open
+        slots: {app: kitty.desktop}
+      - step: workspace_go
+        slots: {ws: 1}
+      - done
+
+  - id: off-screen-es
+    lang: es
+    request: "Pausa la música y apaga la pantalla."
+    steps:
+      - pause
+      - screen_off
+      - done

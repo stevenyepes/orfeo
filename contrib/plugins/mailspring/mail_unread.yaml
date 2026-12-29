@@ -1,0 +1,73 @@
+# The unread conversations in the inbox (D-181): "¿tengo correos sin leer?", through a
+# fixed search, so no account or folder id is needed. Each is an item a later step may
+# pick, "léeme el primero" through mail_read (D-178). The count is of what came back:
+# past 50, it says 50. Newest first, as the inbox shows them; those Gmail marks
+# important are counted and marked for the planner ("léeme el más importante") when
+# config.toml names the marker as the account's language does: important_label =
+# "Importantes" (D-182, D-192). With [layers.reader] on, the daemon reads the first 20
+# for their need, each by how its latest message begins through mail_read's glance,
+# and says how many ask something of you and which, then the newest of the rest (D-196,
+# D-198, D-199). The version is what makes a cached need stale: a new message in the
+# thread.
+id: mail_unread
+risk: green
+description: "Lists the unread conversations in the Mailspring inbox, newest first, up to 50, with a count; no other filter."
+templates:
+  es:
+    - "(tengo|hay) (correos|correo|mensajes|emails|mails) (sin leer|nuevos)"
+    - "(tengo|hay) (correo|correos) [nuevo|nuevos]"
+    - "(qué|que|cuáles|cuales) (correos|mensajes|emails|mails) (tengo|hay) sin leer"
+    # Bare, without "mensajes": "¿qué mensajes tengo?" may ask for a chat's.
+    - "(qué|que|cuáles|cuales) (correos|emails|mails) (tengo|hay)"
+    - "(muéstrame|muestrame|dime|lístame|listame) (los|mis) (correos|mensajes|emails|mails) (sin leer|nuevos)"
+    - "(revisa|chequea|mira) (el|mi) (correo|email|mail)"
+  en:
+    - "(do i have|have i got|are there|is there) [any] (unread|new) (mail|email|emails|messages)"
+    - "(do i have|have i got) [any] mail"
+    - "(show|list|tell) [me] my (unread|new) (mail|email|emails|messages)"
+    - "(what|which) (emails|messages) (are|do i have) unread"
+    - "(what|which) (emails|mail) (do i have|have i got)"
+    - "check my (mail|email|inbox)"
+examples:
+  es:
+    - "¿tengo correos sin leer?"
+    - "¿qué correos tengo sin leer?"
+    - "revisa el correo"
+  en:
+    - "do I have any unread email?"
+    - "check my mail"
+mcp:
+  tool: search_mail
+  args:
+    query: "in:inbox is:unread"
+    limit: 50
+  result:
+    items:
+      path: "[*]"
+      id: id
+      label: "{subject}"
+      kind: mail.thread
+      important: {any: "categories[*].name", setting: important_label}
+      need: {reader: {version: lastMessageReceivedTimestamp}}
+    reply:
+      es: "Correos sin leer: {count}. {list}"
+      en: "Unread mail: {count}. {list}"
+    reply_important:
+      es: "Correos sin leer: {count}; importantes: {important}. {list}"
+      en: "Unread mail: {count}; important: {important}. {list}"
+    # What asks is named, then the newest of the rest, so a listing where nothing
+    # asks still says what came (D-199). The important count only when one is marked.
+    reply_needs:
+      es: "Correos sin leer: {count}. {needs} {asking} {latest}"
+      en: "Unread mail: {count}. {needs} {asking} {latest}"
+    reply_needs_important:
+      es: "Correos sin leer: {count}; importantes: {important}. {needs} {asking} {latest}"
+      en: "Unread mail: {count}; important: {important}. {needs} {asking} {latest}"
+    empty:
+      es: "No tienes correos sin leer."
+      en: "You have no unread mail."
+    # Subjects and senders are what other people wrote (D-123).
+    external: true
+answers: true
+acts_on: mail.thread
+role: list

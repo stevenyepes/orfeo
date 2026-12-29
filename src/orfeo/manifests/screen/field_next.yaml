@@ -1,0 +1,12 @@
+# Moves to the next field of the focused window (D-226): Tab, pressed there by Hyprland.
+id: field_next
+risk: green
+description: "Presses Tab in the focused window, moving to the next form field."
+templates:
+  es:
+    - "[(ve|pasa|salta|baja) al] (siguiente|próximo) campo"
+    - "[(ve|pasa|salta|baja) al] campo (siguiente|de abajo)"
+  en:
+    - "[(go|move|jump) to] [the] next field"
+    - "[(go|move) to] the field below"
+handler: orfeo.screen:next_field

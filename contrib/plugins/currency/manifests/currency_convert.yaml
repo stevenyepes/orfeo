@@ -1,0 +1,134 @@
+# An amount in one currency in another (D-157): "¿cuánto son 50 euros en pesos?",
+# "convert 100 dollars to euros". Without a "to" currency, the home currency of
+# [plugins.config.currency]. The amount is a whole number up to 1000, said in digits or
+# words, times an optional "mil" / "millones" (`scale`): an int slot's number words cost
+# Hassil time with the size of its range (some 0.5 s at 10 000, a minute at a million).
+# Anything else ("200.000", "2,5", "1.5 million") is `quantity`, text the handler reads.
+id: currency_convert
+risk: green
+description: "Converts an amount from one currency to another, the home currency if none is said, at the current rate."
+slots:
+  amount: {type: int, range: [1, 1000], description: "the amount to convert when said as a whole number from 1 to 1000; any other figure is quantity"}
+  scale:
+    description: "only when 'mil', 'millones', 'thousand' or 'million' is said right after amount"
+    type: choice
+    phrases:
+      es: {mil: "1000", millón: "1000000", millones: "1000000"}
+      en: {thousand: "1000", million: "1000000", millions: "1000000"}
+  quantity: {type: text, max_length: 40, description: "the amount when not a whole number from 1 to 1000, as written ('200.000', '2,5', '1.5 million')"}
+  currency: &currency
+    description: "the currency the amount is in, converted from"
+    type: choice
+    phrases:
+      es:
+        dólar: USD
+        dólares: USD
+        dólar estadounidense: USD
+        dólares estadounidenses: USD
+        dólar americano: USD
+        dólares americanos: USD
+        euro: EUR
+        euros: EUR
+        peso: COP
+        pesos: COP
+        peso colombiano: COP
+        pesos colombianos: COP
+        libra: GBP
+        libras: GBP
+        libra esterlina: GBP
+        libras esterlinas: GBP
+        yen: JPY
+        yenes: JPY
+        real: BRL
+        reales: BRL
+        real brasileño: BRL
+        reales brasileños: BRL
+        peso mexicano: MXN
+        pesos mexicanos: MXN
+        dólar canadiense: CAD
+        dólares canadienses: CAD
+        franco suizo: CHF
+        francos suizos: CHF
+        yuan: CNY
+        yuanes: CNY
+        dólar australiano: AUD
+        dólares australianos: AUD
+        peso chileno: CLP
+        pesos chilenos: CLP
+        sol: PEN
+        soles: PEN
+        sol peruano: PEN
+        soles peruanos: PEN
+      en:
+        dollar: USD
+        dollars: USD
+        us dollar: USD
+        us dollars: USD
+        american dollar: USD
+        american dollars: USD
+        euro: EUR
+        euros: EUR
+        peso: COP
+        pesos: COP
+        colombian peso: COP
+        colombian pesos: COP
+        pound: GBP
+        pounds: GBP
+        pound sterling: GBP
+        pounds sterling: GBP
+        british pound: GBP
+        british pounds: GBP
+        yen: JPY
+        real: BRL
+        reais: BRL
+        reals: BRL
+        brazilian real: BRL
+        brazilian reais: BRL
+        mexican peso: MXN
+        mexican pesos: MXN
+        canadian dollar: CAD
+        canadian dollars: CAD
+        swiss franc: CHF
+        swiss francs: CHF
+        yuan: CNY
+        australian dollar: AUD
+        australian dollars: AUD
+        chilean peso: CLP
+        chilean pesos: CLP
+        sol: PEN
+        soles: PEN
+        peruvian sol: PEN
+        peruvian soles: PEN
+  target: {<<: *currency, description: "the currency to convert into; none when not said, which means the home currency"}
+templates:
+  es:
+    - "(cuánto|cuántos|cuántas) (son|es|serían|sería|salen|dan|vienen siendo) {amount} [{scale}] [de] {currency} [(en|a) {target}]"
+    - "(cuánto|cuántos|cuántas) {target} (son|es|serían|sería|dan|me dan por) {amount} [{scale}] [de] {currency}"
+    - "(convierte|convertir|conviérteme|pasa|pásame|cambia|cámbiame) {amount} [{scale}] [de] {currency} (a|en) {target}"
+    - "{amount} [{scale}] [de] {currency} (en|a) {target}"
+    - "(cuánto|cuántos|cuántas) (son|es|serían|sería|salen|dan|vienen siendo) {quantity} {currency} [(en|a) {target}]"
+    - "(cuánto|cuántos|cuántas) {target} (son|es|serían|sería|dan|me dan por) {quantity} {currency}"
+    - "(convierte|convertir|conviérteme|pasa|pásame|cambia|cámbiame) {quantity} {currency} (a|en) {target}"
+  en:
+    - "how much (is|are|would be) {amount} [{scale}] {currency} [worth] [(in|to|into) {target}]"
+    - "how many {target} (is|are|would be|do i get for) {amount} [{scale}] {currency}"
+    - "(convert|change|exchange) {amount} [{scale}] {currency} (to|into|in) {target}"
+    - "{amount} [{scale}] {currency} (to|in|into) {target}"
+    - "how much (is|are|would be) {quantity} {currency} [worth] [(in|to|into) {target}]"
+    - "how many {target} (is|are|would be|do i get for) {quantity} {currency}"
+    - "(convert|change|exchange) {quantity} {currency} (to|into|in) {target}"
+examples:
+  es:
+    - "¿cuánto son 50 euros en pesos?"
+    - "¿cuántos dólares son 200.000 pesos?"
+    - "convierte 100 dólares a euros"
+    - "¿cuánto son 20 libras?"
+    - "pásame 2 millones de pesos a dólares"
+  en:
+    - "convert 100 dollars to euros"
+    - "how much is 50 euros in pesos?"
+    - "how many pesos are 300 dollars?"
+    - "how much are 20 pounds worth?"
+    - "convert 1.5 million pesos to dollars"
+handler: currency:convert
+answers: true

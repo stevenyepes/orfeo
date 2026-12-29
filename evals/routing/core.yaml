@@ -1,0 +1,92 @@
+# What the router should make of a phrase (`contrib/dev/route_eval.py`): templates, then
+# the slot LLM in force. Labelled by hand: `orfeo dataset eval` replays the history, whose
+# `llm` labels are the answers of the model that was running, so it favours that model
+# over any other. No phrase here comes with a private detail.
+#
+# `want` lists every intent that would be right, `none` for what is no request. `tuned`
+# phrases may be read while a prompt is written; `held_out` ones only judge it, so never
+# quote one in a prompt or a manifest.
+
+cases:
+  - {set: tuned, kind: multi, want: [act], say: "Revisa mis correos sin leer y léeme el primero."}
+  - {set: tuned, kind: multi, want: [act], say: "cuáles son mis últimos correos y léelos"}
+  - {set: tuned, kind: multi, want: [act], say: "abre firefox y pon música"}
+  - {set: tuned, kind: multi, want: [act], say: "baja el brillo y activa no molestar"}
+  - {set: tuned, kind: multi, want: [act], say: "si tengo correos de Ana, léeme el último"}
+  - {set: tuned, kind: multi, want: [act], say: "busca la web de Hyprland y ábrela en el escritorio dos"}
+  - {set: tuned, kind: multi, want: [act], say: "turn the volume down and lock the screen"}
+  - {set: tuned, kind: multi, want: [act], say: "check my timers and cancel the last one"}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "Scrittorio uno."}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "Escritorio dos."}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "B a dos."}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "Ve al escritor de tres."}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "Nuevita al escritorio dos."}
+  - {set: tuned, kind: misheard, want: [workspace_go], say: "Go to workspace for."}
+  - {set: tuned, kind: misheard, want: [volume_step], say: "Suve el volumen."}
+  - {set: tuned, kind: misheard, want: [window_close], say: "Cierra la bentana."}
+  - {set: tuned, kind: wish, want: [brightness_step], say: "quiero que esté más oscuro"}
+  - {set: tuned, kind: wish, want: [brightness_step], say: "no se ve nada, más luz"}
+  - {set: tuned, kind: wish, want: [volume_step], say: "está muy fuerte la música"}
+  - {set: tuned, kind: wish, want: [volume_step], say: "it's too quiet"}
+  - {set: tuned, kind: question, want: [ask_general], say: "¿Cuál es la capital de Perú?"}
+  - {set: tuned, kind: question, want: [ask_general], say: "who wrote Hamlet?"}
+  - {set: tuned, kind: question, want: [ask_general, ask_detail], say: "explícame la fotosíntesis"}
+  - {set: tuned, kind: question, want: [ask_web], say: "noticias de hoy sobre Colombia"}
+  - {set: tuned, kind: question, want: [ask_web], say: "¿cómo quedó el partido de ayer de la selección?"}
+  - {set: tuned, kind: question, want: [ask_screen, ask_selection], say: "qué dice este error"}
+  - {set: tuned, kind: noise, want: [none], say: "Does."}
+  - {set: tuned, kind: noise, want: [none], say: "They says low."}
+  - {set: tuned, kind: noise, want: [none], say: "Borrano."}
+  - {set: tuned, kind: noise, want: [none], say: "Avrage mail."}
+  - {set: tuned, kind: noise, want: [none], say: "gracias"}
+  - {set: tuned, kind: noise, want: [none], say: "hola, buenos días"}
+  - {set: tuned, kind: noise, want: [none], say: "C"}
+  - {set: tuned, kind: noise, want: [none], say: "Y entonces le dije que no íbamos a ir."}
+  - {set: tuned, kind: noise, want: [none], say: "so I told him we would see"}
+  - {set: tuned, kind: noise, want: [none], say: "mmm no sé"}
+  - {set: tuned, kind: noise, want: [none], say: "This stop one."}
+  - {set: tuned, kind: noise, want: [none], say: "Or fail."}
+  - {set: held_out, kind: multi, want: [act], say: "mira si va a llover y, si llueve, recuérdame llevar paraguas"}
+  - {set: held_out, kind: multi, want: [act], say: "pausa la música y apaga la pantalla"}
+  - {set: held_out, kind: multi, want: [act], say: "lee mis pendientes y marca el primero como hecho"}
+  - {set: held_out, kind: multi, want: [act], say: "consulta el dólar y apúntalo en una nota"}
+  - {set: held_out, kind: multi, want: [act], say: "abre la calculadora, ponla flotante y fíjala"}
+  - {set: held_out, kind: multi, want: [act], say: "find the email from the bank and read it to me"}
+  - {set: held_out, kind: multi, want: [act], say: "mute the microphone and start a ten minute timer"}
+  - {set: held_out, kind: multi, want: [act], say: "if there is any timer running, cancel it and play music"}
+  - {set: held_out, kind: multi, want: [act], say: "open a new tab and look for flights to Lima"}
+  - {set: held_out, kind: multi, want: [act], say: "revisa si hay correos importantes y dime qué dice el más reciente"}
+  - {set: held_out, kind: misheard, want: [workspace_prev], say: "Escritorio anterier."}
+  - {set: held_out, kind: misheard, want: [workspace_go], say: "Beal escritorio cuatro."}
+  - {set: held_out, kind: misheard, want: [workspace_go], say: "Go to work space too."}
+  - {set: held_out, kind: misheard, want: [pause], say: "Pausa la mucica."}
+  - {set: held_out, kind: misheard, want: [screenshot], say: "Toma una captula de pantalla."}
+  - {set: held_out, kind: misheard, want: [mic_mute], say: "Silencia el micrófano."}
+  - {set: held_out, kind: misheard, want: [fullscreen], say: "Full scream."}
+  - {set: held_out, kind: misheard, want: [brightness_step], say: "Sube el briyo."}
+  - {set: held_out, kind: wish, want: [volume_step], say: "no oigo nada, súbele un poco"}
+  - {set: held_out, kind: wish, want: [volume_step], say: "that's way too loud"}
+  - {set: held_out, kind: wish, want: [brightness_step], say: "me molesta tanta luz en la pantalla"}
+  - {set: held_out, kind: wish, want: [next], say: "esta canción no me gusta, pon otra"}
+  - {set: held_out, kind: wish, want: [dnd_on, dnd_for, dnd_for_hours], say: "no quiero que me lleguen avisos ahora"}
+  - {set: held_out, kind: wish, want: [window_resize], say: "this window is too narrow"}
+  - {set: held_out, kind: question, want: [ask_general], say: "¿cuántos metros tiene una milla?"}
+  - {set: held_out, kind: question, want: [ask_general], say: "who painted Guernica?"}
+  - {set: held_out, kind: question, want: [ask_general], say: "¿qué significa la palabra efímero?"}
+  - {set: held_out, kind: question, want: [ask_web], say: "¿quién ganó la Fórmula 1 el domingo?"}
+  - {set: held_out, kind: question, want: [ask_web], say: "what's the latest Python release?"}
+  - {set: held_out, kind: question, want: [weather_forecast, weather_rain], say: "¿necesito chaqueta hoy en Bogotá?"}
+  - {set: held_out, kind: question, want: [mail_unread], say: "¿me ha llegado algún correo nuevo?"}
+  - {set: held_out, kind: question, want: [todo_list], say: "¿qué me falta por hacer?"}
+  - {set: held_out, kind: noise, want: [none], say: "Entonces."}
+  - {set: held_out, kind: noise, want: [none], say: "It was the other."}
+  - {set: held_out, kind: noise, want: [none], say: "Parmaleo."}
+  - {set: held_out, kind: noise, want: [none], say: "ok, vale"}
+  - {set: held_out, kind: noise, want: [none], say: "buenas noches a todos"}
+  - {set: held_out, kind: noise, want: [none], say: "ayer estuvimos en la casa de mi tía"}
+  - {set: held_out, kind: noise, want: [none], say: "and then she left"}
+  - {set: held_out, kind: noise, want: [none], say: "eh, bueno, pues"}
+  - {set: held_out, kind: noise, want: [none], say: "Is."}
+  - {set: held_out, kind: noise, want: [none], say: "La verdad es que no me acuerdo."}
+  - {set: held_out, kind: noise, want: [none], say: "thanks a lot"}
+  - {set: held_out, kind: noise, want: [none], say: "Tres o cuatro."}

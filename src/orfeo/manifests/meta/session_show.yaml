@@ -1,0 +1,27 @@
+id: session_show
+risk: green
+description: "Shows a Claude Code voice session, named by its project, in a terminal window, or focuses the one open."
+# Shows the voice session's Claude Code in a terminal, or focuses the one open (D-138).
+# Claude as Parakeet spells it (see session_open). Never "abre": "abre una sesión con
+# Claude" opens a new session. Named by its project, a running session is focused and
+# shown (D-176): "cambia a …", session_switch, moves only a window already open.
+slots:
+  project: {type: dynamic, source: projects}
+templates:
+  es:
+    - "(muestra|muéstrame|enseña|enséñame|trae|tráeme|quiero ver) [la] sesión (de|del|con|en) {project}"
+    - "(muestra|muéstrame|enseña|enséñame|mostrar) [la] [ventana de [la]] (sesión|conversación) [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(muestra|muéstrame|enseña|enséñame) [a] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(quiero ver|déjame ver|ver) [la] [ventana de [la]] (sesión|conversación) [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(muestra|muéstrame|muestres|enseña|enséñame|trae|tráeme) [de nuevo|otra vez] [la] ventana de (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] [de nuevo|otra vez]"
+    - "(trae|tráeme) [de nuevo|otra vez] [la] (sesión|conversación) [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] [de nuevo|otra vez]"
+  en:
+    - "show [me] [the] {project} session"
+    - "show [me] [the] session (with|for|of|in) {project}"
+    - "show [me] [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] (session|conversation) [window]"
+    - "show [me] [the] (session|conversation) with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "show [me] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(let me see|i want to see) [the] [(claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] (session|conversation)"
+    - "show [me] [the] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] window [again]"
+    - "bring [back] [the] (session|conversation) [with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]] [back]"
+meta: session_show

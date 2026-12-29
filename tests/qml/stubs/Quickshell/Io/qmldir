@@ -1,0 +1,3 @@
+module Quickshell.Io
+SplitParser 1.0 SplitParser.qml
+FileView 1.0 FileView.qml

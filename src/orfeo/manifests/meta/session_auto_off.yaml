@@ -1,0 +1,18 @@
+id: session_auto_off
+# Back to Claude Code's default mode, where every call it would ask about reaches
+# "confirmo" (D-167); green, since it only asks more.
+risk: green
+description: "Restarts the voice session's Claude Code out of auto mode, so its tool calls wait for confirmation again."
+templates:
+  es:
+    - "(desactiva|desactivar|apaga|apagar|quita|quitar) [el] modo (auto|automático) [(en|a|de|para) [la] sesión] [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(sal|salir) del modo (auto|automático)"
+    - "(vuelve|volver|cambia|cambiar|pasa|pasar) [la sesión] al modo (normal|manual|por defecto) [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "modo (normal|manual) [(con|de|para|a) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(disable|turn off|switch off|stop|leave|exit) [the] auto mode [(for|in) [the] session] [(for|with|in) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "turn [the] auto mode off"
+    - "auto mode off"
+    - "(switch|change|go|put) [[the] session] [back] to (default|manual|normal) mode [(for|with|in) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(default|manual|normal) mode"
+meta: session_auto_off

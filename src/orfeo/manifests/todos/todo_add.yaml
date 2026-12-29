@@ -1,0 +1,28 @@
+# Add a to-do Orfeo keeps (D-200): "añade comprar leche a mis pendientes", "recuérdame
+# llamar a Ana mañana a las nueve". Undated unless a day or an hour is said; a due one
+# rings like a reminder, past a day too, and the time is always said back. "Recuérdame
+# en 20 minutos …" stays remind's: a length from now is a reminder, and only "… a mis
+# pendientes" takes one here. Its title is what was said; the date at its end, any said
+# the way dates.py reads them ("el 15 de diciembre a las 3", "esta tarde", "fin de
+# mes"), is the `when` slot (D-205), resolved when it runs. It may say how often instead
+# ("cada martes a las 8", "todos los días", "every monday at 9"): a to-do that comes
+# back, due at its first time (D-208).
+id: todo_add
+risk: green
+description: "Adds a to-do to Orfeo's list, optionally due at a date or recurring; it rings when due."
+slots:
+  title: {type: text, max_length: 120, description: "the to-do's words; never when it is due or how often"}
+  when: {type: date, optional: true, repeat: true, description: "when the to-do is due, or how often it comes back; none when not said"}
+templates:
+  es:
+    - "(recuérdame|recuerdame|recuerda) [que] {title} [para] {when}"
+    - "(recuérdame|recuerdame|recuerda) [para] {when} [que] {title}"
+    - "(añade|añadir|agrega|agregar|apunta|anota|pon|mete) {title} ((a|en) (mis|los) pendientes|(a|en) (mi|la) lista de pendientes) [[para] {when}]"
+    - "(añade|añadir|agrega|agregar|apunta|anota|pon|mete) ((a|en) (mis|los) pendientes|(a|en) (mi|la) lista de pendientes) [[para] {when}] [que] {title}"
+    - "(añade|agrega|crea|pon) un pendiente [[para] {when}] [que diga] {title}"
+  en:
+    - "remind me (to|that|about) {title} {when}"
+    - "remind me {when} (to|that|about) {title}"
+    - "(add|put) {title} ((to|on) my (to-do|todo|to do) list|to my (to-dos|todos)) [[for] {when}]"
+    - "(add|create|make) a (to-do|todo|task) [[for] {when}] [to|that says] {title}"
+meta: todo_add

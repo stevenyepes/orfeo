@@ -1,0 +1,35 @@
+# One llama-server per instance, started and stopped by orfeod's model supervisor
+# (D-120) while the profile in force uses the provider that names it:
+#   [providers.agent]
+#   kind = "openai"
+#   base_url = "http://127.0.0.1:8081/v1"
+#   trust = "local"
+#   unit = "agent"            # runs as orfeo-llm@agent.service
+#
+# A template: `mise run llm-unit-install` replaces @LLAMA_SERVER@ with the llama-server
+# on PATH (or $LLAMA_SERVER) and writes the result to
+# ~/.config/systemd/user/orfeo-llm@.service. Never enabled: the supervisor starts it.
+#
+# Each instance reads its model from ~/.config/orfeo/llm/<instance>.env, which you write
+# and Orfeo never does. llama-server takes its settings from LLAMA_ARG_* variables:
+#   LLAMA_ARG_MODEL=/path/to/model.gguf
+#   LLAMA_ARG_PORT=8081               # the port in the provider's base_url
+#   LLAMA_ARG_N_GPU_LAYERS=99
+#   LLAMA_ARG_CTX_SIZE=8192
+#   LLAMA_ARG_MMPROJ=/path/to/mmproj.gguf   # a vision model's projector
+# Logs: journalctl --user -u orfeo-llm@agent
+
+[Unit]
+Description=Orfeo model server %i (llama-server)
+After=graphical-session.target
+
+[Service]
+Type=simple
+# No '-': an instance without its file fails to start, and the supervisor says so.
+EnvironmentFile=%E/orfeo/llm/%i.env
+# The host is fixed here, so no env file can expose the server beyond this machine: a
+# provider with a unit is trust "local", and the argument wins over LLAMA_ARG_HOST.
+ExecStart=@LLAMA_SERVER@ --host 127.0.0.1
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=10s

@@ -1,0 +1,15 @@
+# A plugin handler that only replies (D-119): "tira un dado" / "roll a die".
+id: demo_dice
+risk: green
+description: "Rolls a die with the given number of sides, six if none is said, and replies with the number rolled."
+slots:
+  sides: {type: int, range: [2, 100]}
+templates:
+  es:
+    - "tira un dado"
+    - "tira un dado de {sides} caras"
+  en:
+    - "roll a die"
+    - "roll a {sides} sided die"
+handler: demo:dice
+answers: true

@@ -1,0 +1,14 @@
+id: session_list
+risk: green
+description: "Lists the running Claude Code voice sessions, each with its name and what it is doing."
+# The running voice sessions, each with its pet, its name and what it is doing (D-170).
+templates:
+  es:
+    - "(qué|que|cuáles|cuales) sesiones (hay|tengo|corren|están abiertas|están corriendo) [abiertas]"
+    - "(cuántas|cuantas) sesiones (hay|tengo|corren) [abiertas]"
+    - "(dime|lista|listar|enumera) [las] sesiones [(abiertas|activas)]"
+  en:
+    - "(what|which) sessions (are there|are running|are open|do i have)"
+    - "how many sessions (are there|are running|are open|do i have)"
+    - "(list|tell me) [the|my] sessions"
+meta: session_list

@@ -1,0 +1,10 @@
+id: tab_close
+risk: yellow
+description: "Closes the browser's current tab with its own key; undone by reopening it."
+templates:
+  es:
+    - "(cierra|cerrar) [la|esta] (pestaña|tab) [actual]"
+  en:
+    - "close [the|this] [current] tab"
+handler: orfeo.browser:tab_close
+undo: {handler: "orfeo.browser:tab_reopen"}

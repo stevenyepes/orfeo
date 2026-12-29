@@ -1,0 +1,33 @@
+# Orfeo daemon as a systemd user service (D-050).
+# A template: `mise run service-install` replaces @ORFEO@ with this checkout's
+# .venv/bin/orfeo and writes the result to ~/.config/systemd/user/orfeod.service.
+#
+# hyprctl, notify-send and gtk-launch need the session's environment:
+# HYPRLAND_INSTANCE_SIGNATURE, WAYLAND_DISPLAY, XDG_RUNTIME_DIR and
+# DBUS_SESSION_BUS_ADDRESS. A user service only has what the user manager has, so the
+# Hyprland session must import them before this starts. Hyprland does so itself when it
+# starts hyprland-session.target; otherwise add to the Hyprland config:
+#   exec-once = dbus-update-activation-environment --systemd HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+# Check with: systemctl --user show-environment
+
+[Unit]
+Description=Orfeo voice control daemon
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@ORFEO@ daemon
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=5s
+# Apps Orfeo launches are its children. Stopping or restarting the daemon must not take
+# them down with it, so only the daemon itself is killed.
+KillMode=process
+# No sandboxing (NoNewPrivileges, ProtectSystem, RestrictRealtime, SystemCallFilter…):
+# every program Orfeo starts inherits it, so it would break launched apps (setuid
+# helpers, realtime audio, bubblewrap). The socket is private by its own permissions.
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=graphical-session.target

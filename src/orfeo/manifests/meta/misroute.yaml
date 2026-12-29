@@ -1,0 +1,15 @@
+id: misroute
+risk: green
+description: "Labels the last routed utterance as misunderstood, for training data; undoes nothing."
+templates:
+  es:
+    - "eso no"
+    - "no era eso"
+    - "eso no era"
+    - "te (equivocaste|has equivocado)"
+  en:
+    - "(that's|that is) wrong"
+    - "wrong one"
+    - "not that [one]"
+    - "(that's|that is) not (it|what i meant)"
+meta: misroute

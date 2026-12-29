@@ -1,0 +1,37 @@
+# The train venv: openWakeWord's train.py (installed --no-deps from a pinned checkout, see
+# run.sh) and this recipe's prepare/evaluate scripts.
+#
+# openWakeWord's own runtime deps, minus onnxruntime (replaced by onnxruntime-gpu: both
+# install the same `onnxruntime` module) and ai-edge-litert (tflite only).
+scipy>=1.11,<1.15
+scikit-learn>=1,<2
+tqdm>=4,<5
+requests>=2,<3
+speexdsp-ns>=0.1.2,<1
+# The last onnxruntime-gpu built for CUDA 12 (1.27+ is CUDA 13); torch cu128 ships the
+# CUDA libraries it loads.
+onnxruntime-gpu==1.26.0
+# Its "full" extra, at the versions upstream's training notebook pins where it pins them.
+# torch 2.8: Blackwell (sm_120) wheels start at 2.7, and 2.9 moves torchaudio.load to
+# torchcodec and makes the dynamo exporter torch.onnx.export's default.
+torch==2.8.0
+torchaudio==2.8.0
+numpy>=1.26,<2
+mutagen==1.47.0
+torchinfo==1.8.0
+torchmetrics==1.2.0
+speechbrain==0.5.16
+audiomentations==0.33.0
+torch-audiomentations==0.11.0
+acoustics==0.2.6
+pronouncing==0.2.0
+# pronouncing imports pkg_resources, which newer setuptools no longer ships.
+setuptools<81
+pyyaml>=6,<7
+# train.py ends with torch.onnx.export, which (torch 2.8) needs the onnx package.
+onnx
+# A decoding backend for torchaudio 2.8, then ours: parquet corpora and resampling.
+soundfile>=0.12
+soxr
+# pyarrow 2x builds need NumPy 2; this venv stays on 1.x for speechbrain 0.5 and acoustics.
+pyarrow>=17,<20

@@ -1,0 +1,14 @@
+id: prev
+risk: green
+description: "Goes back to the previous track in the active media player."
+templates:
+  es:
+    - "[la] anterior"
+    - "[(pon|vuelve a)] [la] (canción|pista) anterior"
+    - "[(pon|vuelve a)] [el] tema anterior"
+    - "(pon|vuelve a) la anterior [canción|pista]"
+  en:
+    - "previous [one]"
+    - "(previous|last) (song|track)"
+    - "(play|go [back] to) [the] (previous|last) (song|track)"
+run: [playerctl, previous]

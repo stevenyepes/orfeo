@@ -1,0 +1,12 @@
+id: window_move_ws
+risk: green
+description: "Moves the focused window to workspace 1 to 10."
+this_window: true
+slots:
+  ws: {type: int, range: [1, 10]}
+templates:
+  es:
+    - "(mueve|manda|lleva) [la ventana|esto|esta ventana] al (workspace|escritorio) {ws}"
+  en:
+    - "(move|send) [the window|this|this window] to [the] (workspace|desktop) {ws}"
+run: [hyprctl, dispatch, "hl.dsp.window.move({{ workspace = {ws} }})"]

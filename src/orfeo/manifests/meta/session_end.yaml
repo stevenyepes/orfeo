@@ -1,0 +1,19 @@
+id: session_end
+risk: green
+description: "Leaves voice session mode; the Claude Code session keeps running and can be resumed."
+# Leaves the voice session; Claude Code keeps it, to resume (D-137). A "sesión" /
+# "session" phrase names Claude, as Parakeet spells it: "termina la sesión" and "end the
+# session" are `logout`'s. A "conversación" / "conversation" one need not.
+templates:
+  es:
+    - "(termina|terminar|cierra|cerrar|deja|dejar) [la] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(sal|salir) de [la] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(adiós|chao|hasta luego) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(termina|terminar|cierra|cerrar|acaba|acabar|finaliza|finalizar) [la] conversación [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+    - "(sal|salir) de [la] conversación [(con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+  en:
+    - "(end|close|leave|exit|stop) [the] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session"
+    - "(end|close|leave|exit|stop) [the] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(bye|goodbye) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(end|close|finish|leave|exit|stop) [the|this] conversation [with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]]"
+meta: session_end

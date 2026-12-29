@@ -1,0 +1,21 @@
+# Write what was dictated as a note in the vault [notes] names (D-200): "apunta que el
+# router se reinicia los martes". A markdown file in its notes folder, holding only what
+# was said: never a mail's text, the selection or the screen, nor a filesystem path,
+# since the vault is pushed. Orfeo writes the file and runs no program; committing is
+# the user's. Yellow: "deshaz" deletes it, if nobody changed it since. Idle without
+# [notes] vault: heard, it says how to turn notes on.
+id: note_add
+risk: yellow
+description: "Writes a dictated note as a new markdown file in the [notes] vault."
+slots:
+  text: {type: text, max_length: 1000, description: "the note's words; never 'apunta', 'toma nota' or 'take a note'"}
+templates:
+  es:
+    - "(apunta|anota) [en (mis|las) notas] [que] {text}"
+    - "toma nota [de que|de] {text}"
+    - "(crea|haz) una nota [que diga] {text}"
+  en:
+    - "(note|jot down|write down) that {text}"
+    - "(take|make|add|save) a note [that|saying] {text}"
+    - "note to self {text}"
+meta: note_add

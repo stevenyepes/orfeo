@@ -1,0 +1,11 @@
+id: notification_clear
+risk: yellow
+description: "Clears every notification from the notification center."
+templates:
+  es:
+    - "(borra|limpia|elimina|quita|descarta|cierra) [todas] las notificaciones"
+    - "limpia [el centro de] notificaciones"
+  en:
+    - "(clear|delete|remove|dismiss|close) all [the] notifications"
+    - "(clear|delete|remove) [the] notifications"
+run: [dms, ipc, call, notifications, clearAll]

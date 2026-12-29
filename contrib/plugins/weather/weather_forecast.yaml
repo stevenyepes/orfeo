@@ -1,0 +1,71 @@
+# The weather now, or a day's forecast (D-156): "¿qué tiempo hace en Cali?", "¿cómo
+# estará el clima mañana?". Without a day it is now; without a place, the configured
+# home.
+id: weather_forecast
+risk: green
+description: "Gives the current weather or one day's forecast, temperature and conditions, for a place or the configured home."
+slots:
+  day:
+    type: choice
+    phrases:
+      es: {ahora: now, ahorita: now, ya: now, en este momento: now, hoy: today, mañana: tomorrow, pasado mañana: day_after, el lunes: monday, lunes: monday, el martes: tuesday, martes: tuesday, el miércoles: wednesday, miércoles: wednesday, el jueves: thursday, jueves: thursday, el viernes: friday, viernes: friday, el sábado: saturday, sábado: saturday, el domingo: sunday, domingo: sunday}
+      en: {now: now, right now: now, today: today, tomorrow: tomorrow, the day after tomorrow: day_after, day after tomorrow: day_after, monday: monday, on monday: monday, tuesday: tuesday, on tuesday: tuesday, wednesday: wednesday, on wednesday: wednesday, thursday: thursday, on thursday: thursday, friday: friday, on friday: friday, saturday: saturday, on saturday: saturday, sunday: sunday, on sunday: sunday}
+  place: {type: text, max_length: 100, description: "the place named; none when not said, which means the configured home; never the day"}
+templates:
+  es:
+    - "(qué|que) tiempo (hace|hará|va a hacer) [{day}] [en {place}]"
+    - "(qué|que) tiempo (hace|hará|va a hacer) en {place} {day}"
+    - "(cómo|como) (está|esta|estará|va a estar) el (clima|tiempo) [{day}] [en {place}]"
+    - "(cómo|como) (está|esta|estará|va a estar) el (clima|tiempo) en {place} {day}"
+    - "(cuál|cual) es el pronóstico [del tiempo|del clima] [(de|para) {day}] [(en|para) {place}]"
+    - "(cuál|cual) es el pronóstico [del tiempo|del clima] (en|para) {place} [(de|para)] {day}"
+    - "(qué|que) temperatura (hace|hará|va a hacer) [{day}] [en {place}]"
+    - "(qué|que) temperatura (hace|hará|va a hacer) en {place} {day}"
+    - "(el|dame el) (clima|pronóstico del tiempo|pronóstico) [(de|para) {day}] [(en|de|para) {place}]"
+    - "(el|dame el) (clima|pronóstico del tiempo|pronóstico) (en|de|para) {place} [(de|para)] {day}"
+    - "(hace|hará|va a hacer|está haciendo) (frío|frio|calor|fresco|mucho frío|mucho calor) [{day}] [en {place}]"
+    - "(hace|hará|va a hacer|está haciendo) (frío|frio|calor|fresco|mucho frío|mucho calor) en {place} {day}"
+    - "(cuánto|cuanto|qué tanto) (frío|frio|calor) (hace|hará|va a hacer) [{day}] [en {place}]"
+    - "(cuánto|cuanto|qué tanto) (frío|frio|calor) (hace|hará|va a hacer) en {place} {day}"
+    - "(a cuántos|a cuantos|cuántos|cuantos) grados (estamos|está|esta|hace|hay) [{day}] [en {place}]"
+    - "(a cuántos|a cuantos|cuántos|cuantos) grados (estamos|está|esta|hace|hay) en {place} {day}"
+  en:
+    - "(what's|what is|how's|how is) the weather [like] [{day}] [in {place}]"
+    - "(what's|what is|how's|how is) the weather [like] in {place} {day}"
+    - "(what'll|what will) the weather be [like] [{day}] [in {place}]"
+    - "(what'll|what will) the weather be [like] in {place} {day}"
+    - "(what's|what is) the (forecast|weather forecast) [for] [{day}] [(in|for) {place}]"
+    - "(what's|what is) the (forecast|weather forecast) [for] (in|for) {place} [for] {day}"
+    - "(what's|what is) the temperature [{day}] [in {place}]"
+    - "(what's|what is) the temperature in {place} {day}"
+    - "how (hot|cold|warm) is it [{day}] [in {place}]"
+    - "how (hot|cold|warm) is it in {place} {day}"
+    - "(is it|will it be|is it going to be|is it gonna be) (cold|hot|warm|chilly|freezing) [{day}] [in {place}]"
+    - "(is it|will it be|is it going to be|is it gonna be) (cold|hot|warm|chilly|freezing) in {place} {day}"
+    - "how many degrees is it [{day}] [in {place}]"
+    - "how many degrees is it in {place} {day}"
+    - "(the|give me the) (weather|forecast|weather forecast) [for] [{day}] [(in|for) {place}]"
+    - "(the|give me the) (weather|forecast|weather forecast) [for] (in|for) {place} [for] {day}"
+examples:
+  es:
+    - "¿qué tiempo hace en Medellín?"
+    - "¿cómo va a estar el clima mañana en Cartagena?"
+    - "¿cuánto calor hace en Barranquilla?"
+    - "¿qué temperatura va a hacer el sábado?"
+    - "¿hace frío en Bogotá ahora?"
+    - "¿hace calor en Cali?"
+    - "¿va a hacer frío mañana en Tunja?"
+    - "¿a cuántos grados estamos?"
+    - "¿va a hacer sol pasado mañana en Santa Marta?"
+    - "pronóstico del tiempo para el domingo en Pasto"
+  en:
+    - "what's the weather like in Medellín?"
+    - "how cold is it in Bogotá right now?"
+    - "is it hot in Cali?"
+    - "will it be cold tomorrow in Tunja?"
+    - "what will the weather be like tomorrow in Cartagena?"
+    - "is it going to be sunny on Saturday?"
+    - "how hot will it be the day after tomorrow in Cali?"
+    - "give me the forecast for Friday"
+handler: weather:forecast
+answers: true

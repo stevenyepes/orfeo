@@ -1,0 +1,16 @@
+id: audio_output_switch
+risk: green
+description: "Makes a named audio output from [audio.outputs] the default one, or with no name the next output."
+slots:
+  output: {type: dynamic, source: audio_outputs}
+templates:
+  es:
+    - "cambia [la] salida de (audio|sonido)"
+    - "(cambia|pasa|manda|pon) [la salida de] [el] (audio|sonido) (a|al|a la|a los|a las|en|en el|en la|en los|en las|por|por el|por la|por los|por las) {output}"
+    - "(cambia|pon) la salida de (audio|sonido) (a|al|a la|a los|a las|en|en el|en la|en los|en las) {output}"
+  en:
+    - "(switch|change) [the] (audio|sound) output"
+    - "(switch|change|move|send) [the] (audio|sound) [output] to [the] {output}"
+    - "(play|put) [the] (audio|sound) (through|on|to|in) [the] {output}"
+    - "use [the] {output} for (audio|sound)"
+handler: orfeo.audio:switch_output

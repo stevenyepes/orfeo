@@ -1,0 +1,15 @@
+id: now_playing
+risk: green
+description: "Says which track the active media player is playing; controls nothing."
+templates:
+  es:
+    - "qué (está sonando|suena|estoy escuchando|canción es esta|canción está sonando|canción suena|es lo que suena) [ahora|ahora mismo]"
+    - "cómo se llama (esta canción|lo que suena|la canción)"
+    - "quién canta [esto|esta canción]"
+  en:
+    - "(what's|what is) (playing|this song) [now|right now]"
+    - "what song is (this|playing) [now|right now]"
+    - "what am i listening to [now|right now]"
+    - "(who's|who is) (singing|this)"
+    - "what's the name of this song"
+handler: orfeo.media:now_playing

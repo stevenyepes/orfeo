@@ -1,0 +1,18 @@
+id: window_move_dir
+risk: green
+description: "Moves the focused window left, right, up or down within the workspace layout."
+this_window: true
+slots:
+  dir:
+    type: choice
+    phrases:
+      es: {izquierda: l, derecha: r, arriba: u, abajo: d}
+      en: {left: l, right: r, up: u, down: d}
+templates:
+  es:
+    - "(mueve|manda|lleva|pasa|pon) (la ventana|esto|esta ventana) (a|hacia) [la] {dir}"
+    - "(mueve|manda|lleva) (a|hacia) [la] {dir} (la ventana|esto|esta ventana)"
+  en:
+    - "(move|send|put) (the window|this|this window|it) [to the] {dir}"
+    - "move [the] window [to the] {dir}"
+run: [hyprctl, dispatch, 'hl.dsp.window.move({{ direction = "{dir}" }})']

@@ -1,0 +1,17 @@
+id: poweroff
+risk: red
+asked_by:
+  es: [apag]
+  en: [shut, power, "off", computer down, system down, machine down, pc down]
+description: "Shuts the computer down, after a spoken confirmation."
+templates:
+  es:
+    - "(apaga|apagar|apágame) [el|la] (equipo|ordenador|computadora|compu|pc|sistema|máquina)"
+  en:
+    - "(shut down|power off|turn off|switch off) [the] (computer|system|machine|pc)"
+    - "(shut|power|turn|switch) the (computer|system|machine|pc) (down|off)"
+    - "(shut down|power off)"
+run: [systemctl, poweroff]
+ask:
+  es: "¿Apagar el equipo?"
+  en: "Shut down the computer?"

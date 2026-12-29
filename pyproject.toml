@@ -1,0 +1,166 @@
+[project]
+name = "orfeo"
+version = "0.0.0"
+description = "Local-first voice control for Linux (Hyprland / Wayland)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+authors = [{ name = "Steven Yepes" }, { name = "STV Cloud" }]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "hassil>=3.12.1",
+    "httpx>=0.28.1",
+    "mcp>=2.3.0",
+    "numpy>=2.5.5",
+    "onnx-asr[hub]>=0.12.0",
+    "pydantic>=2.14.3",
+    "pyyaml>=6.0.3",
+    "typer>=0.29.2",
+    "unicode-rbnf>=2.5.0",
+]
+
+[project.scripts]
+orfeo = "orfeo.entrypoints.cli:app"
+
+[project.optional-dependencies]
+# Speech recognition needs exactly one of these two: both ship the `onnxruntime` module.
+cuda = [
+    "onnx-asr[gpu]>=0.12.0",
+    "onnxruntime-gpu[cuda,cudnn]>=1.32.0",
+]
+cpu = [
+    "onnx-asr[cpu]>=0.12.0",
+    "onnxruntime>=1.32.0",
+]
+# GPL-3.0, both, loaded in the daemon's process: never a default dependency (D-255).
+kokoro = [
+    "espeakng-loader==0.2.4",
+    "phonemizer==3.6.0",
+]
+phonon = [
+    "ptts==0.7.1",
+]
+app = [
+    "pygobject>=3.58.1",
+]
+gui = [
+    "pygobject>=3.58.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2",
+    "import-linter>=2.17",
+    "pygobject-stubs>=2.20.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.5",
+    "types-pyyaml>=6.0.12.20261113",
+]
+
+[tool.uv]
+conflicts = [[{ extra = "cuda" }, { extra = "cpu" }]]
+
+# --- ruff -------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests", "contrib/plugins", "contrib/dev"]
+
+[tool.ruff.lint]
+# A curated set rather than "ALL": new ruff releases then don't silently add rules.
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "PT", "TID",
+    "S", "PERF", "FURB", "RUF", "PL", "ERA", "BLE", "ASYNC", "T20", "ARG", "FBT",
+]
+ignore = [
+    "PLR2004", # magic values in comparisons: too noisy for slot ranges and tests
+]
+# No "TC": Python 3.14 evaluates annotations lazily (PEP 649), so moving imports into
+# TYPE_CHECKING blocks buys nothing and hides them from the import-linter contracts.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR0913", "FBT"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --- basedpyright -----------------------------------------------------------
+
+[tool.basedpyright]
+include = ["src", "tests", "contrib/plugins", "contrib/dev"]
+# The data plugins' handlers import their shared kit from here (D-155); the dev tools'
+# tests import them from contrib/dev.
+extraPaths = ["contrib/plugins", "contrib/dev"]
+pythonVersion = "3.14"
+typeCheckingMode = "recommended"
+reportUnusedCallResult = false
+reportImplicitOverride = false
+
+# --- import-linter ----------------------------------------------------------
+
+[tool.importlinter]
+root_packages = ["orfeo"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Clean architecture layers (outer may import inner, never the reverse)"
+type = "layers"
+layers = [
+    "orfeo.entrypoints",
+    "orfeo.adapters",
+    "orfeo.application",
+    "orfeo.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application depend on no third-party library"
+type = "forbidden"
+source_modules = ["orfeo.domain", "orfeo.application"]
+forbidden_modules = [
+    "yaml", "hassil", "pydantic", "typer", "numpy", "onnx_asr", "onnxruntime", "huggingface_hub",
+    "unicode_rbnf",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain does no I/O and no async"
+type = "forbidden"
+source_modules = ["orfeo.domain"]
+forbidden_modules = [
+    "asyncio", "subprocess", "os", "pathlib", "io", "socket", "shutil", "importlib",
+]
+
+# --- pytest / coverage ------------------------------------------------------
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["contrib/plugins", "contrib/dev"]
+addopts = [
+    "--import-mode=importlib",
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+    "--cov",
+    "--cov-report=term-missing:skip-covered",
+    "-m",
+    "not models",
+]
+markers = ["models: needs the downloaded speech models; run by `mise run check-models`"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["orfeo", "contrib/plugins"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]

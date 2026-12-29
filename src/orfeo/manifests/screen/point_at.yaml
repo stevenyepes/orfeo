@@ -1,0 +1,21 @@
+id: point_at
+risk: green
+description: "Points at a named control of the focused window with a ring on screen; presses nothing."
+# Points at a control in the focused window by its name (D-220, G0); presses nothing.
+# A bare "dónde está …" is left to the models: "¿dónde está Madrid?" is no control.
+slots:
+  target: {type: text, description: "the control's name or label, as said; not 'señala', 'dónde está' or 'point at'"}
+templates:
+  es:
+    - "(señala|señálame|señálalo|apunta a|apúntame) {target}"
+    - "(dónde|en dónde) (está|queda|hay) (el botón|la casilla|la pestaña|el menú|el enlace|el campo|la opción) [de|del] {target}"
+    - "(dónde|en dónde) (está|queda|hay) {target} en (la pantalla|esta ventana|la ventana)"
+    - "(muéstrame|enséñame) (dónde está|dónde queda) {target} en (la pantalla|esta ventana|la ventana)"
+    - "(muéstrame|enséñame) (el botón|la casilla|la pestaña|el menú|el enlace|el campo) [de|del] {target}"
+  en:
+    - "point (at|to) {target}"
+    - "(where is|where's) the {target} (button|checkbox|check box|tab|menu|link|field|option)"
+    - "(where is|where's) {target} on [the] (screen|window)"
+    - "show me where {target} is on [the] (screen|window)"
+    - "show me the {target} (button|checkbox|check box|tab|menu|link|field|option)"
+handler: orfeo.screen:point

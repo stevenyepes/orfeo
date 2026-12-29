@@ -1,0 +1,17 @@
+id: answer_sources
+risk: green
+description: "Opens the last short web answer in the answer panel with the links it came from."
+# Opens the last web answer in the panel with its sources, which the OSD only counts
+# (D-147). Its first phrase is the OSD's hint, in the answer's language.
+templates:
+  es:
+    - "(muestra|muéstrame|muestrame|enseña|enséñame|enseñame) las fuentes"
+    - "de (dónde|donde) lo (sacaste|has sacado)"
+    - "(cuáles|cuales) son las fuentes"
+    - "(abre|ver) las fuentes"
+  en:
+    - "show [me] the sources"
+    - "where did you get that [from]"
+    - "what are the sources"
+    - "(open|see) the sources"
+meta: answer_sources

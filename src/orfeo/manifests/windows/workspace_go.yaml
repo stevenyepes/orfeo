@@ -1,0 +1,16 @@
+id: workspace_go
+risk: green
+description: "Switches to workspace 1 to 10."
+slots:
+  ws: {type: int, range: [1, 10]}
+templates:
+  es:
+    - "(ve|vete|ir|cambia|pasa|salta) (a|al) [(workspace|escritorio)] {ws}"
+    - "(ve|vete|ir|cambia|pasa|salta) [de] (workspace|escritorio) [a] {ws}"
+    - "(workspace|escritorio) {ws}"
+  en:
+    - "(go|switch|move|jump) to [the] [(workspace|desktop)] {ws}"
+    - "(go|switch|move|jump) [to] (workspace|desktop) {ws}"
+    - "(workspace|desktop) {ws}"
+run: [hyprctl, dispatch, "hl.dsp.focus({{ workspace = {ws} }})"]
+undo: [hyprctl, dispatch, 'hl.dsp.focus({{ workspace = "previous" }})']

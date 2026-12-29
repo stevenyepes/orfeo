@@ -1,0 +1,19 @@
+id: app_kill
+risk: red
+asked_by:
+  es: [mata, fuerza, forz, forc]
+  en: [kill, force]
+description: "Force-kills every process of an installed app through its windows, after a spoken confirmation naming what dies; unsaved work is lost."
+slots:
+  app: {type: dynamic, source: apps}
+templates:
+  es:
+    - "(mata|matar|mátame) [el|la|a] {app}"
+    - "(mata|matar) (el proceso|los procesos) de {app}"
+    - "(cierra|cerrar|ciérrame) [el|la] {app} a la fuerza"
+    - "(fuerza|forzar) el cierre de {app}"
+  en:
+    - "(kill|force quit|force close) [the] {app}"
+    - "kill [the] (process|processes) (of|for) {app}"
+    - "force {app} to (quit|close)"
+handler: orfeo.apps:kill

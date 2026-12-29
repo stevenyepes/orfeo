@@ -1,0 +1,13 @@
+id: group_prev
+risk: green
+description: "Switches to the previous window in the focused window's group."
+this_window: true
+templates:
+  es:
+    - "[(ve|vete|pasa|cambia|vuelve) a la] (ventana|pestaña) anterior del grupo"
+    - "[(ve|vete|pasa|cambia|vuelve) a la] anterior (ventana|pestaña) del grupo"
+  en:
+    - "[(go|switch) [back] to the] previous (window|tab) in [the] group"
+    - "previous group (window|tab)"
+run: [hyprctl, dispatch, "hl.dsp.group.prev()"]
+undo: [hyprctl, dispatch, "hl.dsp.group.next()"]

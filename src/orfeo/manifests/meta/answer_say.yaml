@@ -1,0 +1,18 @@
+id: answer_say
+risk: green
+description: "Says the last answer shown aloud again, even with the voice off; asks no model anew."
+# Says the last answer shown again, as prose, even with tts off (D-145). Not "otra vez"
+# or "again": those are `repeat`, which would ask the model anew. Not "lee esto" / "read
+# this": with text selected, that may mean the selection.
+templates:
+  es:
+    - "(léela|leela|léemela|leemela|léelo|leelo) en voz alta"
+    - "(lee|léeme|leeme) la respuesta [en voz alta]"
+    - "(dime|di) la respuesta en voz alta"
+    - "(léela|leela|léemela|leemela|léelo|leelo)"
+  en:
+    - "read (it|that) (aloud|out loud|out)"
+    - "read [me] the answer [(aloud|out loud|out)]"
+    - "say the answer (aloud|out loud)"
+    - "read (it|that)"
+meta: answer_say

@@ -1,0 +1,17 @@
+id: session_said
+risk: green
+description: "Tells what a background Claude Code session, named by its project, last answered."
+# Says the answer a background voice session gave while unheard, and marks it heard
+# (D-170). Named by its project only: a title would take any "¿qué dijo …?".
+slots:
+  project: {type: dynamic, source: projects}
+templates:
+  es:
+    - "(qué|que) (dijo|ha dicho|respondió|contestó) {project}"
+    - "(qué|que) (dijo|ha dicho|respondió|contestó) la sesión (de|del|con|en) {project}"
+    - "(dime|repite|léeme|lee) lo que (dijo|ha dicho|respondió|contestó) {project}"
+  en:
+    - "what did {project} (say|answer|reply)"
+    - "what did the {project} session (say|answer|reply)"
+    - "(tell me|read me|repeat) what {project} (said|answered|replied)"
+meta: session_said

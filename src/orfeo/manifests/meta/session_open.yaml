@@ -1,0 +1,30 @@
+id: session_open
+risk: green
+description: "Starts a new Claude Code voice session, for a project or with a title; each following command press goes to it as a turn."
+# A voice session with Claude Code (D-137): from here on every utterance is a turn.
+# Parakeet rarely writes "Claude": it hears "Cloud Code", "Clockcode", "Clod"; each
+# phrase takes the spellings it was heard as. A project starts it in that project's
+# directory, said as `[session.projects]` names it.
+slots:
+  title: {type: text, description: "what the session is about, as said; never the project's name or 'con Claude'"}
+  project: {type: dynamic, source: projects}
+templates:
+  es:
+    - "[(abre|abrir|ábreme|inicia|iniciar|empieza|comienza|crea|crear|créame|lanza|arranca)] [una] [nueva] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "[(abre|abrir|ábreme|inicia|iniciar|empieza|comienza|crea|crear|créame|lanza|arranca)] [una] [nueva] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] (sobre|para|de|del|de la) {title}"
+    - "[(abre|abrir|ábreme|inicia|iniciar|empieza|comienza|crea|crear|créame|lanza|arranca)] [una] [nueva] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] en [el] [proyecto] {project}"
+    - "[(abre|abrir|ábreme|inicia|iniciar|empieza|comienza|crea|crear|créame|lanza|arranca)] [una] [nueva] sesión (con|de) (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] en [el] [proyecto] {project} (sobre|para|de|del|de la) {title}"
+    - "(habla|hablemos|hablar) con (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+  en:
+    - "(open|start|begin|create|launch) [a] [new] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+    - "(open|start|begin|create|launch) [a] [new] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session"
+    - "(open|start|begin|create|launch) [a] [new] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] (about|on|for) {title}"
+    - "(open|start|begin|create|launch) [a] [new] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session (about|on|for) {title}"
+    - "(open|start|begin|create|launch) [a] [new] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] in [the] {project} project"
+    - "(open|start|begin|create|launch) [a] [new] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] in [project] {project}"
+    - "(open|start|begin|create|launch) [a] [new] session with (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] in [the] {project} project (about|on|for) {title}"
+    - "(open|start|begin|create|launch) [a] [new] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session in [the] {project} project"
+    - "(open|start|begin|create|launch) [a] [new] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session in [project] {project}"
+    - "(open|start|begin|create|launch) [a] [new] (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code] session in [the] {project} project (about|on|for) {title}"
+    - "(talk|let's talk) to (claude|claud|clod|clode|cloud|clau|klod|clockcode|cloudcode|claudecode|club|clot) [code]"
+meta: session_open

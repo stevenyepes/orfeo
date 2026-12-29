@@ -1,0 +1,15 @@
+id: timer_status
+risk: green
+description: "Says how much time is left on the pending timers and reminders, soonest first."
+templates:
+  es:
+    - "cuánto (falta|queda|le falta|le queda|tiempo falta|tiempo queda) [al temporizador|del temporizador|en el temporizador|para el recordatorio]"
+    - "(qué|cuántos) (temporizadores|recordatorios) (hay|tengo) [puestos|activos|pendientes]"
+    - "cómo va el temporizador"
+  en:
+    - "how (much time|long) [is] left [on the timer]"
+    - "how much longer [on the timer]"
+    - "(what|how many) (timers|reminders) (are running|are set|are there|do i have)"
+    - "how's the timer [doing|going]"
+    - "timer status"
+meta: timer_status

@@ -1,0 +1,21 @@
+# uv / Python
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+
+# tool caches
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# local-only
+mise.local.toml
+.claude/settings.local.json
+
+# Claude Code agent worktrees
+.claude/worktrees/

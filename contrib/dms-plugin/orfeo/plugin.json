@@ -1,0 +1,16 @@
+{
+    "id": "orfeo",
+    "name": "Orfeo",
+    "description": "Feedback for the Orfeo voice daemon: mic state in the bar, an OSD with what was heard and done, recent commands and a cheat sheet",
+    "version": "0.1.0",
+    "author": "Orfeo",
+    "type": "composite",
+    "capabilities": ["daemon", "dankbar-widget"],
+    "icon": "mic",
+    "components": {
+        "daemon": "./OrfeoDaemon.qml",
+        "widget": "./OrfeoWidget.qml"
+    },
+    "requires_dms": ">=2.2.0",
+    "permissions": []
+}

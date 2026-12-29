@@ -1,0 +1,12 @@
+id: dnd_off
+risk: green
+description: "Turns do not disturb off, so notifications show again."
+templates:
+  es:
+    - "(desactiva|quita|apaga) [el] [modo] no molestar"
+  en:
+    - "(turn off|disable|deactivate) [the] do not disturb [mode]"
+    - "turn [the] do not disturb [mode] off"
+    - "do not disturb [mode] off"
+run: [dms, ipc, call, notifications, disableDoNotDisturb]
+undo: [dms, ipc, call, notifications, enableDoNotDisturbIndefinitely]

@@ -1,0 +1,16 @@
+id: voice_on
+risk: green
+description: "Makes Orfeo say its answers aloud again."
+# Answers said aloud over the profile's `[tts] enabled`, remembered in state.toml (D-142).
+templates:
+  es:
+    - "activa la voz"
+    - "(enciende|pon) la voz [de orfeo]"
+    - "activa la voz de orfeo"
+    - "(responde|contesta|respóndeme|contéstame) en voz alta"
+  en:
+    - "turn the voice on"
+    - "(turn on|enable|activate) [the] voice"
+    - "turn voice on"
+    - "(answer|reply|respond|speak) out loud"
+meta: voice_on

@@ -1,0 +1,9 @@
+# Run with: gitleaks git .
+
+[extend]
+useDefault = true
+
+# By value, never by path: with `paths`, gitleaks 8.30 skipped every key under tests/.
+[[allowlists]]
+description = "Made-up keys in tests"
+regexes = ['''^(td|tw|sk-live|sk-or-v1)-0123456789(abcdef(SECRET)?)?$''']

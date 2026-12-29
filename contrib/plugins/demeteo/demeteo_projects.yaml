@@ -1,0 +1,34 @@
+# Demeteo's projects (D-181): "¿qué proyectos hay en Demeteo?". Each is an item a later
+# step may pick: the features of one, or a feature started in it (D-178).
+id: demeteo_projects
+risk: green
+description: "Lists every Demeteo project, up to 50, each an item a later step can pick; takes no filter."
+templates:
+  es:
+    - "(qué|que|cuáles|cuales) proyectos (hay|tengo|tienes) en (demeteo|deméteo)"
+    - "(lista|lístame|listame|muéstrame|muestrame|dime) los proyectos (de|en) (demeteo|deméteo)"
+  en:
+    - "(what|which) projects (are there|do i have|are) in demeteo"
+    - "(list|show|tell) [me] [my|the] demeteo projects"
+    - "(list|show|tell) [me] the projects in demeteo"
+examples:
+  es:
+    - "¿qué proyectos hay en Demeteo?"
+  en:
+    - "which projects are in Demeteo?"
+mcp:
+  tool: list_projects
+  args:
+    limit: 50
+  result:
+    items: {path: "items[*]", id: id, label: "{name}", kind: demeteo.project}
+    reply:
+      es: "Proyectos en Demeteo: {count}. {list}"
+      en: "Demeteo projects: {count}. {list}"
+    empty:
+      es: "Demeteo no tiene proyectos."
+      en: "Demeteo has no projects."
+    external: true
+answers: true
+acts_on: demeteo.project
+role: list

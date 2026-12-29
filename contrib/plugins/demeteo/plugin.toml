@@ -1,0 +1,21 @@
+# Demeteo's runs by voice (D-181): its projects, features, steps and the gates waiting
+# for you, through its MCP server on this machine; and, confirmed aloud, starting a
+# feature, retrying a step or sending a run back to its critic's review. Runs only if
+# config.toml enables this directory, `orfeo mcp login demeteo` has signed in and
+# `orfeo mcp pin demeteo` has pinned its tools; see README.md.
+name = "demeteo"
+
+[mcp]
+url = "http://127.0.0.1:8765/mcp"
+auth = "oauth"
+# `read` to look, `spend` to start or retry a run: the consent screen names both. Never
+# `configure`: no manifest here changes how later runs are shaped.
+scopes = ["read", "spend"]
+# A start or a retry spends once Demeteo accepts it, and a launch on another machine
+# asks that machine first; a call given up on too soon would be said as failed, and
+# repeated, after the run had started.
+timeout_seconds = 30
+
+# Slot values go to Demeteo on this machine (D-134).
+[network]
+reaches = "local"

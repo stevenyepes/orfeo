@@ -1,0 +1,13 @@
+id: dnd_on
+risk: green
+description: "Turns do not disturb on until it is turned off, silencing notifications."
+templates:
+  es:
+    - "(activa|pon|enciende) [el] [modo] no molestar"
+    - "[modo] no molestar"
+  en:
+    - "(turn on|enable|activate) [the] do not disturb [mode]"
+    - "turn [the] do not disturb [mode] on"
+    - "do not disturb [mode] [on]"
+run: [dms, ipc, call, notifications, enableDoNotDisturbIndefinitely]
+undo: [dms, ipc, call, notifications, disableDoNotDisturb]

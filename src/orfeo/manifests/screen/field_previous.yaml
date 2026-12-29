@@ -1,0 +1,12 @@
+# Moves to the previous field of the focused window (D-226): Shift+Tab, pressed there by
+# Hyprland.
+id: field_previous
+risk: green
+description: "Presses Shift+Tab in the focused window, moving to the previous form field."
+templates:
+  es:
+    - "[(ve|vuelve|pasa|salta|sube) al] campo (anterior|de arriba)"
+  en:
+    - "[(go|move|jump) [back] to] [the] previous field"
+    - "[(go|move) to] the field above"
+handler: orfeo.screen:previous_field

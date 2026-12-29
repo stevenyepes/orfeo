@@ -1,0 +1,18 @@
+id: web_search
+risk: green
+description: "Opens the browser on a search engine's results page for a query; reads and answers nothing."
+# Opens the browser on the results (D-082). "Busca en internet …", "search the web for
+# …" and "look up …" are ask_web's, which answers from them (D-127).
+slots:
+  query: {type: text, description: "what to search for, as said; not 'busca', 'en google' or 'search for'"}
+templates:
+  es:
+    - "(busca|búscame|buscar|googlea) [en google] {query}"
+    - "(busca|búscame|buscar|googlea) {query} en google"
+    - "(haz|hazme) una búsqueda (de|sobre) {query}"
+  en:
+    - "search [google] for {query}"
+    - "search {query} on google"
+    - "google {query}"
+    - "do a [web] search (for|on) {query}"
+handler: orfeo.web:search

@@ -1,0 +1,16 @@
+id: sounds_off
+risk: green
+description: "Turns Orfeo's own earcons off; the system sound is unchanged."
+# Orfeo's earcons silenced over the profile's `earcons` (D-142). Plural only: "silencia"
+# alone and "mute the sound" are the system's mute.
+templates:
+  es:
+    - "silencia los sonidos"
+    - "(apaga|quita|desactiva) los (sonidos|pitidos) [de orfeo]"
+    - "silencia los (sonidos de orfeo|pitidos [de orfeo])"
+  en:
+    - "mute the sounds"
+    - "mute (sounds|beeps|earcons|the beeps|the earcons)"
+    - "(turn off|disable|deactivate) [the] (sounds|beeps|earcons)"
+    - "turn [the] (sounds|beeps|earcons) off"
+meta: sounds_off

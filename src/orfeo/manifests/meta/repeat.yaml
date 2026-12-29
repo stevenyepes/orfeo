@@ -1,0 +1,16 @@
+id: repeat
+risk: green
+description: "Runs the last command again with the same slot values."
+templates:
+  es:
+    - "otra vez"
+    - "de nuevo"
+    - "(repite|repítelo|repitelo) [eso|lo mismo]"
+    - "hazlo (otra vez|de nuevo)"
+    - "vuelve a hacerlo"
+  en:
+    - "again"
+    - "repeat [that|it]"
+    - "do (it|that) again"
+    - "one more time"
+meta: repeat

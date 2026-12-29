@@ -1,0 +1,24 @@
+# The open to-dos, soonest due first, then the undated (D-200): "¿qué tengo pendiente?".
+# Each is an item, so the listing ends in offers (D-194): mark one done, put it off to
+# tomorrow. "¿Qué recordatorios tengo?" stays timer_status's: reminders are timers.
+id: todo_list
+risk: green
+description: "Lists the pending to-dos, numbered, so one can be picked and acted on."
+templates:
+  es:
+    - "(qué|que) (tengo|hay) pendiente"
+    - "(qué|que|cuántos|cuantos) pendientes (tengo|hay)"
+    - "(cuáles|cuales) son (mis|los) pendientes"
+    - "(dime|léeme|leeme|lee|muéstrame|muestrame|lista|lístame|listame) (mis|los) pendientes"
+    - "(qué|que) (tengo|hay) en (mi|la) lista de pendientes"
+    - "mis pendientes"
+  en:
+    - "(what's|what is) on my (to-do|todo|to do) list"
+    - "what (do i have|have i got) (pending|on my (to-do|todo|to do) list)"
+    - "(show|read|list|tell) [me] my (to-dos|todos|to do list|to-do list|todo list)"
+    - "(what|which) are my (to-dos|todos)"
+    - "how many (to-dos|todos) (do i have|have i got)"
+    - "my (to-dos|todos|to-do list|todo list)"
+meta: todo_list
+acts_on: todo.item
+role: list

@@ -1,0 +1,13 @@
+id: group_next
+risk: green
+description: "Switches to the next window in the focused window's group."
+this_window: true
+templates:
+  es:
+    - "[(ve|vete|pasa|cambia) a la] (siguiente|próxima) (ventana|pestaña) del grupo"
+    - "[(ve|vete|pasa|cambia) a la] (ventana|pestaña) siguiente del grupo"
+  en:
+    - "[(go|switch) to the] next (window|tab) in [the] group"
+    - "next group (window|tab)"
+run: [hyprctl, dispatch, "hl.dsp.group.next()"]
+undo: [hyprctl, dispatch, "hl.dsp.group.prev()"]

@@ -1,0 +1,13 @@
+# Exchange rates by voice (D-157): the official TRM for anything with pesos, the ECB's
+# reference rates for the rest. Standard library only, with contrib/plugins/plugin_kit
+# (D-155); see README.md for the config that enables it.
+name = "currency"
+
+[handler]
+command = ["python3", "handler.py"]
+timeout_seconds = 5
+
+# Asks datos.gov.co / the Superfinanciera for the TRM and Frankfurter (or the
+# fawazahmed0 currency API) for the other rates: the currencies said reach the cloud.
+[network]
+reaches = "cloud"

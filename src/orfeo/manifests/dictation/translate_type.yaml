@@ -1,0 +1,24 @@
+id: translate_type
+risk: green
+description: "Translates a text into a language with the text model and types the translation into the focused window."
+# Types the translation where dictation goes, so "borra eso" and "deshaz" take it back.
+# The text is dictation: it stays out of the history, the logs and toasts (D-091).
+# No "escribe… / write…": hands-free, those words start a dictation (D-059).
+slots:
+  lang:
+    description: "the language to translate into"
+    type: choice
+    phrases:
+      es: {inglés: en, español: es, castellano: es, francés: fr, alemán: de, portugués: pt, italiano: it}
+      en: {english: en, spanish: es, french: fr, german: de, portuguese: pt, italian: it}
+  text: {type: text, max_length: 1000, description: "the words to translate and type; never the language or the verb"}
+templates:
+  es:
+    - "(traduce|tradúceme|tradúcelo|traducir) [esto|lo siguiente] (al|a|en) {lang} {text}"
+    - "(traduce|tradúceme) {text} al {lang}"
+    - "(escríbelo|ponlo) en {lang} {text}"
+  en:
+    - "translate [this|the following] (to|into) {lang} {text}"
+    - "translate {text} (to|into) {lang}"
+    - "say (this|it) in {lang} {text}"
+meta: translate_type

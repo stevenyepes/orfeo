@@ -1,0 +1,28 @@
+id: window_resize
+risk: green
+description: "Makes the focused window wider, narrower, taller or shorter by 100 pixels."
+this_window: true
+slots:
+  size:
+    description: "the way the focused window grows or shrinks, 100 pixels at a time"
+    type: choice
+    phrases:
+      es: {ancha: "x = 100, y = 0", ancho: "x = 100, y = 0", estrecha: "x = -100, y = 0", estrecho: "x = -100, y = 0", angosta: "x = -100, y = 0", angosto: "x = -100, y = 0", alta: "x = 0, y = 100", baja: "x = 0, y = -100"}
+      en: {wider: "x = 100, y = 0", narrower: "x = -100, y = 0", thinner: "x = -100, y = 0", taller: "x = 0, y = 100", less tall: "x = 0, y = -100"}
+templates:
+  es:
+    - "(hazla|ponla|hazlo|ponlo) [un poco] más {size}"
+    - "(haz|pon) (la ventana|esto|esta ventana) [un poco] más {size}"
+    - "ventana más {size}"
+  en:
+    - "make (it|this|the window|this window) [a bit|a little] {size}"
+    - "[a bit|a little] {size} (window|please)"
+run: [hyprctl, dispatch, 'hl.dsp.window.resize({{ {size}, relative = true }})']
+undo:
+  argv: [hyprctl, dispatch, 'hl.dsp.window.resize({{ {size}, relative = true }})']
+  inverse:
+    size:
+      "x = 100, y = 0": "x = -100, y = 0"
+      "x = -100, y = 0": "x = 100, y = 0"
+      "x = 0, y = 100": "x = 0, y = -100"
+      "x = 0, y = -100": "x = 0, y = 100"

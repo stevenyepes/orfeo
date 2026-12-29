@@ -1,0 +1,176 @@
+[tools]
+python = "3.14.10"
+uv = "0.13.9"
+prek = "0.5.11"
+
+[settings]
+# uv owns the virtualenv; mise only activates it.
+python.uv_venv_auto = true
+
+[env]
+# Use mise's interpreter; never let uv download a second one.
+UV_PYTHON_DOWNLOADS = "never"
+
+[tasks.setup]
+description = "Contributor setup: every extra and the git hooks (ORFEO_SPEECH=cpu without an NVIDIA GPU)"
+run = ["uv sync --all-groups --extra ${ORFEO_SPEECH:-cuda} --extra kokoro --extra phonon --extra app --extra gui", "prek install --hook-type pre-commit --hook-type commit-msg"]
+
+[tasks.fmt]
+description = "Format and auto-fix"
+run = ["uv run ruff format", "uv run ruff check --fix"]
+
+[tasks.lint]
+description = "Ruff lint and format check"
+run = ["uv run ruff check", "uv run ruff format --check"]
+
+[tasks.typecheck]
+description = "Strict type check"
+run = "uv run basedpyright"
+
+[tasks.arch]
+description = "Enforce clean-architecture import contracts"
+run = "uv run lint-imports"
+
+[tasks.test]
+description = "Run the test suite"
+run = "uv run pytest"
+
+[tasks.qml-test]
+description = "The DMS plugin's QML under Qt Quick Test, headless, on stand-ins for DMS and Quickshell"
+run = '''
+# Qt 6's runner: /usr/bin/qmltestrunner may be Qt 5's, which fails on Qt 6 QML without a word.
+runner="${QMLTESTRUNNER:-$(qmake6 -query QT_INSTALL_BINS 2>/dev/null)/qmltestrunner}"
+[ -x "$runner" ] || { echo "no Qt 6 qmltestrunner ('$runner'): install qt6-declarative, or set QMLTESTRUNNER" >&2; exit 1; }
+QT_QPA_PLATFORM=offscreen "$runner" -silent -input "{{config_root}}/tests/qml" -import "{{config_root}}/tests/qml/stubs"
+'''
+
+[tasks.check]
+description = "The single gate: lockfile, lint, types, architecture, tests, QML tests"
+run = ["uv lock --check", "mise run lint", "mise run typecheck", "mise run arch", "mise run test", "mise run qml-test"]
+
+[tasks.app]
+description = "Orfeo's desktop app, against the running daemon (PyGObject from the `app` extra)"
+run = "uv run --extra app orfeo app"
+
+[tasks.check-models]
+description = "Speech adapters on the real models (after `orfeo models pull`); uses the GPU"
+run = "uv run pytest -m models --no-cov"
+
+# --- install into the desktop (run by hand, never by the gate) --------------
+
+[tasks.service-install]
+description = "Install and start the orfeod systemd user service from this checkout"
+run = '''
+orfeo="{{config_root}}/.venv/bin/orfeo"
+[ -x "$orfeo" ] || { echo "no $orfeo: run 'mise run setup' first" >&2; exit 1; }
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/orfeod.service"
+mkdir -p "$(dirname "$unit")"
+sed "s|@ORFEO@|$orfeo|g" "{{config_root}}/contrib/systemd/orfeod.service" > "$unit"
+systemctl --user daemon-reload
+systemctl --user enable --now orfeod.service
+systemctl --user --no-pager status orfeod.service
+'''
+
+[tasks.service-uninstall]
+description = "Stop and remove the orfeod systemd user service"
+run = '''
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/orfeod.service"
+systemctl --user disable --now orfeod.service || true
+rm -f "$unit"
+systemctl --user daemon-reload
+'''
+
+[tasks.llm-unit-install]
+description = "Install the orfeo-llm@ llama-server template unit the model supervisor starts"
+run = '''
+llama="${LLAMA_SERVER:-$(command -v llama-server || true)}"
+[ -x "$llama" ] || { echo "no llama-server on PATH: set LLAMA_SERVER=/path/to/llama-server" >&2; exit 1; }
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+unit="$config/systemd/user/orfeo-llm@.service"
+mkdir -p "$(dirname "$unit")" "$config/orfeo/llm"
+sed "s|@LLAMA_SERVER@|$llama|g" "{{config_root}}/contrib/systemd/orfeo-llm@.service" > "$unit"
+systemctl --user daemon-reload
+echo "installed $unit (llama-server: $llama)"
+echo "write $config/orfeo/llm/<unit>.env for each provider with unit = \"<unit>\"; see the unit's header"
+'''
+
+[tasks.llm-unit-uninstall]
+description = "Stop every orfeo-llm@ unit and remove the template"
+run = '''
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/orfeo-llm@.service"
+systemctl --user stop 'orfeo-llm@*.service' || true
+rm -f "$unit"
+systemctl --user daemon-reload
+'''
+
+[tasks.herdr-unit-install]
+description = "Install the orfeo-herdr unit, the herdr server voice sessions run in (not enabled)"
+run = '''
+# The real binary, never mise's shim: the shim finds herdr only where mise activates it.
+herdr="${HERDR:-$(mise x herdr@0.9.5 -- sh -c 'command -v herdr' || true)}"
+case "$herdr" in */shims/*) echo "$herdr is a shim: set HERDR=/path/to/herdr" >&2; exit 1 ;; esac
+[ -x "$herdr" ] || { echo "no herdr found: set HERDR=/path/to/herdr" >&2; exit 1; }
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/orfeo-herdr.service"
+mkdir -p "$(dirname "$unit")"
+sed "s|@HERDR@|$herdr|g" "{{config_root}}/contrib/systemd/orfeo-herdr.service" > "$unit"
+systemctl --user daemon-reload
+echo "installed $unit (herdr: $herdr)"
+echo "start it now and at each login: systemctl --user enable --now orfeo-herdr"
+'''
+
+[tasks.herdr-unit-uninstall]
+description = "Stop the orfeo-herdr unit, ending its sessions, and remove it"
+run = '''
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/orfeo-herdr.service"
+systemctl --user disable --now orfeo-herdr.service || true
+rm -f "$unit"
+systemctl --user daemon-reload
+'''
+
+[tasks.searxng-install]
+description = "Install the SearXNG podman quadlet and its settings for web lookups (starts at next login, not now)"
+run = '''
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+quadlet="$config/containers/systemd/searxng.container"
+settings="$config/searxng/settings.yml"
+mkdir -p "$(dirname "$quadlet")"
+install -m 0700 -d "$(dirname "$settings")"
+cp "{{config_root}}/contrib/searxng/searxng.container" "$quadlet"
+if [ -e "$settings" ]; then
+  echo "kept $settings"
+else
+  secret="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+  (umask 077; sed "s|@SECRET_KEY@|$secret|" "{{config_root}}/contrib/searxng/settings.yml" > "$settings")
+  echo "wrote $settings with a new secret_key"
+fi
+systemctl --user daemon-reload
+echo "installed $quadlet"
+echo "start it now: systemctl --user start searxng   (the first start pulls the image); it also starts at each login"
+echo "then: curl 'http://127.0.0.1:8888/search?q=orfeo&format=json'"
+'''
+
+[tasks.searxng-uninstall]
+description = "Stop SearXNG and remove its quadlet; keeps ~/.config/searxng"
+run = '''
+quadlet="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd/searxng.container"
+systemctl --user stop searxng.service || true
+rm -f "$quadlet"
+systemctl --user daemon-reload
+'''
+
+[tasks.dms-plugin-install]
+description = "Link contrib/dms-plugin/orfeo into DankMaterialShell's plugin directory"
+run = '''
+# DMS 2.x reads $XDG_CONFIG_HOME/dms/plugins (older installs link DankMaterialShell to it).
+plugins="${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugins"
+target="$plugins/orfeo"
+mkdir -p "$plugins"
+if [ -e "$target" ] && [ ! -L "$target" ]; then
+  [ -e "$target.bak" ] && { echo "$target.bak exists; move it away first" >&2; exit 1; }
+  mv "$target" "$target.bak"
+  echo "backed up the old plugin to $target.bak"
+fi
+ln -sfn "{{config_root}}/contrib/dms-plugin/orfeo" "$target"
+ls -l "$target"
+echo "enable it in DMS Settings → Plugins, then add the 'orfeo' widget to the bar"
+'''

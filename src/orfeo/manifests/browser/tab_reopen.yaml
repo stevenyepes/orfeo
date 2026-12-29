@@ -1,0 +1,12 @@
+id: tab_reopen
+risk: green
+description: "Reopens the browser's most recently closed tab with its own key."
+templates:
+  es:
+    - "(reabre|reabrir|recupera|recuperar|restaura|restaurar) la [última] (pestaña|tab) [cerrada]"
+    - "(vuelve a abrir|abre de nuevo|abre otra vez) la [última] (pestaña|tab) [cerrada]"
+    - "abre la [última] (pestaña|tab) cerrada"
+  en:
+    - "(reopen|restore|recover) [the] [last] [closed] tab"
+    - "(open|bring back) [the] [last] closed tab"
+handler: orfeo.browser:tab_reopen

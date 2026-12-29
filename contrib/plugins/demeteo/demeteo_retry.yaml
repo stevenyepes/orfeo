@@ -1,0 +1,34 @@
+# A failed, interrupted or never-started step run again (D-181), on the agent and model
+# it already has: red, since a retry spends. Reached only in a plan, after a feature's
+# steps were listed (demeteo_feature, demeteo_refresh): "reintenta el paso de
+# validación". Demeteo refuses a completed step and one whose earlier step still runs.
+id: demeteo_retry
+risk: red
+asked_by:
+  es: [reint, vuelve a, volver a, otra vez, de nuevo, repit, repet]
+  en: [retry, rerun, again, run]
+description: "Runs one failed, interrupted or never-started Demeteo step again on its own agent and model; spends money and agent time."
+slots:
+  step: {type: ref, kind: demeteo.step}
+examples:
+  es:
+    - "reintenta el paso de validación de la feature del historial en Demeteo"
+    - "vuelve a correr el paso que falló"
+  en:
+    - "retry the validation step of the history feature in Demeteo"
+    - "run the failed step again"
+mcp:
+  tool: retry_step
+  args:
+    step_execution_id: "{step}"
+  result:
+    reply:
+      es: "Reintentando {step_id}: {status}."
+      en: "Retrying {step_id}: {status}."
+    external: true
+acts_on: demeteo.step
+role: retry
+serves: [do]
+ask:
+  es: "¿Reintentar el paso «{step}»?"
+  en: "Retry step «{step}»?"

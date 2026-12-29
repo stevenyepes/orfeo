@@ -1,0 +1,14 @@
+id: window_focus_app
+risk: green
+description: "Focuses an open window of an app already running; never launches it, and fails if the app has no window."
+slots:
+  app: {type: dynamic, source: apps}
+templates:
+  es:
+    - "(ve|vete|ir|cambia|cambiar|pasa|pasar|vuelve|regresa) (a|al) {app}"
+    - "(enfoca|enfocar|muestra|muéstrame|mostrar) [el|la] {app}"
+  en:
+    - "(go|switch|change) [back] to [the] {app}"
+    - "focus [on] [the] {app}"
+    - "show [me] [the] {app}"
+handler: orfeo.apps:focus

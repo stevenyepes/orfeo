@@ -1,0 +1,28 @@
+# "Más tarde" on the item in focus, whatever its kind (D-200): carried out by the intent
+# of role later for that kind, as if it was said pointing at the item, with the time
+# said here. Tomorrow at nine when none is. Fails saying why when nothing is in focus,
+# or nothing puts off an item of its kind. "Mañana" and "pospón" alone are the verbs a
+# picked item is put off by (D-201).
+id: later
+risk: green
+description: "Puts the focused item, a to-do or a mail, off until later or to a date said."
+slots:
+  when: {type: date, optional: true, description: "when to put the focused item off to; none when not said, which means tomorrow at nine"}
+templates:
+  es:
+    - "(más tarde|mas tarde)"
+    - "[para] mañana"
+    - "(pospón|pospon|pospónla|posponla|aplázala|aplazala) [[para] {when}]"
+    - "(déjalo|dejalo|déjamelo|dejamelo|déjala|dejala) para (más tarde|mas tarde|luego|después|despues|{when})"
+    - "(recuérdamelo|recuerdamelo) [más tarde|mas tarde|luego|después|despues|[para] {when}]"
+    - "(pospónlo|posponlo|aplázalo|aplazalo) [[para] {when}]"
+    - "(muévelo|muevelo|muévela|muevela|pásalo|pasalo|pásala|pasala) [a|para] {when}"
+  en:
+    - "later"
+    - "[for] tomorrow"
+    - "remind me (later|{when})"
+    - "remind me about (it|that|this) [later|{when}]"
+    - "(postpone|snooze|put off|defer) (it|that|this) [[until|till] {when}]"
+    - "(move|push) (it|that|this) to {when}"
+    - "(do|deal with) (it|that) later"
+meta: later

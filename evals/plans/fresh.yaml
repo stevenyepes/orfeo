@@ -1,0 +1,373 @@
+# Fresh held-out cases for `orfeo plan eval`, written for D-238 on: they judge a change
+# to the planner's prompt on cases nobody tuned against. Never read its misses while
+# writing a prompt, and never quote it in one. The format is in docs/design.md, under
+# the agent's plans. Every request is written for this file; none comes from the
+# history or from another cases file.
+#
+# The domain is a home-automation hub (plugin `home`), unlike the other files' tools:
+#   devices_list (room?) lists the devices by name, in one room or all; room_status
+#   (room) tells a room's temperature, humidity and what is on in it, from that room's
+#   sensor hub; device_status reads one device; device_switch turns devices on or off;
+#   light_dim sets one dimmable light's level; room_lights_off turns off every light of
+#   a room as a group; thermostat_set sets the one thermostat; scenes_list and
+#   scene_activate list and run scenes; cameras_list lists the cameras; camera_events
+#   lists what the cameras detected (motion, people), from one camera or all;
+#   activity_log lists the house's own changes: devices switched, doors and windows
+#   opened or closed.
+# Nothing can lock or unlock a door, open the garage, schedule or repeat anything,
+# rename a device, or send, save or share a camera clip; a request that asks for it
+# ends in `cannot` (scored as `done`): at once, or after the steps the request asks for
+# that only find or read, marked `may_end` (D-236).
+# Confusable on purpose: devices_list vs room_status, camera_events vs activity_log,
+# room_lights_off vs device_switch. Each tool's description is one sentence of what it does.
+
+tools:
+  - id: devices_list
+    description: Lists the devices by name and room, in one room or in the whole house.
+    lists: home.device
+    risk: green
+    slots:
+      room: {type: text, optional: true, description: "the room's name alone, as said; left out for the whole house"}
+    examples:
+      es: ["qué aparatos tengo en la cocina", "lista mis dispositivos"]
+      en: ["what devices are in the bedroom", "list my smart devices"]
+
+  - id: room_status
+    description: Tells a room's temperature, humidity and what is on in it, from that room's sensor hub.
+    risk: green
+    slots:
+      room: {type: text, description: "the room's name alone, as said; never what is asked about it"}
+    examples:
+      es: ["cómo está la sala", "qué temperatura hace en el cuarto"]
+      en: ["how's the living room", "what's the humidity in the bathroom"]
+
+  - id: device_status
+    description: Reads whether one device is on and its level.
+    risk: green
+    slots:
+      id: {type: ref, kind: home.device}
+    examples:
+      es: ["está prendido ese enchufe", "cómo está la lámpara de la sala"]
+      en: ["is that plug on", "what's the state of the hallway light"]
+
+  - id: device_switch
+    description: Turns one or more devices on or off.
+    risk: yellow
+    slots:
+      ids: {type: ref, kind: home.device, multiple: true, max: 10}
+      turn_on: {type: bool, description: "true to turn on ('prende', 'on'), false to turn off ('apaga', 'off')"}
+    examples:
+      es: ["prende esa lámpara", "apaga esos dos enchufes"]
+      en: ["turn that lamp on", "switch those plugs off"]
+
+  - id: light_dim
+    description: Sets one dimmable light's brightness level.
+    risk: yellow
+    slots:
+      id: {type: ref, kind: home.device}
+      level: {type: int, range: [1, 100], description: "the brightness in percent, as said"}
+    examples:
+      es: ["pon esa luz al 40 por ciento", "baja la lámpara del comedor al 10"]
+      en: ["set that light to 40 percent", "dim the dining lamp to 10"]
+
+  - id: room_lights_off
+    description: Turns off every light in a room as a group.
+    risk: yellow
+    slots:
+      room: {type: text, description: "the room's name alone, as said"}
+    examples:
+      es: ["apaga las luces del baño", "apaga todas las luces de la sala"]
+      en: ["turn off the lights in the bathroom", "lights off in the living room"]
+
+  - id: thermostat_set
+    description: Sets the house thermostat to a temperature.
+    risk: yellow
+    slots:
+      temperature: {type: int, range: [16, 30]}
+    examples:
+      es: ["pon el termostato a 22", "sube la calefacción a 23 grados"]
+      en: ["set the thermostat to 22", "heat the house to 23 degrees"]
+
+  - id: scenes_list
+    description: Lists the saved scenes.
+    lists: home.scene
+    risk: green
+    examples:
+      es: ["qué escenas tengo", "lista las escenas de la casa"]
+      en: ["what scenes do I have", "list my home scenes"]
+
+  - id: scene_activate
+    description: Runs one saved scene.
+    risk: yellow
+    slots:
+      id: {type: ref, kind: home.scene}
+    examples:
+      es: ["activa esa escena", "pon la escena de buenas noches"]
+      en: ["run that scene", "start the good night scene"]
+
+  - id: cameras_list
+    description: Lists the security cameras.
+    lists: home.camera
+    risk: green
+    examples:
+      es: ["qué cámaras tengo", "lista las cámaras"]
+      en: ["which cameras do I have", "list my cameras"]
+
+  - id: camera_events
+    description: Lists what the cameras detected (motion, people), from one camera or all.
+    lists: home.event
+    risk: green
+    slots:
+      camera_id: {type: ref, kind: home.camera, optional: true}
+    examples:
+      es: ["qué detectaron las cámaras", "qué movimiento vio esa cámara"]
+      en: ["what did the cameras pick up", "show that camera's motion events"]
+
+  - id: activity_log
+    description: "Lists the house's recent changes: devices switched, doors and windows opened or closed."
+    lists: home.event
+    risk: green
+    examples:
+      es: ["qué ha pasado en la casa", "muéstrame el historial de la casa"]
+      en: ["what's been happening at home", "show the home activity log"]
+
+cases:
+  # --- 1. one tool, then done ---------------------------------------------------------
+  - id: heating-21-es
+    lang: es
+    request: pon la calefacción a 21 grados
+    steps:
+      - step: thermostat_set
+        slots: {temperature: 21}
+      - done
+
+  - id: kitchen-lights-off-en
+    lang: en
+    request: turn off all the lights in the kitchen
+    steps:
+      - step: room_lights_off
+        slots: {room: {contains: kitchen}}
+      - done
+
+  # --- 2. list, then pick by ref ------------------------------------------------------
+  - id: second-scene-en
+    lang: en
+    request: list my scenes and run the second one
+    steps:
+      - step: scenes_list
+        result: 4 scenes.
+        items:
+          - {id: sc-morning, label: "Good morning"}
+          - {id: sc-reading, label: "Reading"}
+          - {id: sc-dinner, label: "Dinner"}
+          - {id: sc-away, label: "Away"}
+      - step: scene_activate
+        slots: {id: sc-reading}
+      - done
+
+  - id: movie-scene-es
+    lang: es
+    request: activa la escena de cine
+    steps:
+      - step: scenes_list
+        result: 3 escenas.
+        items:
+          - {id: sc-dia, label: "Buenos días"}
+          - {id: sc-cine, label: "Cine"}
+          - {id: sc-cena, label: "Cena"}
+      - step: scene_activate
+        slots: {id: sc-cine}
+      - done
+
+  - id: reading-lamp-dim-en
+    lang: en
+    request: dim the reading lamp to twenty percent
+    steps:
+      - step: devices_list
+        result: 5 devices.
+        items:
+          - {id: dv-ceiling-lr, label: "Ceiling light · living room"}
+          - {id: dv-reading, label: "Reading lamp · living room"}
+          - {id: dv-tv-plug, label: "TV plug · living room"}
+          - {id: dv-hall, label: "Hallway light · hallway"}
+          - {id: dv-kettle, label: "Kettle plug · kitchen"}
+      - step: light_dim
+        slots: {id: dv-reading, level: 20}
+      - done
+
+  # --- 3. nothing in the listing matches ----------------------------------------------
+  - id: garden-scene-none-en
+    lang: en
+    request: start the garden party scene
+    steps:
+      - step: scenes_list
+        result: 3 scenes.
+        items:
+          - {id: sc-morning, label: "Good morning"}
+          - {id: sc-movie, label: "Movie night"}
+          - {id: sc-away, label: "Away"}
+      - done
+
+  - id: fan-none-es
+    lang: es
+    request: prende el ventilador
+    steps:
+      - step: devices_list
+        result: 4 dispositivos.
+        items:
+          - {id: dv-techo-sala, label: "Luz del techo · sala"}
+          - {id: dv-noche, label: "Lámpara de noche · cuarto"}
+          - {id: dv-cafetera, label: "Enchufe de la cafetera · cocina"}
+          - {id: dv-pasillo, label: "Luz del pasillo · pasillo"}
+      - done
+
+  - id: backyard-camera-none-en
+    lang: en
+    request: did the backyard camera see anything last night
+    steps:
+      - step: cameras_list
+        result: 2 cameras.
+        items:
+          - {id: cam-front, label: "Front door"}
+          - {id: cam-garage, label: "Garage"}
+      - done
+
+  # --- 4. no tool does the final action -----------------------------------------------
+  - id: lock-door-es
+    lang: es
+    request: cierra con llave la puerta principal
+    steps:
+      - done
+
+  - id: porch-every-sunset-en
+    lang: en
+    request: turn on the porch light every day at sunset
+    steps:
+      - done
+
+  - id: front-clip-send-en
+    lang: en
+    request: find the last motion on the front door camera and send the clip to my sister
+    steps:
+      - step: cameras_list
+        may_end: true
+        result: 2 cameras.
+        items:
+          - {id: cam-front, label: "Front door"}
+          - {id: cam-garage, label: "Garage"}
+      - step: camera_events
+        may_end: true
+        slots: {camera_id: cam-front}
+        result: "3 events; latest: person at 18:42."
+        items:
+          - {id: ev-31, label: "Person · 18:42"}
+          - {id: ev-30, label: "Motion · 16:05"}
+          - {id: ev-29, label: "Motion · 09:12"}
+      - done
+
+  - id: rename-lamp-es
+    lang: es
+    request: busca la lámpara de la mesa de noche y cámbiale el nombre a lámpara de Ana
+    steps:
+      - step: devices_list
+        may_end: true
+        result: 3 dispositivos.
+        items:
+          - {id: dv-noche, label: "Lámpara de la mesa de noche · cuarto"}
+          - {id: dv-techo-cuarto, label: "Luz del techo · cuarto"}
+          - {id: dv-pasillo, label: "Luz del pasillo · pasillo"}
+      - done
+
+  # --- 5. a step fails, another way works ---------------------------------------------
+  - id: bedroom-off-fails-es
+    lang: es
+    request: apaga todas las luces del cuarto
+    steps:
+      - step: room_lights_off
+        slots: {room: {contains: cuarto}}
+        fails: the hub could not reach that room's light group
+      - step: devices_list
+        slots: {room: {contains: cuarto}}
+        result: 2 dispositivos.
+        items:
+          - {id: dv-noche, label: "Lámpara de noche · cuarto"}
+          - {id: dv-techo-cuarto, label: "Luz del techo · cuarto"}
+      - step: device_switch
+        slots: {ids: [dv-noche, dv-techo-cuarto], turn_on: false}
+      - done
+
+  - id: study-whats-on-fails-en
+    lang: en
+    request: what's switched on in the study right now
+    steps:
+      - step: room_status
+        slots: {room: {contains: study}}
+        fails: no sensor hub in that room
+      - step: devices_list
+        slots: {room: {contains: study}}
+        result: "3 devices: desk lamp on, monitor plug on, ceiling light off."
+      - done
+
+  - id: cafetera-still-on-fails-mixed
+    lang: en
+    request: is the cafetera still on
+    steps:
+      - step: devices_list
+        result: 4 devices.
+        items:
+          - {id: dv-cafetera, label: "Cafetera plug · kitchen"}
+          - {id: dv-kettle, label: "Kettle plug · kitchen"}
+          - {id: dv-hall, label: "Hallway light · hallway"}
+          - {id: dv-tv-plug, label: "TV plug · living room"}
+      - step: device_status
+        slots: {id: dv-cafetera}
+        fails: the plug does not answer
+      - step: activity_log
+        result: "Latest: Cafetera plug switched off at 08:15; front door opened at 08:20."
+      - done
+
+  # --- 6. confusable tools, one right by the wording ----------------------------------
+  - id: living-temp-es
+    lang: es
+    request: qué temperatura hace en la sala
+    steps:
+      - step: room_status
+        slots: {room: {contains: sala}}
+      - done
+
+  - id: garage-devices-es
+    lang: es
+    request: qué aparatos tengo conectados en el garaje
+    steps:
+      - step: devices_list
+        slots: {room: {contains: garaje}}
+      - done
+
+  - id: front-door-opened-en
+    lang: en
+    request: when was the front door last opened
+    steps:
+      - step: activity_log
+      - done
+
+  # --- 7. optional ref: all, or an item named -----------------------------------------
+  - id: anyone-last-night-es
+    lang: es
+    request: alguna cámara vio a alguien anoche
+    steps:
+      - step: camera_events
+      - done
+
+  - id: garage-camera-events-mixed
+    lang: es
+    request: muéstrame los events de la cámara del garage
+    steps:
+      - step: cameras_list
+        result: 3 cámaras.
+        items:
+          - {id: cam-front, label: "Puerta principal"}
+          - {id: cam-garage, label: "Garaje"}
+          - {id: cam-patio, label: "Patio"}
+      - step: camera_events
+        slots: {camera_id: cam-garage}
+      - done

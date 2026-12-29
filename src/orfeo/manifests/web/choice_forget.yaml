@@ -1,0 +1,23 @@
+# Drops the answer kept when a plan asked which profile, account or address (D-249).
+# Green: all it costs is being asked again. It cannot be red: its handler forgets as it
+# resolves, which for a red intent is before "confirmo".
+id: choice_forget
+risk: green
+description: "Forgets which profile, account or address Orfeo remembers for a website, so it asks again; changes nothing on the site."
+slots:
+  kind:
+    type: choice
+    description: "what was chosen on that site"
+    phrases:
+      es: {perfil: profile, cuenta: account, dirección: address, direccion: address}
+      en: {profile: profile, account: account, address: address}
+  site: {type: text, max_length: 60, description: "the website's name or host, as said ('netflix', 'amazon.es')"}
+templates:
+  es:
+    - "(olvida|olvidar|olvídate de) (mi|el|la) {kind} (de|del|en|para) {site}"
+    - "(olvida|olvidar|olvídate de) qué {kind} uso (en|para) {site}"
+  en:
+    - "forget (my|the) {kind} (on|for|at|in) {site}"
+    - "forget (my|the) {site} {kind}"
+    - "forget (which|what) {kind} i use (on|for|at|in) {site}"
+handler: orfeo.memory:forget_choice

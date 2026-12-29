@@ -1,0 +1,3 @@
+module qs.Widgets
+DOSD 1.0 DOSD.qml
+StyledText 1.0 StyledText.qml

@@ -1,0 +1,20 @@
+id: ask_detail
+risk: green
+description: "Asks the agent model for a long, detailed explanation of a topic, shown in Markdown in the answer panel."
+# A long answer, in Markdown, for the answer panel (D-094). The agent model answers the
+# whole utterance, as for ask_general; the slot only lets a template hold free text.
+# "Explícame eso en detalle" / "explain it in detail" are ask_more's, tried first.
+slots:
+  topic: {type: text, max_length: 300, description: "what to explain, as said; not the words asking for detail"}
+templates:
+  es:
+    - "(explícame|explica|explícanos) (en detalle|con detalle|a fondo|detalladamente|en profundidad) {topic}"
+    - "(explícame|explica|explícanos) {topic} (en detalle|con detalle|a fondo|detalladamente|en profundidad)"
+    - "(dame|quiero) una explicación (detallada|a fondo|completa) (de|sobre) {topic}"
+    - "(cuéntame|háblame) (en detalle|con detalle|a fondo) (de|sobre) {topic}"
+  en:
+    - "explain (in detail|in depth|thoroughly) {topic}"
+    - "explain {topic} (in detail|in depth|thoroughly|at length)"
+    - "give me a (detailed|thorough|full|in-depth) explanation of {topic}"
+    - "tell me (in detail|in depth) about {topic}"
+meta: ask_detail

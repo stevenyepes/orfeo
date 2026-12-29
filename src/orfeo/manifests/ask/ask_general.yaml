@@ -1,0 +1,15 @@
+id: ask_general
+risk: green
+description: "Answers a general question from the agent model's own knowledge in the OSD; searches nothing and changes nothing on the desktop."
+# No templates: a question is free text, which no template holds. The slot LLM routes
+# it here from these examples, and the agent model answers it (D-070).
+examples:
+  es:
+    - "¿cuál es la capital de Australia?"
+    - "¿cuánto es el 15 % de 80?"
+    - "¿quién escribió Cien años de soledad?"
+  en:
+    - "what's the capital of Australia?"
+    - "what's 15% of 80?"
+    - "how many ounces are in a pound?"
+meta: ask_general

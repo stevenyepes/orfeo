@@ -1,0 +1,22 @@
+id: app_open_on
+risk: green
+description: "Switches to workspace ws, then launches an installed app there; one already running is focused where it is unless a new window is asked for."
+slots:
+  app: {type: dynamic, source: apps}
+  ws: {type: int, range: [1, 10]}
+  new:
+    description: "only when a new or another window is asked for; else a running app is focused"
+    type: choice
+    phrases:
+      es: {nueva ventana: new, ventana nueva: new, otra ventana: new}
+      en: {new window: new, another window: new, new: new, another: new}
+templates:
+  es:
+    - "(abre|ábreme|abrir|lanza|lanzar|inicia|iniciar|arranca|ejecuta) [el|la] {app} (en|al) [el] (workspace|escritorio) {ws}"
+    - "(abre|ábreme|abrir|lanza) [una] {new} de {app} (en|al) [el] (workspace|escritorio) {ws}"
+    - "(abre|ábreme|lanza) [el|la] {app} en [una] {new} (en|al) [el] (workspace|escritorio) {ws}"
+  en:
+    - "(open|launch|start|run) [the] {app} (on|in|to) [the] (workspace|desktop) {ws}"
+    - "(open|launch) [a|an] {new} (of|for) {app} (on|in|to) [the] (workspace|desktop) {ws}"
+    - "(open|launch) [a|an] {new} {app} window (on|in|to) [the] (workspace|desktop) {ws}"
+handler: orfeo.apps:open_on

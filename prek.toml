@@ -1,0 +1,34 @@
+#:schema https://www.schemastore.org/prek.json
+# Fast checks on commit. The full gate is `mise run check`; nothing runs it for you.
+
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "trailing-whitespace", args = ["--markdown-linebreak-ext", "md"] },
+    { id = "end-of-file-fixer" },
+    { id = "mixed-line-ending", args = ["--fix", "lf"] },
+    { id = "check-merge-conflict" },
+    { id = "check-added-large-files" },
+    { id = "check-toml" },
+    # Solaar rule files are several YAML documents in one file.
+    { id = "check-yaml", args = ["--allow-multiple-documents"] },
+    { id = "detect-private-key" },
+]
+
+# ruff and import-linter run from the uv environment so their versions are the ones in uv.lock.
+[[repos]]
+repo = "local"
+hooks = [
+    { id = "ruff-format", name = "ruff format", entry = "uv run --frozen ruff format", language = "system", types = ["python"] },
+    { id = "ruff-check", name = "ruff check", entry = "uv run --frozen ruff check --fix", language = "system", types = ["python"] },
+    { id = "import-linter", name = "architecture contracts", entry = "uv run --frozen lint-imports", language = "system", pass_filenames = false, types = ["python"] },
+]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+hooks = [
+    { id = "conventional-pre-commit", stages = ["commit-msg"], args = ["feat", "fix", "perf", "revert", "refactor", "docs", "style", "test", "build", "ci", "chore"] },
+]

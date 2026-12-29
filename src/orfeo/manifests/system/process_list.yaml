@@ -1,0 +1,24 @@
+id: process_list
+risk: green
+description: "Lists the programs using the most CPU or memory, heaviest first; only reports, kills nothing."
+slots:
+  by:
+    description: "what the processes are sorted by"
+    type: choice
+    phrases:
+      es: {cpu: cpu, procesador: cpu, memoria: memory, ram: memory}
+      en: {cpu: cpu, processor: cpu, memory: memory, ram: memory}
+templates:
+  es:
+    - "(qué|que) (está usando|usa|consume|está consumiendo|gasta|se come|se está comiendo) [tanta|tanto|toda la|todo el|la|el] {by}"
+    - "(qué|que|cuáles|cuales) (procesos|programas|apps) (usan|consumen|gastan) más [la|el] {by}"
+    - "(qué|que|cuáles|cuales) (procesos|programas|apps) (usan|consumen|gastan) más"
+    - "[(muestra|muéstrame|lista|enséñame|dame)] los procesos [que más (usan|consumen)]"
+    - "[(muestra|muéstrame|lista|enséñame|dame)] los procesos (por|que más (usan|consumen)) [la|el] {by}"
+  en:
+    - "(what's|what is) (using|eating|hogging) [all] [the|my|so much] {by}"
+    - "which (processes|programs|apps) (use|are using) the most {by}"
+    - "which (processes|programs|apps) (use|are using) the most"
+    - "[(show|list|give)] [me] [the] top processes"
+    - "[(show|list|give)] [me] [the] top processes by {by}"
+handler: orfeo.system:processes

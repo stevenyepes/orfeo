@@ -1,0 +1,17 @@
+id: voice_off
+risk: green
+description: "Stops Orfeo saying answers aloud; answers are still shown on screen."
+# Answers no longer said aloud, over the profile's `[tts] enabled` (D-142). "Cállate"
+# and "deja de hablar" are left out: they read as stopping the answer being said.
+templates:
+  es:
+    - "desactiva la voz"
+    - "(apaga|quita|silencia) la voz [de orfeo]"
+    - "desactiva la voz de orfeo"
+    - "no (respondas|contestes) en voz alta"
+  en:
+    - "turn the voice off"
+    - "(turn off|disable|deactivate|mute) [the] voice"
+    - "turn voice off"
+    - "stop (answering|replying|speaking) out loud"
+meta: voice_off

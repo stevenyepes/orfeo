@@ -1,0 +1,18 @@
+id: ask_more
+risk: green
+description: "Expands the agent's last answer at length in the answer panel, while that answer is still kept."
+# More on the agent's last answer, at length, while it is kept: five minutes (D-094).
+templates:
+  es:
+    - "(cuéntame|dime|explícame) más [(sobre|de) (eso|esto|ello)]"
+    - "[(dame|quiero)] más detalles [(sobre|de) (eso|esto)]"
+    - "(explícamelo|explícame eso|explícame esto|explica eso|explica esto) (mejor|más|en detalle|con más detalle|más a fondo|a fondo)"
+    - "(amplía|desarrolla|profundiza en) (eso|esto|la respuesta)"
+    - "(amplíalo|desarróllalo|profundiza)"
+  en:
+    - "tell me more [about (it|that|this)]"
+    - "[(give me|i want)] more details [about (it|that|this)]"
+    - "explain (it|that|this) (better|more|further|in detail|in more detail|in depth)"
+    - "(elaborate|expand) [on (it|that|this|the answer)]"
+    - "say more [about (it|that|this)]"
+meta: ask_more

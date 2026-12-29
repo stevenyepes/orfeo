@@ -1,0 +1,14 @@
+# A red intent for trying voice confirmation (D-019) with nothing at stake:
+#   orfeo daemon --plugin contrib/demo-plugin
+# then say "prueba roja" / "red test", and "sí" / "yes" within 5 s.
+# Loaded only through --plugin; it is not part of the built-in catalog.
+id: red_test
+risk: red
+asked_by:
+  es: [prueba]
+  en: [test]
+description: "Shows a desktop notification saying a red test was confirmed; it exists only to try voice confirmation and changes nothing."
+templates:
+  es: ["prueba roja"]
+  en: ["red test"]
+run: [notify-send, --app-name=Orfeo, --, "Orfeo", "Red test confirmed"]

@@ -1,0 +1,19 @@
+%YAML 1.3
+---
+# Orfeo push-to-talk on the MX Master 3 gesture (thumb) button (D-065): holding it holds
+# the XF86Tools key, which the Hyprland binds in contrib/hyprland/ take as a command
+# press (code 179). Dictation stays on SHIFT+F13.
+#
+# Install by hand:
+#   solaar config "MX Master 3" divert-keys "Mouse Gesture Button" Diverted
+#   cp contrib/solaar/rules.yaml ~/.config/solaar/rules.yaml   (or merge into yours)
+#   then restart Solaar.
+# Solaar names keys by keysym: F13 does not exist in the stock keymap (its key is
+# XF86Tools), and Solaar's own table spells that XF86_Tools.
+- Key: [Mouse Gesture Button, pressed]
+- KeyPress: [XF86_Tools, depress]
+...
+---
+- Key: [Mouse Gesture Button, released]
+- KeyPress: [XF86_Tools, release]
+...

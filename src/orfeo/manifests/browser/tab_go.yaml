@@ -1,0 +1,23 @@
+id: tab_go
+risk: green
+description: "Switches the browser to tab 1 to 8 by number, or to its last tab, with its own keys."
+slots:
+  tab: {type: int, range: [1, 8], description: "the tab's place counted from the left, when said as a number"}
+  nth:
+    description: "the tab's place said as an ordinal ('la tercera') or 'last', counted from the left"
+    type: choice
+    phrases:
+      es: {primera: "1", segunda: "2", tercera: "3", cuarta: "4", quinta: "5", sexta: "6", séptima: "7", octava: "8", última: last}
+      en: {first: "1", second: "2", third: "3", fourth: "4", fifth: "5", sixth: "6", seventh: "7", eighth: "8", last: last}
+templates:
+  es:
+    - "(ve|vete|pasa|cambia|salta) a la (pestaña|tab) [número] {tab}"
+    - "(pestaña|tab) [número] {tab}"
+    - "(ve|vete|pasa|cambia|salta) a la {nth} (pestaña|tab)"
+    - "[la] {nth} (pestaña|tab)"
+  en:
+    - "(go|switch|move|jump) to tab [number] {tab}"
+    - "tab [number] {tab}"
+    - "(go|switch|move|jump) to the {nth} tab"
+    - "[the] {nth} tab"
+handler: orfeo.browser:tab_go

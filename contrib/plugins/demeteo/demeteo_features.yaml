@@ -1,0 +1,41 @@
+# Demeteo's active features (D-181): "¿qué features están corriendo en Demeteo?", every
+# project's; in a plan, after demeteo_projects, one project's. Each feature is an item a
+# later step may pick: its steps (demeteo_feature) or a fresh read (demeteo_refresh).
+id: demeteo_features
+risk: green
+description: "Lists Demeteo's active features with their status, of one project or of all, up to 50; it does not list a feature's steps."
+slots:
+  project: {type: ref, kind: demeteo.project, optional: true}
+templates:
+  es:
+    - "(qué|que|cuáles|cuales) (features|funcionalidades) (están|estan|hay) (corriendo|activas|en curso) en (demeteo|deméteo)"
+    - "(cómo|como) van las (features|funcionalidades) (de|en) (demeteo|deméteo)"
+    - "(qué|que) (está|esta) corriendo en (demeteo|deméteo)"
+  en:
+    - "(what|which) features are (running|active|in progress) in demeteo"
+    - "how are [my|the] demeteo features [doing|going]"
+    - "(what's|what is) running in demeteo"
+examples:
+  es:
+    - "¿qué features están corriendo en Demeteo?"
+    - "¿cómo van las features del proyecto Orfeo en Demeteo?"
+  en:
+    - "what's running in Demeteo?"
+    - "how are the features of the Orfeo project doing in Demeteo?"
+mcp:
+  tool: list_features
+  args:
+    project_id: "{project}"
+    limit: 50
+  result:
+    items: {path: "items[*]", id: id, label: "{title} ({status})", kind: demeteo.feature}
+    reply:
+      es: "Features activas: {count}. {list}"
+      en: "Active features: {count}. {list}"
+    empty:
+      es: "No hay features activas en Demeteo."
+      en: "No feature is active in Demeteo."
+    external: true
+answers: true
+acts_on: demeteo.feature
+role: list

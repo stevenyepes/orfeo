@@ -1,0 +1,13 @@
+id: clipboard_history
+risk: green
+description: "Opens or closes the desktop's clipboard history panel; Orfeo reads no clipboard text itself."
+templates:
+  es:
+    - "[(muestra|abre|enseña|cierra)] el historial del portapapeles"
+    - "historial del portapapeles"
+    - "(muestra|abre|enseña) el portapapeles"
+  en:
+    - "[(show|open|close)] [the|my] clipboard history"
+    - "(show|open) [the|my] clipboard"
+run: [dms, ipc, call, clipboard, toggle]
+undo: [dms, ipc, call, clipboard, toggle]

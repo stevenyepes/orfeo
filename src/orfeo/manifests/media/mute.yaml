@@ -1,0 +1,10 @@
+id: mute
+risk: green
+description: "Toggles mute on the default audio output; the system sound, not Orfeo's own sounds."
+templates:
+  es:
+    - "(silencia|silencio|mutea|quita el silencio|activa el sonido)"
+  en:
+    - "(mute|unmute) [the] [sound|audio]"
+run: [wpctl, set-mute, "@DEFAULT_AUDIO_SINK@", toggle]
+undo: [wpctl, set-mute, "@DEFAULT_AUDIO_SINK@", toggle]
