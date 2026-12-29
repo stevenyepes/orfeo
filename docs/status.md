@@ -138,7 +138,9 @@ change the daemon's own phrase (D-214); the chat and the quick bar (`orfeo app
 --bar`), a typed line routed as speech, attachments as phrases that say first how far
 they go (D-212, D-215); and the bandeja, everything held by id, confirmed by a click
 that wakes 0.5 s after its card shows, an option of a choice picked by click in the
-chat too (D-212, D-216, D-217); and controls on screen by name, G0 (D-220, D-221):
+chat too (D-212, D-216, D-217), its sections opened by name ("pulsa Modelos") and the
+app itself by "abre Orfeo" once its desktop entry is installed (D-256);
+and controls on screen by name, G0 (D-220, D-221):
 `point_at` ("señala Exportar") reads the focused window's accessibility tree (the `gui`
 extra) and points at the control with a ring the DMS plugin draws, pressing nothing;
 and G1 (D-223): `press_control` ("pulsa Guardar") runs the control's own action

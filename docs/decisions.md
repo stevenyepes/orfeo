@@ -9624,3 +9624,24 @@ its terms.
 **Rejected.** *GPL-3.0*: it would need no split, but plugins would have to weigh it.
 *espeak-ng's own program instead of the library*: it drops the punctuation Kokoro reads
 as pauses (D-097).
+
+## D-256 · 2026-12-29 · Orfeo's own app by voice: sidebar rows with a name and an action, opened through its desktop entry (amends D-213, D-223)
+
+**Problem.** With `orfeo app` focused, "click Models" found nothing of that name, and
+"open Orfeo" went to `open_url`. GTK 4 gives a `Gtk.ListBoxRow` the list item role but no
+accessible name (only the label inside it has one) and no AT-SPI action. The app's
+desktop entry ships in `contrib/app/`, but where it is not installed `app_open` does not
+know the app.
+
+**Decision.**
+* *Each section's row* carries its title as its accessible label, and an action group
+  with one action, which GTK shows over AT-SPI and which activates the row as a click
+  does. The name is the one shown, so it is said in the app's language.
+* *Opening it needs no intent*: with `dev.orfeo.App.desktop` installed, "abre Orfeo" and
+  "open Orfeo" are `app_open`'s templates, through `gtk-launch`. The install stays by
+  hand, and getting-started says it is what the voice needs.
+
+**Rejected.** *Falling back to a label's name and pressing its parent*: the row would
+still have no action, and a label is never the control (D-221). *An `app_show` intent*:
+it would run a program the catalog does not have, for what `app_open` does. *"Control
+panel" as a name of the app*: other programs are called that.

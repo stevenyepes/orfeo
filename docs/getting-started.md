@@ -601,11 +601,16 @@ Name your other extras in the `uv sync` line too. The app talks to the daemon, w
 be running. What you change in it is written to `~/.config/orfeo/conf.d/90-ui.toml`,
 whose values win over `config.toml`; your own file is never modified.
 
-To have it in your launcher:
+To have it in your launcher, and to open it by voice ("abre Orfeo" / "open Orfeo"),
+install its desktop entry and restart the daemon, which reads the installed apps once:
 
 ```bash
 cp contrib/app/dev.orfeo.App.desktop ~/.local/share/applications/
+systemctl --user restart orfeod
 ```
+
+With the app focused, "pulsa Modelos" / "click Models" opens a section of its sidebar by
+the name it shows; this needs the `gui` extra below.
 
 `orfeo app --bar` opens a small bar to type a command into. The binding for it is at the
 end of `contrib/hyprland/orfeo.lua`, commented out.

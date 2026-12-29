@@ -140,3 +140,11 @@ def test_the_program_is_read_from_exec_and_a_wrapper_names_none(dirs: tuple[Path
     flatfox = apps.app("flatfox.desktop")
     assert flatfox is not None
     assert flatfox.program is None
+
+
+def test_orfeos_own_entry_opens_its_app_by_name_and_owns_its_window() -> None:
+    apps = DesktopEntries([Path(__file__).parents[2] / "contrib" / "app"])
+    assert apps.values()["orfeo"] == "dev.orfeo.App.desktop"
+    app = apps.app("dev.orfeo.App.desktop")
+    assert app is not None
+    assert app.owns("dev.orfeo.App")

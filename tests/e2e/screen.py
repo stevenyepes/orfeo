@@ -22,6 +22,7 @@ from pathlib import Path
 from tests.e2e.fakes import BODY, CALLS
 
 FIXTURE = Path(__file__).with_name("fixture_window.py")
+SHELL = Path(__file__).with_name("shell_window.py")
 PROBE = Path(__file__).with_name("a11y_probe.py")
 PAGE_PROBE = Path(__file__).with_name("page_probe.py")
 X_FOCUS = Path(__file__).with_name("x_focus.py")
@@ -91,6 +92,8 @@ class Screen:
     in the reverse; `record` is what the fixture was pressed with."""
 
     root: Path
+    program: Path = FIXTURE
+    locale: str = "es_ES.UTF-8"
     display: str = ""
     bus: str = ""
     pid: int = 0
@@ -200,7 +203,7 @@ class Screen:
         }
         ready = self.root / "ready"
         fixture = self._spawn(
-            [sys.executable, "-I", str(FIXTURE), str(self.record), str(ready), str(self.keys)],
+            [sys.executable, "-I", str(self.program), str(self.record), str(ready), str(self.keys)],
             env,
         )
         deadline = time.monotonic() + START_SECONDS
@@ -324,7 +327,7 @@ class Screen:
         return {
             "PATH": os.environ.get("PATH", "/usr/bin"),
             "HOME": str(self.root),
-            "LANG": "es_ES.UTF-8",
+            "LANG": self.locale,
             "XDG_RUNTIME_DIR": str(self.runtime),
         } | extra
 

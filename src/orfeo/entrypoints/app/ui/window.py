@@ -10,7 +10,7 @@ from orfeo.entrypoints.app.strings import Strings
 from orfeo.entrypoints.app.talk import Talk
 from orfeo.entrypoints.app.ui import style
 from orfeo.entrypoints.app.ui.common import PageContext, Spawn, escaped
-from orfeo.entrypoints.app.ui.gtk import Adw, Gtk
+from orfeo.entrypoints.app.ui.gtk import Adw, Gio, Gtk
 from orfeo.entrypoints.app.ui.pages.soon import build_soon
 
 PAGES = "orfeo.entrypoints.app.ui.pages"
@@ -253,13 +253,31 @@ def _heading(title: str) -> Gtk.ListBoxRow:
 
 
 def _section_row(found: Section, strings: Strings, badge: Gtk.Label | None) -> Gtk.ListBoxRow:
+    title = strings.get(f"section.{found.id}")
     box = Gtk.Box(spacing=style.SPACE[3])
     box.append(Gtk.Image.new_from_icon_name(found.icon))
-    label = Gtk.Label(label=strings.get(f"section.{found.id}"), xalign=0, hexpand=True)
+    label = Gtk.Label(label=title, xalign=0, hexpand=True)
     box.append(label)
     if badge is not None:
         badge.add_css_class("inbox-badge")
         box.append(badge)
     if found.module is None:
         box.add_css_class("soon")
-    return Gtk.ListBoxRow(child=box)
+    row = Gtk.ListBoxRow(child=box)
+    _pressable(row, title)
+    return row
+
+
+def _pressable(row: Gtk.ListBoxRow, name: str) -> None:
+    """GTK gives a list box row no accessible name and no AT-SPI action; an action of a
+    group of its own is shown as one, which `press_control` runs (D-256)."""
+    row.update_property([Gtk.AccessibleProperty.LABEL], [name])
+
+    def pressed(_action: Gio.SimpleAction, _value: object) -> None:
+        _ = row.activate()
+
+    press = Gio.SimpleAction.new("press", None)
+    press.connect("activate", pressed)
+    group = Gio.SimpleActionGroup()
+    group.add_action(press)
+    row.insert_action_group("row", group)
