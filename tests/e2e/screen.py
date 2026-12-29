@@ -24,6 +24,7 @@ from tests.e2e.fakes import BODY, CALLS
 FIXTURE = Path(__file__).with_name("fixture_window.py")
 PROBE = Path(__file__).with_name("a11y_probe.py")
 PAGE_PROBE = Path(__file__).with_name("page_probe.py")
+X_FOCUS = Path(__file__).with_name("x_focus.py")
 BROWSERS = ("zen-browser", "firefox")
 BROWSER_PREFS = {
     "accessibility.force_disabled": -1,
@@ -256,6 +257,15 @@ class Screen:
                 "MOZ_ENABLE_WAYLAND": "0",
             },
         )
+        if Path(program).name == "firefox":
+            focused = subprocess.run(  # noqa: S603 - this checkout's own script
+                [sys.executable, str(X_FOCUS), self.display, "Mozilla Firefox"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=PAGE_SECONDS,
+            )
+            assert focused.returncode == 0, focused.stderr + self.output()
 
     def pages(self, *args: str) -> list[str]:
         """What `page_probe.py` prints, one text for each page it was told."""

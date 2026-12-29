@@ -17,15 +17,22 @@ jobs:
     env:
       ORFEO_SPEECH: cpu
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    defaults:
+      run:
+        # Not root, which may read and write everything: tests of refused files need a user.
+        shell: runuser -u ci -- bash -eo pipefail {0}
     steps:
       - name: System packages
+        shell: bash
         run: >-
           pacman -Syu --noconfirm --needed git mise gtk4 libadwaita gobject-introspection
-          cairo at-spi2-core qt6-declarative
+          cairo at-spi2-core dbus xorg-server-xvfb firefox qt6-declarative
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: A user of its own
+        shell: bash
+        run: useradd --create-home ci && chown -R ci "$GITHUB_WORKSPACE"
       - run: mise install
       - run: mise run setup
       - run: mise run check

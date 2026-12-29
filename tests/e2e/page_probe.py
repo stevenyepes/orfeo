@@ -23,6 +23,9 @@ from orfeo.domain.screen import Region  # noqa: E402
 
 START_SECONDS = 25.0
 BOUNDS = Bounds()
+# Once, soon after it starts, Firefox adds a toolbar that moves the page along its tree:
+# a press found before and made after is refused, and found again it is made.
+MOVED = "the window changed: the control is gone"
 
 
 def _browser() -> int:
@@ -43,6 +46,22 @@ def _told(reader: FocusedPage) -> None:
     print(page.message if isinstance(page, Failure) else page_text(page))  # noqa: T201
 
 
+def _done(pid: int, name: str, text: str) -> Failure | None:
+    """Press the control `name` as the page is now, or fill it with `text`."""
+    controls = atspi_tree.walk(pid, BOUNDS)
+    assert not isinstance(controls, Failure), controls
+    found = next(control for control in controls if control.name == name)
+    target = pressable(Seen(Region(0, 0, 1, 1), "", controls, pid), found)
+    assert target is not None
+    if not text:
+        return atspi_tree.press(target, BOUNDS)
+    before = atspi_tree.write(target, text, BOUNDS, append=False)
+    if isinstance(before, Failure):
+        return before
+    assert before == "", before
+    return None
+
+
 def main(argv: list[str]) -> None:
     pid = _browser() if argv[0] == "gecko" else int(argv[0])
 
@@ -59,17 +78,10 @@ def main(argv: list[str]) -> None:
     _told(reader)
     for step in argv[2:]:
         name, _, text = step.partition("=")
-        controls = atspi_tree.walk(pid, BOUNDS)
-        assert not isinstance(controls, Failure), controls
-        found = next(control for control in controls if control.name == name)
-        target = pressable(Seen(Region(0, 0, 1, 1), "", controls, pid), found)
-        assert target is not None
-        if text:
-            before = atspi_tree.write(target, text, BOUNDS, append=False)
-            assert before == "", before
-        else:
-            failure = atspi_tree.press(target, BOUNDS)
-            assert failure is None, failure
+        failure = _done(pid, name, text)
+        if failure is not None and failure.message == MOVED:
+            failure = _done(pid, name, text)
+        assert failure is None, failure
         print("---")  # noqa: T201
         _told(reader)
 

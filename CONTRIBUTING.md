@@ -14,8 +14,9 @@ ORFEO_SPEECH=cpu mise run setup     # no NVIDIA GPU
 mise run check                      # the full gate
 ```
 
-The gate's QML tests need Qt 6's `qmltestrunner` (Arch: `qt6-declarative`). Tests use no
-microphone, network, model or desktop session.
+The gate's QML tests need Qt 6's `qmltestrunner` (Arch: `qt6-declarative`). Tests that read
+a window need `Xvfb` (`xorg-server-xvfb`), `at-spi2-core` and a browser, and are skipped
+without them. No test uses your microphone, your desktop session or a real model.
 
 ## Before you open a pull request
 

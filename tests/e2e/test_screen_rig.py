@@ -7,8 +7,10 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from tests.e2e.fakes import BODY, Programs
-from tests.e2e.screen import AT, Screen
+from tests.e2e.screen import AT, Screen, missing
 
 
 def test_the_fixture_is_read_off_its_own_bus_with_every_control_the_tests_name(
@@ -56,6 +58,8 @@ def test_the_fake_hyprctl_names_the_fixture_and_refuses_anything_else(
 
 
 def test_the_desktops_accessibility_bus_is_never_touched(tmp_path: Path) -> None:
+    if (why := missing()) is not None:
+        pytest.skip(why)
     desktop = Path(os.environ.get("XDG_RUNTIME_DIR", "/nonexistent")) / "at-spi" / "bus_0"
     before = desktop.stat().st_ino if desktop.exists() else None
     rig = Screen(tmp_path / "screen")
