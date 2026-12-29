@@ -538,9 +538,14 @@ class Daemon:
         self._desk: SettingsDesk | None = (
             None if app is None or settings is None else SettingsDesk(app, self._providers)
         )
-        self._edit_watch: EditWatch | None = None
-        """The watch on the config files, once it runs: a change the daemon wrote and
-        reloaded itself is no edit for it to reload again."""
+        self._edit_watch: EditWatch | None = (
+            None
+            if settings is None or config_files is None
+            else EditWatch(config_files.stamp(), quiet)
+        )
+        """The watch on the config files. Its first stamp is taken here, before the socket
+        serves: one taken later would hold an edit made meanwhile as already read. A change
+        the daemon wrote and reloaded itself is no edit for it to reload again."""
         self._models_retry: float = models_retry
         self._models_retry_most: float = models_retry_most
         self._unreached: frozenset[str] = frozenset()
@@ -559,7 +564,6 @@ class Daemon:
         self._rule_timer: asyncio.TimerHandle | None = None
         self._config_files: ConfigFiles | None = config_files
         self._watch_every: float = watch_every
-        self._quiet: float = quiet
         self._users: MicrophoneUsers | None = microphone_users
         self._captures: tuple[Capture, ...] = ()
         self._own_source: str | None = None
@@ -673,8 +677,8 @@ class Daemon:
         self._loop = asyncio.get_running_loop()
         if self._speech_factory is not None:
             self._spawn(self._load(self._speech_factory))
-        if self._settings is not None and self._config_files is not None:
-            self._spawn(self._watch_config(self._config_files))
+        if self._edit_watch is not None and self._config_files is not None:
+            self._spawn(self._watch_config(self._edit_watch, self._config_files))
         if self._focus_watch is not None:
             self._spawn(self._watch_focus(self._focus_watch))
         self._apply_wake("start")
@@ -2042,10 +2046,8 @@ class Daemon:
         if failure is not None:
             _log.warning("reload toast not shown: %s", failure)
 
-    async def _watch_config(self, files: ConfigFiles) -> None:
+    async def _watch_config(self, watch: EditWatch, files: ConfigFiles) -> None:
         """Reload once an edit of the config files has settled (D-113)."""
-        watch = EditWatch(await asyncio.to_thread(files.stamp), self._quiet)
-        self._edit_watch = watch
         while True:
             await asyncio.sleep(self._watch_every)
             stamp = await asyncio.to_thread(files.stamp)

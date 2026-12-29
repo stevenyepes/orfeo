@@ -1,7 +1,9 @@
 """Hot reload (D-113): an edit to config.toml or conf.d/*.toml reloads by itself."""
 
 import asyncio
-from collections.abc import Callable
+import time
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ import pytest
 from orfeo.adapters.config.toml_files import TomlConfig, TomlState
 from orfeo.application.config import LiveSettings
 from orfeo.application.execute import Executor
+from orfeo.application.ports import ConfigStamp
 from tests.fakes import MemoryHistory, ScriptedNotifier, ScriptedRunner
 from tests.integration.daemon_harness import (
     Client,
@@ -57,11 +60,15 @@ class Rig:
         _ = (self.fragments / name).write_text(text, encoding="utf-8")
 
 
-async def subscribed(sock: Path, *, ui: bool = False) -> Client:
+@asynccontextmanager
+async def subscribed(sock: Path, *, ui: bool = False) -> AsyncGenerator[Client]:
     watcher = await Client.connect(sock)
-    request: Message = {"cmd": "subscribe", "ui": True} if ui else {"cmd": "subscribe"}
-    _ = await watcher.ask(request)
-    return watcher
+    try:
+        request: Message = {"cmd": "subscribe", "ui": True} if ui else {"cmd": "subscribe"}
+        _ = await watcher.ask(request)
+        yield watcher
+    finally:
+        await watcher.close()
 
 
 async def nothing_more(watcher: Client, seconds: float = 0.3) -> None:
@@ -73,12 +80,13 @@ def test_a_new_conf_d_file_reloads_by_itself(plugin: Path, sock: Path, tmp_path:
     rig = Rig(tmp_path, plugin)
 
     async def scenario() -> tuple[list[Message], Message]:
-        async with running(rig.build, sock, settings=rig.settings, config_files=rig.files):
-            watcher = await subscribed(sock)
+        async with (
+            running(rig.build, sock, settings=rig.settings, config_files=rig.files),
+            subscribed(sock) as watcher,
+        ):
             rig.fragment("10-gaming.toml", GAMING)
             seen = await until_event(watcher, "reloaded")
             profiles = await ask(sock, {"cmd": "profile"})
-            await watcher.close()
             return seen, profiles
 
     seen, profiles = asyncio.run(scenario())
@@ -98,8 +106,10 @@ def test_a_broken_edit_keeps_the_settings_and_says_every_problem(
     rig = Rig(tmp_path, plugin, None)
 
     async def scenario() -> tuple[Message, Message, Message]:
-        async with running(rig.build, sock, settings=rig.settings, config_files=rig.files):
-            watcher = await subscribed(sock)
+        async with (
+            running(rig.build, sock, settings=rig.settings, config_files=rig.files),
+            subscribed(sock) as watcher,
+        ):
             rig.fragment("10-gaming.toml", GAMING + "[stt]\ndevice = 'tpu'\n")
             _ = rig.config.write_text(BROKEN, encoding="utf-8")
             failed = (await until_event(watcher, "reload_failed"))[-1]
@@ -107,7 +117,6 @@ def test_a_broken_edit_keeps_the_settings_and_says_every_problem(
             _ = rig.config.write_text("earcons = false\n", encoding="utf-8")
             rig.fragment("10-gaming.toml", GAMING)
             fixed = (await until_event(watcher, "reloaded"))[-1]
-            await watcher.close()
             return failed, kept, fixed
 
     failed, kept, fixed = asyncio.run(scenario())
@@ -136,12 +145,13 @@ def test_a_broken_edit_is_not_a_toast_while_a_ui_watches(
     rig = Rig(tmp_path, plugin, None)
 
     async def scenario() -> Message:
-        async with running(rig.build, sock, settings=rig.settings, config_files=rig.files):
-            ui = await subscribed(sock, ui=True)
+        async with (
+            running(rig.build, sock, settings=rig.settings, config_files=rig.files),
+            subscribed(sock, ui=True) as ui,
+        ):
             _ = rig.config.write_text(BROKEN, encoding="utf-8")
             failed = (await until_event(ui, "reload_failed"))[-1]
             await nothing_more(ui, 0.1)
-            await ui.close()
             return failed
 
     failed = asyncio.run(scenario())
@@ -149,21 +159,52 @@ def test_a_broken_edit_is_not_a_toast_while_a_ui_watches(
     assert rig.notifier.calls == []
 
 
+class SlowFirstStamp:
+    """The config files, with the first look at them as slow as on a busy machine."""
+
+    def __init__(self, files: TomlConfig) -> None:
+        self._files: TomlConfig = files
+        self._looked: bool = False
+
+    def stamp(self) -> ConfigStamp:
+        if not self._looked:
+            self._looked = True
+            time.sleep(0.2)
+        return self._files.stamp()
+
+
+def test_an_edit_made_as_soon_as_the_daemon_answers_is_noticed(
+    plugin: Path, sock: Path, tmp_path: Path
+) -> None:
+    rig = Rig(tmp_path, plugin)
+
+    async def scenario() -> Message:
+        files = SlowFirstStamp(rig.files)
+        async with (
+            running(rig.build, sock, settings=rig.settings, config_files=files),
+            subscribed(sock) as watcher,
+        ):
+            rig.fragment("10-gaming.toml", GAMING)
+            return (await until_event(watcher, "reloaded"))[-1]
+
+    assert asyncio.run(scenario())["via"] == "watch"
+    assert rig.settings.names == ("default", "gaming")
+
+
 def test_a_burst_of_saves_reloads_once(plugin: Path, sock: Path, tmp_path: Path) -> None:
     rig = Rig(tmp_path, plugin)
 
     async def scenario() -> list[Message]:
-        async with running(
-            rig.build, sock, settings=rig.settings, config_files=rig.files, quiet=0.15
+        async with (
+            running(rig.build, sock, settings=rig.settings, config_files=rig.files, quiet=0.15),
+            subscribed(sock) as watcher,
         ):
-            watcher = await subscribed(sock)
             for text in ("earcons = \n", "earcons = fa\n", "earcons = false\n"):
                 _ = rig.config.write_text(text, encoding="utf-8")
                 await asyncio.sleep(0.03)
             rig.fragment("10-gaming.toml", GAMING)
             seen = await until_event(watcher, "reloaded")
             await nothing_more(watcher)
-            await watcher.close()
             return seen
 
     seen = asyncio.run(scenario())
@@ -175,11 +216,12 @@ def test_without_config_files_nothing_is_watched(plugin: Path, sock: Path, tmp_p
     rig = Rig(tmp_path, plugin)
 
     async def scenario() -> None:
-        async with running(rig.build, sock, settings=rig.settings):
-            watcher = await subscribed(sock)
+        async with (
+            running(rig.build, sock, settings=rig.settings),
+            subscribed(sock) as watcher,
+        ):
             _ = rig.config.write_text(BROKEN, encoding="utf-8")
             await nothing_more(watcher)
-            await watcher.close()
 
     asyncio.run(scenario())
     assert rig.settings.effective.settings.earcons is True
@@ -191,12 +233,13 @@ def test_a_reload_request_that_fails_says_so_to_watchers_without_a_toast(
     rig = Rig(tmp_path, plugin, None)
 
     async def scenario() -> tuple[Message, Message]:
-        async with running(rig.build, sock, settings=rig.settings):
-            watcher = await subscribed(sock)
+        async with (
+            running(rig.build, sock, settings=rig.settings),
+            subscribed(sock) as watcher,
+        ):
             _ = rig.config.write_text(BROKEN, encoding="utf-8")
             answer = await ask(sock, {"cmd": "reload"})
             failed = (await until_event(watcher, "reload_failed"))[-1]
-            await watcher.close()
             return answer, failed
 
     answer, failed = asyncio.run(scenario())
