@@ -53,7 +53,7 @@ def screen(tmp_path: Path) -> Iterator[Screen]:
 
 @pytest.fixture
 def rig(tmp_path: Path, private_runtime: Path, ollama: FakeOllama) -> Iterator[Rig]:
-    yield from _rig(tmp_path, private_runtime, ollama, None)
+    yield from screen_rigged(tmp_path, private_runtime, ollama, None)
 
 
 @pytest.fixture
@@ -61,12 +61,13 @@ def screen_rig(
     tmp_path: Path, private_runtime: Path, ollama: FakeOllama, screen: Screen
 ) -> Iterator[Rig]:
     """The rig, its daemon on the screen's bus and its `hyprctl` naming the fixture."""
-    yield from _rig(tmp_path, private_runtime, ollama, screen)
+    yield from screen_rigged(tmp_path, private_runtime, ollama, screen)
 
 
-def _rig(
+def screen_rigged(
     tmp_path: Path, private_runtime: Path, ollama: FakeOllama, screen: Screen | None
 ) -> Iterator[Rig]:
+    """A rig whose daemon reads `screen`'s window as the focused one, when given."""
     dirs = made_dirs(tmp_path / "orfeo", private_runtime, ollama)
     window = None if screen is None else screen.window()
     programs = Programs.made(tmp_path / "fakes", window, None if screen is None else screen.keys)
