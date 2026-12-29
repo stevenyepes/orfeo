@@ -2,6 +2,7 @@
 `orfeo.web:link` (D-127)."""
 
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 
 from orfeo.application.ports import (
     AppDirectory,
@@ -31,7 +32,7 @@ NAME_SLOT = "name"
 LINK_SLOT = "url"
 """A link said whole, or read in a search result by a plan and confirmed aloud."""
 WORKSPACE_SLOT = "workspace"
-"""Where `open_link` opens its link, in a new window (D-135)."""
+"""Where `open_link` (D-135) or `open_url` (D-256) opens its page, in a new window."""
 SITES_SOURCE = "web_sites"
 BARE_SITES_SOURCE = "web_sites_bare"
 
@@ -58,7 +59,8 @@ class BrowserFocus:
         return self._browser.browser()
 
     def then_focus(self, argv: tuple[str, ...], app: App | None = None) -> tuple[str, ...] | Steps:
-        """`argv`, then focus `app`, or the default browser when it is None."""
+        """`argv`, then focus `app`, or the default browser when it is None: the window
+        `argv` opens, when the browser opens one for it (D-256), else its last used."""
         app = self._browser.browser() if app is None else app
         if app is None:
             return argv
@@ -66,7 +68,39 @@ class BrowserFocus:
         if isinstance(windows, Failure):
             return argv
         focus = focus_argv(app, windows)
-        return argv if focus is None else Steps((argv, focus))
+        return argv if focus is None else Steps((argv, focus), opens=app)
+
+    def on_workspace(
+        self,
+        workspace: int,
+        url: str,
+        argv: tuple[str, ...],
+        in_force: ConfigInForce,
+        browser: App | None = None,
+    ) -> Steps:
+        """Switch to the workspace, then open the link in a new window of `browser`, or
+        the default one (D-135). A running browser handed a link opens it in its last
+        used window, wherever that is, so switching first is not enough. The new window
+        maps on the workspace and Hyprland focuses it as it maps: no focus step follows.
+
+        A browser that cannot open a new window opens the link as with no workspace,
+        `argv` then its window focused, and the steps say so."""
+        target = self.default() if browser is None else browser
+        config = None if target is None else in_force()
+        if target is not None and config is not None:
+            new = new_window_argv(target, url, config.browsers)
+            if new is not None:
+                return Steps((workspace_argv(workspace), new))
+        name = "the default browser" if target is None else target.name
+        note = (
+            f"{name} cannot open a new window on workspace {workspace}, "
+            + "so the link opened in its open window"
+        )
+        match self.then_focus(argv, target):
+            case Steps() as steps:
+                return replace(steps, note=note)
+            case single:
+                return Steps((single,), note=note)
 
 
 class BrowserSearch:
@@ -93,7 +127,8 @@ class OpenSite:
 
     A `name` the config does not list is looked up through `find` (D-233), and the
     first result whose host carries the name opens, with a note naming it; never the
-    name of one of `apps`, which `app_open` opens, and never an address made from it."""
+    name of one of `apps`, which `app_open` opens, and never an address made from it.
+    Given a workspace, in a new window of the default browser on it (D-256)."""
 
     def __init__(
         self,
@@ -117,14 +152,24 @@ class OpenSite:
         if name is None:
             return Failure("no site named")
         wanted = folded(str(name))
+        on = match.slots.get(WORKSPACE_SLOT)
+        workspace = on if isinstance(on, int) else None
         url = next((url for said, url in config.web.sites.items() if folded(said) == wanted), None)
         if url is not None:
-            return self._focus.then_focus(open_argv(url))
+            return self._open(url, workspace, config)
         if named is None:
             return Failure(f"no site {name!r} in [web.sites]")
-        return self._look_up(str(named), Language(match.language))
+        return self._look_up(str(named), Language(match.language), workspace, config)
 
-    def _look_up(self, name: str, language: Language) -> Steps | Failure:
+    def _open(self, url: str, workspace: int | None, config: Config) -> tuple[str, ...] | Steps:
+        argv = open_argv(url)
+        if workspace is None:
+            return self._focus.then_focus(argv)
+        return self._focus.on_workspace(workspace, url, argv, lambda: config)
+
+    def _look_up(
+        self, name: str, language: Language, workspace: int | None, config: Config
+    ) -> Steps | Failure:
         if self._apps is not None and not unclaimed([name], self._apps.values()):
             return Failure(f"{name!r} is an installed app: app_open opens it, not a site")
         if self._find is None:
@@ -138,15 +183,15 @@ class OpenSite:
                 )
         if site is None:
             return Failure(f"no result of a search for {name!r} is a site by that name")
-        opened = self._focus.then_focus(open_argv(site))
-        argvs = opened.argvs if isinstance(opened, Steps) else (opened,)
+        opened = self._open(site, workspace, config)
+        steps = opened if isinstance(opened, Steps) else Steps((opened,))
         host = site.removeprefix("https://").removesuffix("/")
         note = (
             f"Abrí {host}: lo encontré buscando «{name}»."
             if language is Language.ES
             else f"Opened {host}, found by searching for “{name}”."
         )
-        return Steps(argvs, note=note)
+        return replace(steps, note=note if steps.note is None else f"{note} {steps.note}")
 
 
 class OpenLink:
@@ -175,35 +220,8 @@ class OpenLink:
             return Failure("; ".join(argv))
         workspace = match.slots.get(WORKSPACE_SLOT)
         if isinstance(workspace, int):
-            return self._on(workspace, link_url(said), argv, browser)
+            return self._focus.on_workspace(workspace, link_url(said), argv, self._config, browser)
         return self._focus.then_focus(argv, browser)
-
-    def _on(self, workspace: int, url: str, argv: tuple[str, ...], browser: App | None) -> Steps:
-        """Switch to the workspace, then open the link in a new window of the plan's
-        browser, or the default one (D-135). A running browser handed a link opens it in
-        its last used window, wherever that is, so switching first is not enough. The
-        new window maps on the workspace and Hyprland focuses it as it maps: no focus
-        step follows, since its address is not known until then, and focusing the
-        browser's last used window would leave the workspace again.
-
-        A browser that cannot open a new window opens the link as with no workspace,
-        `argv` then its window focused, and the steps say so."""
-        target = self._focus.default() if browser is None else browser
-        config = None if target is None else self._config()
-        if target is not None and config is not None:
-            new = new_window_argv(target, url, config.browsers)
-            if new is not None:
-                return Steps((workspace_argv(workspace), new))
-        name = "the default browser" if target is None else target.name
-        note = (
-            f"{name} cannot open a new window on workspace {workspace}, "
-            + "so the link opened in its open window"
-        )
-        match self._focus.then_focus(argv, target):
-            case Steps(argvs=argvs):
-                return Steps(argvs, note=note)
-            case single:
-                return Steps((single,), note=note)
 
     def _browser(self, opened: tuple[str, ...]) -> App | None:
         """The browser the plan opened or focused last; None outside a plan, after no

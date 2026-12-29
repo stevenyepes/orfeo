@@ -207,6 +207,10 @@ class Steps:
     note: str | None = None
     """What the user should know about how they ran: what was asked that they could not
     do (D-135). Kept in the history and told to a plan's model."""
+    opens: App | None = None
+    """The app an earlier argv may open a new window of, when the last one focuses a
+    window it had already: the new one is focused instead, known only once it runs
+    (D-256)."""
 
 
 @dataclass(frozen=True, slots=True)

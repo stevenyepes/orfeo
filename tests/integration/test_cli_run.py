@@ -740,6 +740,13 @@ def test_without_a_vault_the_note_intents_are_idle_saying_why(plugin: Path) -> N
     }
 
 
+def test_a_link_s_new_window_is_looked_for_where_the_windows_are_listed(plugin: Path) -> None:
+    """D-256: without it the window used last is focused, and nothing says so."""
+    built = cli.build_executor([plugin])
+    assert built.new_windows is not None
+    assert built.new_windows.windows is built.windows
+
+
 def test_run_forgets_a_choice_in_the_daemons_memory_and_match_does_not(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

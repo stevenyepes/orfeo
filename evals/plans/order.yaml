@@ -137,3 +137,22 @@ cases:
       - pause
       - screen_off
       - done
+
+  - id: twitch-ws-dnd-en
+    lang: en
+    request: "Open Twitch on desktop 4 and turn on do not disturb."
+    steps:
+      - step: open_url
+        slots: {name: Twitch, workspace: 4}
+      - dnd_on
+      - done
+
+  - id: disney-ws-volume-es
+    lang: es
+    request: "Abre Disney Plus en el escritorio tres y sube el volumen."
+    steps:
+      - step: open_url
+        slots: {name: Disney Plus, workspace: 3}
+      - step: volume_step
+        slots: {dir: "+"}
+      - done

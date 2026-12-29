@@ -9624,3 +9624,55 @@ its terms.
 **Rejected.** *GPL-3.0*: it would need no split, but plugins would have to weigh it.
 *espeak-ng's own program instead of the library*: it drops the punctuation Kokoro reads
 as pauses (D-097).
+
+## D-256 · 2026-12-29 · The window a link opened is the one focused, and a site opens on a workspace too (amends D-088, D-133, D-135)
+
+**Problem.** Seen live, twice: "Open Netflix on desktop 5, search for friends and play
+it", with Zen. The page opened in a new window of its own, then the focus went to the
+Zen window used before, on workspace 1. D-088 chose the window to focus before
+`xdg-open` ran, taking for granted that a running browser opens a tab in it. And the
+page was not on 5: the planner chose `open_url`, which had no slot for a workspace, and
+nothing said that "desktop 5" was lost.
+
+**Decision.**
+* *The window is chosen once the link is open.* `Steps.opens` names the browser. The
+  executor lists the windows before the first argv and, before the last, waits up to 1 s
+  for a window of that browser that was not there: that one is focused, by its address,
+  in place of the last used one. None shows, or the windows cannot be listed: the window
+  used last is focused, as D-088 has it. It holds for `open_url`, `open_link` without a
+  workspace, also in a plan's browser (D-133), and `web_search`. A held link lists the
+  windows when it runs, so one opened while the question waited is not taken for its own.
+* *`open_url` takes a `workspace`*, 1 to 10, and opens the site as `open_link` does
+  there: the switch, then a new window of the default browser. No new program. "Open
+  github on desktop 5" and "abre la página de Netflix en el escritorio 3" are templates;
+  a name alone that `[web.sites]` does not list ("open Netflix on desktop 5") is not,
+  since any app's name would fit.
+
+**Limits.** A link that opens as a tab in a window already open brings it forward up to
+1 s later than before, since nothing tells sooner that no window will come. A browser
+slower than that has its old window focused first, and its new one opens wherever the
+focus then is. The one second was chosen, not measured with a browser.
+
+**Measured** (Qwen4 35B A3B, the planner's cases, nothing run, one round). `order.yaml`
+gained two cases that name a site and a workspace, written for this change. Before, the
+planner chose `open_url` for both and the workspace had nowhere to go.
+
+| plans | before | after |
+|---|---|---|
+| `order.yaml`, its twelve older cases | 11/12 | 11/12 |
+| `order.yaml`, the two new ones | no slot | 2/2 |
+| `core.yaml`, its thirteen cases with a web or an `app_open_on` step | 12/13 | 12/13 |
+
+The slot's description decides more than its own slot. Without "(escritorio)", "en el
+escritorio tres" lost its workspace. A longer wording, "the workspace or desktop
+(escritorio) number …, in digits", got it, but broke two other plans at another step. The
+one kept was picked on eight cases, those two new ones among them.
+
+**Not covered.** "Open Netflix on desktop 5" said alone goes to the slot LLM, and was not
+tried there. D-250 asks for a site's name only after `app_open`, not `app_open_on`.
+
+**Rejected.** *Focusing the old window at once and the new one when it shows*: the new
+window would open on the old one's workspace. *No focus step at all*: it is what D-088
+needs when the link opens as a tab. *Watching titles to see the tab open*: a page's
+title changes by itself. *Telling the planner to look the site up and use `open_link`*:
+a search and a "confirmo" more for what the request already says.

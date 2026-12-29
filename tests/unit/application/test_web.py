@@ -38,6 +38,7 @@ OPEN = make_intent(
         "site": DynamicSlot(name="site", source="web_sites"),
         "bare_site": DynamicSlot(name="bare_site", source="web_sites_bare"),
         "name": TextSlot(name="name", max_length=60),
+        "workspace": IntSlot(name="workspace", minimum=1, maximum=10),
     },
     templates={
         Language.ES: ("abre la web {site}", "abre {bare_site}", "abre la página de {name}"),
@@ -147,15 +148,17 @@ def test_a_running_browser_is_focused_after_it_opens_the_link() -> None:
     focus = BrowserFocus(FixedBrowser(FIREFOX), FixedWindows(open_windows("kitty", "firefox")))
     search = BrowserSearch(lambda: CONFIG, focus).resolve(Match(SEARCH, {"query": "pasta"}, "es"))
     site = OpenSite(lambda: CONFIG, focus).resolve(Match(OPEN, {"site": "github"}, "es"))
-    assert search == Steps((("xdg-open", "https://duckduckgo.com/?q=pasta"), FOCUS_SECOND))
-    assert site == Steps((("xdg-open", "https://github.com"), FOCUS_SECOND))
+    assert search == Steps(
+        (("xdg-open", "https://duckduckgo.com/?q=pasta"), FOCUS_SECOND), opens=FIREFOX
+    )
+    assert site == Steps((("xdg-open", "https://github.com"), FOCUS_SECOND), opens=FIREFOX)
 
 
 def test_the_browsers_most_recently_focused_window_is_the_one_focused() -> None:
     windows = FixedWindows(open_windows("kitty", "firefox", "firefox"))
     focus = BrowserFocus(FixedBrowser(FIREFOX), windows)
     assert focus.then_focus(("xdg-open", "https://github.com")) == Steps(
-        (("xdg-open", "https://github.com"), FOCUS_SECOND)
+        (("xdg-open", "https://github.com"), FOCUS_SECOND), opens=FIREFOX
     )
 
 
@@ -180,7 +183,7 @@ def test_unlisted_windows_still_open_the_link() -> None:
 def test_a_link_opens_in_the_browser_and_focuses_it() -> None:
     focus = BrowserFocus(FixedBrowser(FIREFOX), FixedWindows(open_windows("kitty", "firefox")))
     link = opener(focus).resolve(Match(LINK, {"url": "https://hyprland.org/news"}, "es"))
-    assert link == Steps((("xdg-open", "https://hyprland.org/news"), FOCUS_SECOND))
+    assert link == Steps((("xdg-open", "https://hyprland.org/news"), FOCUS_SECOND), opens=FIREFOX)
 
 
 def test_a_bare_host_opens_as_https() -> None:
@@ -214,14 +217,14 @@ def test_in_a_plan_a_link_opens_in_the_browser_it_opened_and_focuses_it() -> Non
     """D-133: gtk-launch hands the link to the browser's desktop entry as a URI."""
     focus = BrowserFocus(NoDefault(), FixedWindows(open_windows("kitty", "firefox")))
     resolved = OpenLink(focus, APPS, Config).resolve_after(LINK_TO, ("firefox.desktop",))
-    assert resolved == Steps((IN_FIREFOX, FOCUS_SECOND))
+    assert resolved == Steps((IN_FIREFOX, FOCUS_SECOND), opens=FIREFOX)
 
 
 def test_the_browser_a_plan_opened_last_is_the_one_and_other_apps_do_not_count() -> None:
     focus = BrowserFocus(NoDefault(), FixedWindows(open_windows("google-chrome", "firefox")))
     opened = ("google-chrome.desktop", "firefox.desktop", "kitty.desktop", "gone.desktop")
     resolved = OpenLink(focus, APPS, Config).resolve_after(LINK_TO, opened)
-    assert resolved == Steps((IN_FIREFOX, FOCUS_SECOND))
+    assert resolved == Steps((IN_FIREFOX, FOCUS_SECOND), opens=FIREFOX)
 
 
 def test_a_browser_is_one_of_browsers_classes_including_one_the_user_adds() -> None:
@@ -236,7 +239,8 @@ def test_a_browser_is_one_of_browsers_classes_including_one_the_user_adds() -> N
         (
             ("gtk-launch", "org.gnome.Nautilus.desktop", "https://hypr.land/"),
             ("hyprctl", "dispatch", 'hl.dsp.focus({ window = "address:0x1" })'),
-        )
+        ),
+        opens=NAUTILUS,
     )
 
 
@@ -309,6 +313,7 @@ def test_a_browser_with_no_new_window_opens_the_link_as_without_a_workspace_and_
     assert resolved == Steps(
         (("xdg-open", "https://hypr.land/"), FOCUS_SECOND),
         note="Web cannot open a new window on workspace 3, so the link opened in its open window",
+        opens=EPIPHANY,
     )
     wrapped = BrowserFocus(FixedBrowser(WRAPPED), FixedWindows(open_windows("firefox")))
     assert OpenLink(wrapped, NoApps(), Config).resolve(ON_THREE) == Steps(
@@ -318,6 +323,7 @@ def test_a_browser_with_no_new_window_opens_the_link_as_without_a_workspace_and_
         ),
         note="Firefox cannot open a new window on workspace 3, "
         + "so the link opened in its open window",
+        opens=WRAPPED,
     )
 
 
@@ -333,7 +339,35 @@ def test_with_no_browser_at_all_a_link_on_a_workspace_still_opens_and_says_so() 
 def test_without_a_workspace_the_new_window_is_never_used() -> None:
     focus = BrowserFocus(FixedBrowser(ZEN), FixedWindows(open_windows("kitty", "zen")))
     assert opener(focus).resolve(LINK_TO) == Steps(
-        (("xdg-open", "https://hypr.land/"), FOCUS_SECOND)
+        (("xdg-open", "https://hypr.land/"), FOCUS_SECOND), opens=ZEN
+    )
+
+
+def test_a_site_on_a_workspace_opens_in_a_new_window_there() -> None:
+    """D-256: listed or looked up, as `open_link` opens a link on one (D-135)."""
+    focus = BrowserFocus(FixedBrowser(ZEN), NoWindows())
+    listed = OpenSite(lambda: CONFIG, focus).resolve(
+        Match(OPEN, {"site": "github", "workspace": 3}, "en")
+    )
+    assert listed == Steps(
+        (SWITCH_TO_THREE, ("/opt/zen/zen-bin", "--new-window", "https://github.com"))
+    )
+    sites = OpenSite(lambda: CONFIG, focus, apps=INSTALLED, find=Finder("Netflix", NETFLIX))
+    assert sites.resolve(Match(OPEN, {"name": "Netflix", "workspace": 3}, "en")) == Steps(
+        (SWITCH_TO_THREE, ("/opt/zen/zen-bin", "--new-window", "https://www.netflix.com/")),
+        note="Opened www.netflix.com, found by searching for “Netflix”.",
+    )
+
+
+def test_a_site_that_could_not_go_to_the_workspace_says_both_things() -> None:
+    windows = FixedWindows(open_windows("kitty", "org.gnome.Epiphany"))
+    focus = BrowserFocus(FixedBrowser(EPIPHANY), windows)
+    sites = OpenSite(lambda: CONFIG, focus, apps=INSTALLED, find=Finder("Netflix", NETFLIX))
+    assert sites.resolve(Match(OPEN, {"name": "Netflix", "workspace": 3}, "en")) == Steps(
+        (("xdg-open", "https://www.netflix.com/"), FOCUS_SECOND),
+        note="Opened www.netflix.com, found by searching for “Netflix”. Web cannot open a new "
+        + "window on workspace 3, so the link opened in its open window",
+        opens=EPIPHANY,
     )
 
 
@@ -419,6 +453,7 @@ def test_a_site_found_by_a_search_focuses_a_running_browser_too() -> None:
     assert sites.resolve(Match(OPEN, {"name": "Netflix"}, "es")) == Steps(
         (("xdg-open", "https://www.netflix.com/"), FOCUS_SECOND),
         note="Abrí www.netflix.com: lo encontré buscando «Netflix».",
+        opens=FIREFOX,
     )
 
 

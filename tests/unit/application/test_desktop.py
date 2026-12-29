@@ -11,6 +11,7 @@ from orfeo.application.desktop import (
 from orfeo.application.ports import Failure, WindowsNow
 from orfeo.domain.desktop import Desktop, OpenWindow
 from orfeo.domain.media import NowPlaying, PlayerStatus
+from tests.fakes import Time
 
 KITTY = OpenWindow("kitty", "1", "~")
 BLANK = OpenWindow("zen", "1", "New tab")
@@ -39,17 +40,6 @@ class Players:
 
     def players(self) -> list[NowPlaying] | Failure:
         return self._found
-
-
-class Time:
-    def __init__(self) -> None:
-        self.now: float = 0.0
-
-    def sleep(self, seconds: float) -> None:
-        self.now += seconds
-
-    def read(self) -> float:
-        return self.now
 
 
 def watch(

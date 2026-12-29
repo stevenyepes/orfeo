@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from orfeo.domain.agent import Course, option_named
 from orfeo.domain.answer import Exchange, Shown
+from orfeo.domain.apps import App
 from orfeo.domain.catalog import Choice, Match
 from orfeo.domain.controls import Pressable
 from orfeo.domain.conversation import APPROVE_WINDOW, Approving, Conversation, ToolRequest
@@ -69,6 +70,8 @@ class Pending:
     """When it was held (D-212): a click sooner after than `CLICK_GRACE` confirms
     nothing. Not part of what is asked, so two holds of one match are equal."""
     pressing: Pressable | None = None
+    opens: App | None = None
+    """The app whose new window `steps` focus, if they open one (D-256)."""
 
     def expired(self, now: datetime) -> bool:
         return now >= self.deadline
@@ -472,9 +475,10 @@ class Session:
         picked: str | None = None,
         text: str | None = None,
         pressing: Pressable | None = None,
+        opens: App | None = None,
     ) -> Session:
         pending = Pending(
-            match, now + window, steps, summary, plan, looked, picked, text, now, pressing
+            match, now + window, steps, summary, plan, looked, picked, text, now, pressing, opens
         )
         return replace(self.settled(), pending=pending, approvals=(), offers=None)
 

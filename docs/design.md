@@ -2640,10 +2640,13 @@ panel (D-208).
   found it. Never an address made from the name, never the name of an installed app,
   and nothing without `[search]` (D-233). A name said alone that the slot LLM takes for
   an app ("abre Netflix") and no installed app has is asked again as a site's name, and
-  looked up the same way (D-250). Green, no
+  looked up the same way (D-250). With a `workspace` ("open github on desktop 5",
+  "abre la página de Netflix en el escritorio 3", or a plan's), the site opens in a new
+  window of the default browser there, as `open_link` does below (D-256). Green, no
   undo. A running default browser (the https handler in `mimeapps.list`) is then
-  focused, its most recently used window, since Hyprland does not focus a window that
-  `xdg-open` opened a tab in (D-088).
+  focused, since Hyprland does not focus a window that `xdg-open` opened a tab in: the
+  new window the browser opened for the link, when one shows within a second, else its
+  most recently used one (D-088, D-256).
 * `open_link` ("abre el enlace hyprland.org", or a link a plan found) opens http and
   https links only, a bare host as https (D-127), in the default browser with
   `xdg-open`, then focuses it, as `open_url` does. In a plan, after a step that ran

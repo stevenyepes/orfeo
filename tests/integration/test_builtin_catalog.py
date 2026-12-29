@@ -759,6 +759,26 @@ def test_open_url_opens_a_configured_site(text: str, argv: tuple[str, ...]) -> N
     assert (result.match.intent.id, result.argv) == ("open_url", argv)
 
 
+@pytest.mark.parametrize(
+    ("text", "slots"),
+    [
+        ("abre github en el escritorio 3", {"bare_site": "github", "workspace": 3}),
+        ("open github on desktop five", {"bare_site": "github", "workspace": 5}),
+        ("abre la página de youtube en el workspace 2", {"site": "youtube", "workspace": 2}),
+        ("open the youtube website on workspace 2", {"site": "youtube", "workspace": 2}),
+        ("abre la web de gitlab en el escritorio 4", {"name": "gitlab", "workspace": 4}),
+        ("open the Crunchyroll website on desktop 5", {"name": "Crunchyroll", "workspace": 5}),
+    ],
+)
+def test_a_site_said_with_a_workspace_is_open_url_on_it(
+    text: str, slots: dict[str, str | int]
+) -> None:
+    """D-256: the workspace is never dropped, nor read as part of the site's name."""
+    found = MATCHER.match(text)
+    assert isinstance(found, Match)
+    assert (found.intent.id, dict(found.slots)) == ("open_url", slots)
+
+
 @pytest.mark.parametrize("text", ["abre youtube", "open youtube", "abre firefox", "open files"])
 def test_an_app_keeps_its_name_from_a_site_said_alone(text: str) -> None:
     """D-083: "abre youtube" opens an installed YouTube app; the site needs "la página"."""

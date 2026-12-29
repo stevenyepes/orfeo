@@ -46,6 +46,7 @@ from orfeo.application.config import (
     web_lines,
 )
 from orfeo.application.dataset import export_dataset, replay
+from orfeo.application.desktop import NewWindows
 from orfeo.application.execute import (
     Acted,
     Answered,
@@ -304,6 +305,7 @@ def build_executor(  # noqa: PLR0913 - the plugins, and what the daemon keeps ac
         looker=None if models is None else build_looker(models.vision, lookups),
         focus=windows,
         windows=windows,
+        new_windows=NewWindows(windows),
         mcp=servers,
         results=None if models is None else build_result_answers(models.agent),
         reader=reader,

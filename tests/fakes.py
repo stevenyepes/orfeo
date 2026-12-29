@@ -124,6 +124,31 @@ class FixedWindows:
         return self._result
 
 
+class TurningWindows:
+    """Each listing in turn, the last one staying; `calls` counts how often it was asked."""
+
+    def __init__(self, *results: Sequence[Window] | Failure) -> None:
+        self._results: list[Sequence[Window] | Failure] = list(results)
+        self.calls: int = 0
+
+    def windows(self) -> Sequence[Window] | Failure:
+        self.calls += 1
+        return self._results.pop(0) if len(self._results) > 1 else self._results[0]
+
+
+class Time:
+    """A clock only sleeping moves."""
+
+    def __init__(self) -> None:
+        self.now: float = 0.0
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+    def read(self) -> float:
+        return self.now
+
+
 class FixedPlayers:
     """Always the same media players; `calls` counts how often they were listed."""
 

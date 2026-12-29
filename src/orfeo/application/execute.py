@@ -11,6 +11,7 @@ from orfeo.application.controls import FILL_HANDLER, PRESS_HANDLER, listed_fill,
 from orfeo.application.controls import TARGET as TARGET_SLOT
 from orfeo.application.controls import VALUE as VALUE_SLOT
 from orfeo.application.converse import Conversations
+from orfeo.application.desktop import NewWindows
 from orfeo.application.interpret import NO_HANDLERS
 from orfeo.application.mcp import Called, McpServers
 from orfeo.application.ports import (
@@ -102,7 +103,7 @@ from orfeo.domain.agent import (
     which_question,
 )
 from orfeo.domain.answer import Exchange, Shown, glance
-from orfeo.domain.apps import Window, window_focus_argv
+from orfeo.domain.apps import App, Window, window_focus_argv
 from orfeo.domain.catalog import Catalog, Choice, Layer, Match
 from orfeo.domain.controls import (
     ControlRole,
@@ -656,6 +657,8 @@ class Asked:
     None without one, or with its item unknown here."""
     pressing: Pressable | None = None
     """The control a held `press_control` presses once confirmed (D-223)."""
+    opens: App | None = None
+    """The app whose new window `steps` focus, if they open one (D-256)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -1048,6 +1051,8 @@ class Executor:
     """The window focused now, compared with `target` (D-166)."""
     windows: WindowLister | None = None
     """The open windows, to tell whether `target` is still one (D-166)."""
+    new_windows: NewWindows | None = None
+    """Sees the window a link opens in, to focus it (D-256); None where nothing can."""
     mcp: McpServers | None = None
     """The MCP servers whose tools an intent calls (D-181)."""
     results: ResultAnswerer | None = None
@@ -2027,6 +2032,7 @@ class Executor:
                     looked=held.looked,
                     picked=held.picked,
                     pressing=held.pressing,
+                    opens=held.opens,
                 )
             case Handled(steps=(_, *_) as steps) | Failed(steps=(_, *_) as steps):
                 return reduce(Session.ran, steps, session)
@@ -2069,6 +2075,7 @@ class Executor:
                 picked=picked,
                 text=text,
                 pressing=pressing,
+                opens=opens,
             ):
                 return session.ask(
                     held,
@@ -2080,6 +2087,7 @@ class Executor:
                     picked=picked,
                     text=text,
                     pressing=pressing,
+                    opens=opens,
                 )
             case Turned(conversation=conversation, text=text, failure=failure) if session.of(
                 conversation.id
@@ -2171,7 +2179,7 @@ class Executor:
         done: Execution
         if pending.steps:
             # What the question stated runs, not what the handler would resolve to now.
-            done = self._perform(pending.match, *pending.steps, toast=True)
+            done = self._perform(pending.match, *pending.steps, toast=True, opens=pending.opens)
         elif pending.pressing is not None:
             done = self._press(pending.match, pending.pressing, toast=True)
         else:
@@ -2726,8 +2734,8 @@ class Executor:
                             pointed=replied.pointed,
                             fills=() if in_plan else replied.fills,
                         )
-                    case Steps(argvs=argvs, note=note):
-                        ran = self._perform(match_, *argvs, toast=toast)
+                    case Steps(argvs=argvs, note=note, opens=opens):
+                        ran = self._perform(match_, *argvs, toast=toast, opens=opens)
                         return (
                             ran
                             if note is None or isinstance(ran, Failed)
@@ -2770,7 +2778,7 @@ class Executor:
             return Asked(match_, argv, toast, plan=plan, looked=looked, picked=picked, ask=ask)
         target = action.target
         match self._resolve(match_, target, opened):
-            case Steps(argvs=argvs, summary=summary):
+            case Steps(argvs=argvs, summary=summary, opens=opens):
                 shown = argvs[0] if summary is None and len(argvs) == 1 else None
                 toast = self._ask_toast(
                     match_, shown, summary, plan=plan, said_back=said_back, ask=ask
@@ -2785,6 +2793,7 @@ class Executor:
                     looked=looked,
                     picked=picked,
                     ask=ask,
+                    opens=opens,
                 )
             case Press(control=control):
                 return self._ask_press(match_, control)
@@ -3030,16 +3039,24 @@ class Executor:
             case Reply() | Steps() | Press() | Fill() as resolved:
                 return resolved
 
-    def _perform(self, match_: Match, *argvs: tuple[str, ...], toast: bool) -> Ran | Failed:
-        """Run each argv in order; the first that fails stops the rest (D-087)."""
+    def _perform(
+        self, match_: Match, *argvs: tuple[str, ...], toast: bool, opens: App | None = None
+    ) -> Ran | Failed:
+        """Run each argv in order; the first that fails stops the rest (D-087). The last
+        gives way to focusing the window of `opens` the others opened, if any (D-256)."""
+        watch = None if opens is None else self.new_windows
+        known = None if watch is None else watch.known()
+        *before, last = argvs
         for count, argv in enumerate(argvs):
+            if opens is not None and watch and known is not None and count == len(before):
+                new = watch.opened(opens, known)
+                argv = last = last if new is None else window_focus_argv(new)  # noqa: PLW2901
             if (failure := self.runner.run(argv)) is not None:
                 if count:
                     failure = replace(
                         failure, message=f"{failure} (after {count} of {len(argvs)} steps ran)"
                     )
                 return Failed(match_, argv, failure)
-        *before, last = argvs
         return Ran(match_, last, self._toast(match_) if toast else None, before=tuple(before))
 
     def _toast(self, match_: Match) -> Failure | None:

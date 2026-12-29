@@ -1,11 +1,13 @@
 id: open_url
 risk: green
-description: "Opens a website said by name in the browser: a [web.sites] entry, else the site a search for the name finds; reads nothing back."
+description: "Opens a website said by name in the browser: a [web.sites] entry, else the site a search for the name finds, on a workspace if given; reads nothing back."
 slots:
   site: {type: dynamic, source: web_sites}
   bare_site: {type: dynamic, source: web_sites_bare}
   # Any name, said only as a site; one [web.sites] does not list is looked up (D-233).
   name: {type: text, max_length: 60, description: "the website's name, as said ('github', 'el tiempo'); never a full link or a search"}
+  # In a new window of the browser there, as open_link's (D-256).
+  workspace: {type: int, range: [1, 10], description: "the workspace (escritorio) to open the site on; none when not said"}
 templates:
   es:
     - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) (la página|la web|la página web|el sitio|el sitio web|página|web|sitio) [de] {site}"
@@ -13,6 +15,9 @@ templates:
     - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) {bare_site}"
     - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) (la página|la web|la página web|el sitio|el sitio web) de {name}"
     - "(abre|ábreme|abrir|ve a|entra a|entra en|visita|llévame a) {name} en el navegador"
+    - "(abre|ábreme|abrir|visita) (la página|la web|la página web|el sitio|el sitio web) [de] {site} (en|al) [el] (workspace|escritorio) {workspace}"
+    - "(abre|ábreme|abrir|visita) (la página|la web|la página web|el sitio|el sitio web) de {name} (en|al) [el] (workspace|escritorio) {workspace}"
+    - "(abre|ábreme|abrir|visita) {bare_site} (en|al) [el] (workspace|escritorio) {workspace}"
   en:
     - "(open|go to|visit|take me to) (the site|the website|the web site|the page|the web page|site|website|page) [of|for] {site}"
     - "(open|go to|visit|take me to) [the] {site} (site|website|web site|page|web page)"
@@ -20,4 +25,8 @@ templates:
     - "(open|go to|visit|take me to) {bare_site}"
     - "(open|go to|visit|take me to) the {name} (site|website|web site|page|web page)"
     - "(open|go to|visit|take me to) {name} in the browser"
+    - "(open|visit) (the site|the website|the web site|the page|the web page) [of|for] {site} (on|in|to) [the] (workspace|desktop) {workspace}"
+    - "(open|visit) [the] {site} (site|website|web site|page|web page) (on|in|to) [the] (workspace|desktop) {workspace}"
+    - "(open|visit) the {name} (site|website|web site|page|web page) (on|in|to) [the] (workspace|desktop) {workspace}"
+    - "(open|visit) {bare_site} (on|in|to) [the] (workspace|desktop) {workspace}"
 handler: orfeo.web:open
