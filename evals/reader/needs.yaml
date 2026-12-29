@@ -4,12 +4,12 @@
 # real mail. Run: uv run python contrib/dev/reader_eval.py evals/reader/needs.yaml
 cases:
   - set: tuned
-    title: "¡ES HOY! Toda la tienda 40% OFF pagando con Bancolombia 💳💙"
-    glance: "American Eagle: Válido del 04 al 06 de diciembre de 2026. Recibe el 40% de descuento en toda la tienda pagando con tarjetas Bancolombia"
+    title: "¡LLEGÓ EL DÍA! Todo con 35% OFF pagando con Banco Andino 💳🎉"
+    glance: "Tienda Norte: Válido del 11 al 13 de diciembre de 2026. Lleva todo con 35% de descuento si pagas con tarjetas Banco Andino"
     needs: [none]
   - set: tuned
-    title: "⏰ Últimos días de Black Days: ofertas increíbles para viajar más"
-    glance: "Avianca: Reserva antes del domingo y vuela con hasta 50% de descuento"
+    title: "⏰ Se acaban las ofertas de fin de año para volar"
+    glance: "Aerolínea Sur: Compra antes del domingo y vuela con hasta 45% de descuento"
     needs: [none]
   - set: tuned
     title: "Last reminder"
@@ -24,8 +24,8 @@ cases:
     glance: "Medium Daily Digest: Top stories for you"
     needs: [none, read]
   - set: tuned
-    title: "Get ready! Toda la tienda 40% OFF pagando con Bancolombia"
-    glance: "American Eagle: AMERICAN EAGLE: 03/12/2026 | BANCOLOMBIA 40% OFF"
+    title: "Get ready! Todo con 35% OFF pagando con Banco Andino"
+    glance: "Tienda Norte: TIENDA NORTE: 10/12/2026 | BANCO ANDINO 35% OFF"
     needs: [none]
   - set: tuned
     title: "Tu suscripción se renovará pronto"
@@ -33,7 +33,7 @@ cases:
     needs: [none, read]
   - set: tuned
     title: "PSE - Transacción Rechazada ❌ CUS 123456789"
-    glance: "PSE: La transacción de pago a EMPRESA DE ENERGIA por $64.200 fue rechazada por tu entidad financiera. Puedes intentarlo nuevamente"
+    glance: "PSE: Tu pago a AGUAS DEL VALLE por $50.000 fue rechazado por tu banco. Puedes volver a intentarlo"
     needs: [do]
   - set: tuned
     title: "Pago rechazado: actualiza tu método de pago"
@@ -80,8 +80,8 @@ cases:
     glance: "Clínica del Country: Te recordamos tu cita con medicina general mañana a las 3:00 p. m."
     needs: [attend]
   - set: tuned
-    title: "LLM Memento"
-    glance: "Pablo de Código Semanal: «No puedo crear recuerdos nuevos. Todo se desvanece». — Leonard Shelby"
+    title: "LLM con amnesia"
+    glance: "Marta de Boletín de Código: «Olvidé lo que me dijiste ayer». Por qué un modelo no recuerda"
     needs: [none, read]
   - set: tuned
     title: "How LLMs Learn: Pre-Training Explained"
