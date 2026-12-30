@@ -9697,3 +9697,22 @@ know the app.
 still have no action, and a label is never the control (D-221). *An `app_show` intent*:
 it would run a program the catalog does not have, for what `app_open` does. *"Control
 panel" as a name of the app*: other programs are called that.
+
+## D-258 · 2026-12-30 · A microphone that is gone is said to be, and is found again (amends D-051)
+
+**Problem.** Seen live: with the only microphone unplugged, `status` said `"audio":"ready"`
+for hours, and a press was answered "listening". `pw-record` starts without a source and
+exits some milliseconds later, so starting it again always looked like a success. A start
+that did fail was final: audio stayed `failed` until the daemon was restarted.
+
+**Decision.**
+* *Started again, it has to settle*: up to 0.5 s to give sound or to stop. One that stops
+  is `failed`, with why, and a press is refused.
+* *Lost is not final.* Every later `status` or press tries again, and audio is `ready`
+  once it holds. The `audio` event is sent only when that changes.
+
+**Limits.** Noticed only when something asks, as before. At start "audio ready" is still
+logged before `pw-record` is seen to stop; the first request corrects it.
+
+**Rejected.** *Settling at start too*: it delays every start for a case the first request
+finds.

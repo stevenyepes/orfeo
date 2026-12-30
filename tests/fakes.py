@@ -796,6 +796,8 @@ class PushSource:
         self._sink: Callable[[bytes], None] | None = None
         self.stopped: bool = False
         self.starts: int = 0
+        self.unplugged: bool = False
+        """`start` works and the capture ends at once, as pw-record does with no source."""
 
     @property
     def running(self) -> bool:
@@ -803,7 +805,7 @@ class PushSource:
 
     def start(self, sink: Callable[[bytes], None]) -> Failure | None:
         self.starts += 1
-        if self._failure is None:
+        if self._failure is None and not self.unplugged:
             self._sink = sink
         return self._failure
 

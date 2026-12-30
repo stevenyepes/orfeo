@@ -361,6 +361,9 @@ MCP_PROBE_SECONDS = 60.0
 asked for a sign-in, or had a tool unpinned or changed."""
 
 LEVEL_INTERVAL = 0.05
+MICROPHONE_SETTLE_SECONDS = 0.5
+"""How long a microphone started again has to give sound or stop: with no source to
+record from, pw-record starts and then exits within a few tens of milliseconds."""
 """The least time between two `level` events (D-139): at most 20 a second, each with a
 level per 50 ms of the chunk it measured, so a UI draws every level without the socket
 carrying one line per level."""
@@ -625,6 +628,8 @@ class Daemon:
         self._speech: Speech | None = None
         self._audio: Audio = Audio.OFF if speech is None else Audio.LOADING
         self._audio_error: str | None = None
+        self._microphone_lost: bool = False
+        self._microphone_check: asyncio.Lock = asyncio.Lock()
         self._recorder: Recorder = Recorder()
         self._max_press: float = max_press
         self._pressed: Mode | None = None
@@ -2561,15 +2566,37 @@ class Daemon:
 
     async def _keep_microphone(self) -> None:
         """pw-record stops when PipeWire restarts or the device goes away (D-051). When
-        that is noticed, start it again once; if it will not start, audio has failed."""
+        that is noticed, start it again once; if it will not start, or stops at once,
+        audio has failed until a later check finds the microphone back (D-258)."""
         speech = self._speech
-        if speech is None or self._audio is not Audio.READY or speech.source.running:
+        if speech is None or speech.source.running:
             return
-        _log.warning("the microphone stopped; starting it again")
-        await asyncio.to_thread(speech.source.stop)
-        failure = await asyncio.to_thread(speech.source.start, self._feed)
-        if failure is not None:
-            self._audio_failed(f"microphone stopped: {failure}")
+        async with self._microphone_check:
+            lost = self._microphone_lost
+            if speech.source.running or (self._audio is not Audio.READY and not lost):
+                return
+            if not lost:
+                _log.warning("the microphone stopped; starting it again")
+            await asyncio.to_thread(speech.source.stop)
+            failure = await asyncio.to_thread(speech.source.start, self._feed)
+            if failure is None and not await self._microphone_settles(speech):
+                failure = Failure("nothing to record from (see `wpctl status`)")
+            self._microphone_lost = failure is not None
+            if failure is not None and not lost:
+                self._audio_failed(f"microphone stopped: {failure}")
+            elif failure is None and lost:
+                _log.info("the microphone is back")
+                self._audio, self._audio_error = Audio.READY, None
+                self._publish({"event": "audio", "state": Audio.READY})
+                self._apply_wake("audio")
+
+    async def _microphone_settles(self, speech: Speech) -> bool:
+        heard, deadline = self._recorder.seconds, time.monotonic() + MICROPHONE_SETTLE_SECONDS
+        while speech.source.running:
+            if self._recorder.seconds > heard or time.monotonic() >= deadline:
+                return True
+            await asyncio.sleep(0.02)
+        return False
 
     def _audio_failed(self, reason: str) -> None:
         self._audio, self._audio_error = Audio.FAILED, reason

@@ -788,6 +788,7 @@ printf '{"cmd":"status"}\n' | socat - UNIX-CONNECT:"$XDG_RUNTIME_DIR/orfeo/orfeo
 | `speech needs onnxruntime` | Repeat `uv sync` with `--extra cuda` or `--extra cpu` |
 | errors that name CUDA or cuDNN | Check that `nvidia-smi` works and shows CUDA 13; otherwise use the `cpu` extra and `device = "cpu"` |
 | `microphone: pw-record: program not found` | Install PipeWire's tools (Arch: `pipewire-audio`) |
+| `microphone stopped: nothing to record from` | No microphone is connected: `wpctl status` lists none under Sources. Connect one; Orfeo finds it at the next key press or status request |
 
 ### Nothing happens when I press the key
 

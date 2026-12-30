@@ -307,6 +307,38 @@ def test_a_microphone_that_stopped_and_will_not_start_leaves_audio_failed(
     assert (status["audio"], status["audio_error"]) == ("failed", reason)
 
 
+def test_a_microphone_that_is_gone_says_so_and_is_back_once_plugged_in(
+    plugin: Path, sock: Path
+) -> None:
+    rig = Rig()
+
+    async def scenario() -> tuple[list[Message], Message, Message, list[Message]]:
+        async with running(build(plugin, runs=[None]), sock, speech=rig.speech):
+            _ = await audio_ready(sock)
+            watcher = await subscribed(sock)
+            rig.source.unplugged = True
+            rig.source.die()
+            gone = [await ask(sock, {"cmd": "status"}) for _ in range(2)]
+            down = await ask(sock, {"cmd": "ptt_down", "mode": "command"})
+            rig.source.unplugged = False
+            back = await ask(sock, {"cmd": "status"})
+            client = await Client.connect(sock)
+            _ = await press(client, rig, "command", GREEN)
+            seen = await until_event(watcher, "ran")
+            await client.close()
+            await watcher.close()
+            return gone, down, back, seen
+
+    gone, down, back, seen = asyncio.run(scenario())
+    reason = "microphone stopped: nothing to record from (see `wpctl status`)"
+    assert [(s["audio"], s["audio_error"]) for s in gone] == [("failed", reason)] * 2
+    assert down == {"ok": False, "error": f"audio failed: {reason}"}
+    assert back["audio"] == "ready"
+    assert "audio_error" not in back
+    # Told once each way, however often it was asked.
+    assert [e["state"] for e in seen if e["event"] == "audio"] == ["failed", "ready"]
+
+
 # --- command presses --------------------------------------------------------------------
 
 
