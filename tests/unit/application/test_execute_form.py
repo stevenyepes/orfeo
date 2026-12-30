@@ -143,6 +143,9 @@ class Slot:
         self.asked.append((text, window))
         return self.answer
 
+    def prime(self) -> None:
+        pytest.fail("primed by an utterance")
+
 
 def executor(
     screen: Screen,

@@ -9716,3 +9716,36 @@ logged before `pw-record` is seen to stop; the first request corrects it.
 
 **Rejected.** *Settling at start too*: it delays every start for a case the first request
 finds.
+
+## D-259 · 2026-12-30 · A plan that opened a site searches there, and the slot model reads its prompt at start (amends D-247, D-070)
+
+**Problem.** Both seen live, one after the other. "Abre Netflix en el escritorio cinco,
+luego busca Naruto y dale play", the first request since the model server had started,
+got no answer within the slot layer's 10 s: llama-server had loaded the model, but read
+the 2,974 tokens of the prompt in 9 s, the weights not yet in memory and nothing in its
+cache. Said again, it opened Netflix, then searched Google for Naruto: D-247 keeps the
+search engine out only once a plan has looked at the controls, and this one had not.
+
+**Decision.**
+* *Once `open_url` opened a site*, `web_search` is no step unless the request names the
+  web, as after a look. `web_lookup` is none either when the request asks for a search;
+  "abre Netflix y dime qué tiempo hace" still looks it up. A site that did not open
+  leaves both.
+* *The slot model is primed*: after the layers warm, it is asked once with the catalog's
+  own instructions and schema, up to 60 s, and the answer is dropped. Again when a reload
+  or an MCP server changes the prompt, and when the model is loaded anew; never twice for
+  the same prompt. Only a `local` provider: elsewhere it would be billed, or would leave
+  the machine with nothing said. A failure is logged and benches nothing.
+
+**Measured** on Qwen4 35B A3B. The turn after the site opened, for that request: before,
+`web_search` in 5 of 5; with `web_search` alone kept out, `web_lookup`; with both,
+`look_controls`, in English and without the workspace too, and "busca Naruto en Google"
+still searches Google. A prompt never seen took 3.6 to 4.8 s with the weights in memory;
+primed, the first command took 1.5 s, and 1.3 s after an agent turn in between.
+
+**Limits.** "Abre GitHub y busca vuelos" now searches GitHub. A command said while the
+prompt is being read waits for it. The agent's prompt is not primed: its limit is 30 s. A
+model server restarted behind the daemon's back is cold until the next request.
+
+**Rejected.** *A longer limit for the slot layer*: every miss would wait it out. *Telling
+the model*: D-247 found it is told and searches all the same.

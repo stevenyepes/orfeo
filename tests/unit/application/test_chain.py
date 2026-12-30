@@ -3,7 +3,7 @@ failures, lazy building, and a log that names entries but never what was said.""
 
 import pytest
 
-from orfeo.application.chain import Link, ModelChain, ModelReply
+from orfeo.application.chain import PRIME_SECONDS, Link, ModelChain, ModelReply
 from orfeo.application.ports import ChatModel, Failure, Json
 from orfeo.domain.providers import BENCH_SECONDS, MIN_TRY_SECONDS, Trust
 from orfeo.domain.trouble import Trouble
@@ -174,6 +174,33 @@ def test_a_first_entry_that_fails_to_warm_is_benched() -> None:
     assert chain.warm_up() == Failure("p0: ConnectError at http://127.0.0.1:11434/api/chat")
     assert chain.ask("s", "t", {}) == ModelReply(ANSWER, Link("p1", "m1", Trust.LOCAL))
     assert first.calls == []
+
+
+def test_priming_reads_the_prompt_once_until_the_model_is_loaded_again() -> None:
+    first = ScriptedChat(ANSWER, ANSWER, ANSWER)
+    chain = chain_of(first, ScriptedChat())
+    assert chain.prime("s", {}) is None
+    assert chain.prime("s", {}) is None
+    assert [system for system, _, _ in first.calls] == ["s"]
+    assert first.timeouts == [PRIME_SECONDS]
+    assert chain.prime("other", {}) is None
+    assert chain.warm_up() is None
+    assert chain.prime("other", {}) is None
+    assert [system for system, _, _ in first.calls] == ["s", "other", "other"]
+
+
+def test_a_prompt_that_was_not_read_is_tried_again_and_benches_nothing() -> None:
+    first = ScriptedChat(SLOW, ANSWER, ANSWER)
+    chain = chain_of(first, ScriptedChat())
+    assert chain.prime("s", {}) == SLOW
+    assert chain.ask("s", "t", {}) == ModelReply(ANSWER, FIRST)
+    assert chain.prime("s", {}) is None
+    assert len(first.calls) == 3
+
+
+@pytest.mark.parametrize("trust", [Trust.LAN, Trust.CLOUD])
+def test_nothing_is_sent_off_the_machine_to_prime(trust: Trust) -> None:
+    assert chain_of(ScriptedChat(), trusts=[trust]).prime("s", {}) is None
 
 
 def test_an_entry_that_cannot_be_built_fails_like_an_unreachable_one() -> None:

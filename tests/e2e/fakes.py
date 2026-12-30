@@ -14,6 +14,8 @@ from typing import override
 
 from pydantic import TypeAdapter
 
+from orfeo.application.chain import PRIMING
+
 type Body = dict[str, object]
 type Chat = Callable[[Body], Body | None]
 """A structured `/api/chat` answered: the JSON the model writes, or None to refuse it."""
@@ -35,7 +37,7 @@ class Asked:
 @dataclass(slots=True)
 class FakeOllama:
     """`/api/tags`, `/api/ps`, a warm-up (`/api/chat` with no message, or the model
-    supervisor's `/api/generate` with no prompt) and, when `chat`
+    supervisor's `/api/generate` with no prompt), a chat that only primes (D-259) and, when `chat`
     is set, a structured chat; anything else is answered 404 or 500 and kept in
     `unexpected`, which the harness asserts empty when the test ends."""
 
@@ -77,8 +79,12 @@ class FakeOllama:
             self._thread.join(timeout=5)
 
     def chats(self) -> list[Asked]:
-        """The structured chats asked, a warm-up left out."""
-        return [a for a in self.asked if a.path == "/api/chat" and a.body.get("messages")]
+        """The structured chats asked, warm-ups and priming left out."""
+        return [
+            a
+            for a in self.asked
+            if a.path == "/api/chat" and a.body.get("messages") and not _primes(a.body)
+        ]
 
     def answer(self, request: BaseHTTPRequestHandler) -> None:
         length = int(request.headers.get("content-length") or 0)
@@ -96,6 +102,9 @@ class FakeOllama:
                 _reply(request, 200, {"model": body.get("model"), "done": True})
             case "POST", "/api/chat" if not body.get("messages"):
                 _reply(request, 200, {"model": body.get("model"), "done": True, "message": {}})
+            case "POST", "/api/chat" if _primes(body):
+                message = {"role": "assistant", "content": "{}"}
+                _reply(request, 200, {"model": body.get("model"), "done": True, "message": message})
             case "POST", "/api/chat" if self.chat is not None:
                 written = self.chat(body)
                 if written is None:
@@ -109,6 +118,11 @@ class FakeOllama:
             case method, path:
                 self.unexpected.append(f"{method} {path} {raw[:300]!r}")
                 _reply(request, 404 if path != "/api/chat" else 500, {"error": "unexpected"})
+
+
+def _primes(body: Body) -> bool:
+    messages = CALLS.validate_python(body.get("messages") or [])
+    return bool(messages) and messages[-1].get("content") == PRIMING
 
 
 def _reply(request: BaseHTTPRequestHandler, status: int, body: Body) -> None:

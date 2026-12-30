@@ -14,7 +14,7 @@ from orfeo.application.ports import Failure
 from orfeo.application.supervisor import Swap
 from tests.fakes import MemoryHistory, ScriptedChat, ScriptedNotifier, ScriptedRunner
 from tests.integration.daemon_harness import Client, factory, running, write_plugin
-from tests.integration.test_daemon_llm import slot_of
+from tests.integration.test_daemon_llm import PRIMED, slot_of
 
 CONFIG = """
 [providers.ollama]
@@ -82,7 +82,7 @@ def test_the_supervisor_runs_before_the_warm_up_even_with_every_layer_off(
         notifier=ScriptedNotifier(),
         history=MemoryHistory(),
         settings=settings,
-        slot=slot_of(ScriptedChat()),
+        slot=slot_of(ScriptedChat(*[PRIMED] * 4)),
     )
 
     async def scenario() -> None:
@@ -251,7 +251,7 @@ def test_a_server_not_reached_at_start_is_tried_again_until_it_answers(
         notifier=ScriptedNotifier(),
         history=MemoryHistory(),
         settings=settings,
-        slot=slot_of(ScriptedChat()),
+        slot=slot_of(ScriptedChat(*[PRIMED] * 4)),
     )
 
     async def scenario() -> None:

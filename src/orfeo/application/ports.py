@@ -107,6 +107,11 @@ class SlotMatcher(Protocol):
         (D-226)."""
         ...
 
+    def prime(self) -> Failure | None:
+        """Have a local model read its instructions now, so the first utterance does not
+        wait for it (D-259); nothing when it already has."""
+        ...
+
 
 @dataclass(frozen=True, slots=True)
 class Missed:

@@ -403,6 +403,63 @@ cases:
             - {role: slider, name: Volumen}
       - done
 
+  # Said live: the plan opened the site, then searched Google for the title (D-259).
+  - id: dev-open-on-workspace-search-play-es
+    lang: es
+    request: "Abre Netflix en el escritorio cinco, luego busca Naruto y dale play."
+    steps:
+      - step: open_url
+        slots: {name: Netflix, workspace: 5}
+        result: "Abrí netflix.com: lo encontré buscando «Netflix»."
+        page:
+          host: www.netflix.com
+          title: "Inicio - Netflix"
+          controls:
+            - {role: link, name: Inicio}
+            - {role: button, name: Buscar}
+            - {role: button, name: Notificaciones}
+            - {role: link, name: Reproducir, under: Marea alta}
+      - look_controls
+      - step: press_control
+        press: {name: Buscar}
+        page:
+          host: www.netflix.com
+          title: "Inicio - Netflix"
+          controls:
+            - {role: link, name: Inicio}
+            - {role: field, name: "Títulos, personas, géneros"}
+            - {role: button, name: Notificaciones}
+            - {role: link, name: Reproducir, under: Marea alta}
+      - step: fill_field
+        slots: {field: "Títulos, personas, géneros", value: Naruto}
+        page:
+          host: www.netflix.com
+          title: Netflix
+          controls:
+            - {role: field, name: "Títulos, personas, géneros"}
+            - {role: link, name: NARUTO}
+            - {role: link, name: Naruto Shippuden}
+            - {role: link, name: One Piece}
+      - step: press_control
+        press: {name: NARUTO}
+        page:
+          host: www.netflix.com
+          title: Netflix
+          dialog: NARUTO
+          controls:
+            - {role: link, name: Reproducir}
+            - {role: button, name: Mi lista}
+            - {role: button, name: Cerrar}
+      - step: press_control
+        press: {name: Reproducir}
+        page:
+          host: www.netflix.com
+          title: Netflix
+          controls:
+            - {role: button, name: Pausar}
+            - {role: slider, name: Volumen}
+      - done
+
   # Controls named as no list names them: what pressing one does is what picks it (D-254).
   - id: dev-title-next-episode-es
     lang: es

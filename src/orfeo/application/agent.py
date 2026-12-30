@@ -83,7 +83,14 @@ from orfeo.domain.items import Item, bare
 from orfeo.domain.language import Language
 from orfeo.domain.page import Page, PlacedControl, name_shown, page_text
 from orfeo.domain.picker import named_in, picker
-from orfeo.domain.playing import PLAY_NAMES, owes_play, plays_in_page, resumes_player, silent
+from orfeo.domain.playing import (
+    PLAY_NAMES,
+    asks_search,
+    owes_play,
+    plays_in_page,
+    resumes_player,
+    silent,
+)
 from orfeo.domain.pressing import MAX_CHOICES, ChoiceKind, pressed_of
 from orfeo.domain.providers import MIN_TRY_SECONDS, Trust, farthest
 from orfeo.domain.search import SearchSettings
@@ -500,24 +507,27 @@ def _handled_by(intent: Intent, target: str) -> bool:
 def unlisted(tools: Iterable[Intent], course: Course) -> frozenset[str]:
     """What the controls in force leave out of a plan's next step (D-246): the look at
     them once they are listed, or once they could not be read; a press with none
-    listed; the web lookup, refused once they were read (D-129); and, once looked, a
-    search engine the request does not name: a page whose search box no tool opens had
-    its search made on Google (D-247)."""
+    listed; the web lookup, refused once they were read (D-129); and, once looked or once
+    a site was opened, a search engine the request does not name: the search meant for the
+    page was made on Google (D-247, D-259). The lookup goes with it when a search is what
+    the request asks for: kept out of one, a plan took the other."""
     pressed = () if course.page is not None and course.page.controls else tools
     looked = course.page is not None or course.page_told
+    elsewhere = not _names_the_web(course.request)
+    in_site = course.opened_site and elsewhere and asks_search(course.request)
     return frozenset(
         {
             *(intent.id for intent in pressed if _handled_by(intent, PRESS_HANDLER)),
             *((Target.CONTROLS.value,) if looked else ()),
-            *((Target.WEB.value,) if course.page is not None else ()),
+            *((Target.WEB.value,) if course.page is not None or in_site else ()),
             # A plan in a page goes on without its looks; any other ends (D-251).
             *(_LOOKS if course.page_read and course.refuses_look() is not None else ()),
             *(
                 intent.id
                 for intent in tools
-                if looked
+                if (looked or course.opened_site)
                 and _handled_by(intent, SEARCH_HANDLER)
-                and not _names_the_web(course.request)
+                and elsewhere
             ),
         }
     )

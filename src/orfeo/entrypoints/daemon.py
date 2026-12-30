@@ -754,6 +754,21 @@ class Daemon:
         failure = await asyncio.to_thread(warm_up)
         if failure is not None:
             _log.warning("LLM not loaded (%s): %s", via, failure)
+        await self._prime(via)
+
+    async def _prime(self, via: str) -> None:
+        """Have the slot model read the catalog in force (D-259). Under `_models_lock`."""
+        slot = self._executor.slot
+        if self._warm_up is None or slot is None:
+            return
+        failure = await asyncio.to_thread(slot.prime)
+        if failure is not None:
+            _log.warning("slot LLM not primed (%s): %s", via, failure)
+
+    async def _reprime(self, via: str) -> None:
+        """A new executor may offer other intents, so other instructions."""
+        async with self._models_lock:
+            await self._prime(via)
 
     def _await_servers(self, unreached: frozenset[str]) -> None:
         """Wait anew for the servers a whole pass could not reach (D-191): whatever an
@@ -2020,6 +2035,7 @@ class Daemon:
                     via,
                 )
             self._executor = executor
+        self._spawn(self._reprime(via))
         if self._mcp is not None:
             # A plugin enabled or edited has a server to check now.
             self._spawn(self._probe_mcp("reload"))
@@ -2119,6 +2135,7 @@ class Daemon:
                 _log.warning("catalog not rebuilt for the MCP servers: %s", error)
                 return
             self._executor = executor
+        self._spawn(self._reprime("mcp"))
         size, profile = len(executor.catalog), self._applied.profile
         self._publish({"event": "reloaded", "catalog": size, "profile": profile, "via": "mcp"})
 

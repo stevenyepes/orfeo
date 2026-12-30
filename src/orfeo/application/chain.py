@@ -10,6 +10,11 @@ from orfeo.application.ports import ChatModel, Failure, Json
 from orfeo.domain.providers import BENCH_SECONDS, MIN_TRY_SECONDS, Trust, try_order
 from orfeo.domain.trouble import Trouble
 
+PRIME_SECONDS = 60.0
+"""Reading a prompt with the model's weights not yet in memory: no one is waiting."""
+PRIMING = "hola"
+"""What is asked with a prompt only to have it read; the answer is dropped."""
+
 type Log = Callable[[str], None]
 type Build = Callable[[], ChatModel | Failure]
 type Call = Callable[[ChatModel, float], Json | Failure]
@@ -74,6 +79,7 @@ class ModelChain:
         self._log: Log = log
         self._built: dict[Link, ChatModel | Failure] = {}
         self._benched: dict[Link, float] = {}
+        self._primed: str | None = None
         self._lock: threading.Lock = threading.Lock()
 
     @property
@@ -131,11 +137,30 @@ class ModelChain:
         """Loads the layer's own model; fallbacks wait for their first use. One that
         fails to load is benched, so the first utterance goes straight past it."""
         link = self._links[0]
+        self._primed = None
         model = self._model(link)
         failure = model if isinstance(model, Failure) else model.warm_up()
         if failure is not None:
             self._bench(link)
         return failure
+
+    def prime(self, system: str, schema: Mapping[str, Json]) -> Failure | None:
+        """Has the layer's own model read `system` before anyone waits for it (D-259): a
+        local server keeps what it read, and answers the first utterance from it. Once per
+        prompt, until `warm_up` loads the model again. Local only: elsewhere it would be
+        billed, or would leave the machine with nothing said. A failure benches nothing."""
+        link = self._links[0]
+        if link.trust is not Trust.LOCAL or self._primed == system:
+            return None
+        answer = self._complete(
+            link,
+            lambda model, left: model.complete(system, PRIMING, schema, timeout=left),
+            PRIME_SECONDS,
+        )
+        if isinstance(answer, Failure):
+            return answer
+        self._primed = system
+        return None
 
     def _complete(self, link: Link, call: Call, timeout: float) -> Json | Failure:
         model = self._model(link)

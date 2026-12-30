@@ -808,6 +808,22 @@ def test_warm_up_loads_the_model_in_force() -> None:
     assert chat.warmed == 1
 
 
+def test_priming_asks_with_the_instructions_and_schema_an_utterance_is_asked_with() -> None:
+    nothing: Json = {"intent": NONE, "alternative": NONE, "language": "es"}
+    chat = ScriptedChat(nothing, nothing)
+    chain = chain_of(chat)
+    matcher = LlmMatcher(CATALOG, lambda: chain, value_sources=SOURCES, numbers=NUMBERS)
+    assert matcher.prime() is None
+    _ = matcher.ask("echa el cierre")
+    primed, asked = chat.calls
+    assert (primed[0], primed[2]) == (asked[0], asked[2])
+
+
+def test_priming_with_the_layer_off_does_nothing() -> None:
+    matcher = LlmMatcher(CATALOG, lambda: None, value_sources=SOURCES, numbers=NUMBERS)
+    assert matcher.prime() is None
+
+
 def test_an_int_slot_has_no_range_in_the_schema_but_is_bound_to_it() -> None:
     offer = build_offer(CATALOG, SOURCES)
     assert offer.slots["window_move_ws"].schema["properties"] == {"ws": {"type": "integer"}}

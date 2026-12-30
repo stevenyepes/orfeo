@@ -384,8 +384,9 @@ transcript ─► Hassil templates (exact + slots, ~1 ms) ── hit ─► exec
   the document is there, not busy, and two reads 0.3 s apart agree: 8 s at most, 2 s for
   a window that cannot be read. A plan that never looks waits for none of it. After the look,
   `web_search` is a step only when the request names the web, and `web_lookup` never
-  (D-247). No control's name, title or host is in a log, the history, an episode or a step's
-  event; a field is named there only when the request named it. The plan's closing words
+  (D-247). Once a plan has opened a site by its name, neither is until the request names
+  the web, `web_lookup` only when the request asks for a search (D-259). No control's
+  name, title or host is in a log, the history, an episode or a step's event; a field is named there only when the request named it. The plan's closing words
   are the model's, and may name one. It
   is the screen's content, capped by `max_trust.screenshot`.
 * Built (D-249): a plan presses a control of that list, picked by its number, never by a
@@ -510,7 +511,9 @@ answer outside the catalog does not, since it is the matcher's verdict, not a pr
 failure. The layer's `timeout_seconds` bounds the whole chain, each entry getting what
 is left (none started with under 0.5 s), so a 6 s slot miss stays 6 s. An entry that
 fails is benched for 60 s, in memory: tried after the others, so a provider that is down
-costs one utterance a minute. Only the layer's own model is warmed; fallbacks are built
+costs one utterance a minute. Only the layer's own model is warmed, and a local slot model
+then reads the prompt of the catalog in force, at start and whenever the model or the
+prompt changes, so the first utterance does not wait for it (D-259); fallbacks are built
 (their key resolved) at first use. Each event names the trust of the provider that
 answered (`trust`), and the log which entry answered and why the ones before failed.
 

@@ -913,6 +913,11 @@ class LlmMatcher:
         found = self.ask(text)
         return None if isinstance(found, Failure) else found
 
+    def prime(self) -> Failure | None:
+        """Has the model in force read the instructions every utterance is asked with."""
+        model = self._model()
+        return None if model is None else model.prime(self._offer.system, self._offer.schema)
+
     def ask(self, text: str, window: WindowFields | None = None) -> Match | Choice | Failure | None:
         """`window` is the focused window's fields, told the model only when every entry
         of its chain may see the screen (`max_trust.screenshot`, D-226): else it is

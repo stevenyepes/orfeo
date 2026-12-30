@@ -18,6 +18,7 @@ from orfeo.application.mcp import McpServers
 from orfeo.application.ports import McpClient, McpPins, SignInNeeded, Unreachable
 from orfeo.domain.mcp import Json, ToolResult, ToolSpec, schema_hash
 from orfeo.domain.plugins import Plugin, Setting
+from orfeo.domain.window import WindowFields
 from orfeo.entrypoints.bootstrap import build_assembly, build_builtins, build_matcher
 from tests.fakes import (
     FIREFOX,
@@ -94,6 +95,21 @@ class AnySchema:
         return []
 
 
+class PrimedSlot:
+    """A slot LLM that hears nothing, and keeps how many intents its catalog had idle
+    each time it was primed."""
+
+    def __init__(self, primed: list[int], idle: int) -> None:
+        self._primed: list[int] = primed
+        self._idle: int = idle
+
+    def ask(self, text: str, window: WindowFields | None = None) -> None:
+        del text, window
+
+    def prime(self) -> None:
+        self._primed.append(self._idle)
+
+
 class Rig:
     def __init__(self, plugin: Path, server: GatedServer, *toasts: None) -> None:
         self.server: GatedServer = server
@@ -105,6 +121,7 @@ class Rig:
             return server, FixedPins(PINS)
 
         self.servers: McpServers = McpServers(connect, AnySchema())
+        self.primed: list[int] = []
         builtins = build_builtins(
             FixedApps(FIREFOX, KITTY),
             FixedWindows([]),
@@ -122,6 +139,7 @@ class Rig:
             return Executor(
                 catalog=assembly.catalog,
                 matcher=build_matcher(assembly.catalog, builtins),
+                slot=PrimedSlot(self.primed, len(assembly.catalog.idle)),
                 runner=ScriptedRunner(),
                 notifier=self.notifier,
                 history=MemoryHistory(),
@@ -193,6 +211,23 @@ def test_a_server_checked_at_start_lets_its_intent_be_offered_and_called(
     assert answer["ok"] is True
     assert rig.notifier.calls == [(HEARD, "1 unread: Ana: Factura")]
     assert rig.server.calls == [("list_threads", {"unread": True, "limit": 1})]
+
+
+def test_the_slot_model_reads_the_catalog_again_once_a_server_answers(
+    plugin: Path, sock: Path
+) -> None:
+    rig = Rig(plugin, GatedServer(LIVE))
+
+    async def scenario() -> None:
+        async with running(rig.build, sock, mcp=rig.servers, warm_up=lambda: None):
+            watcher = await subscribed(sock)
+            rig.server.gate.set()
+            _ = await until_event(watcher, "reloaded")
+            await watcher.close()
+            await asyncio.sleep(0.1)
+
+    asyncio.run(scenario())
+    assert rig.primed == [0]
 
 
 def test_a_server_not_reached_at_start_is_checked_again_until_it_is(

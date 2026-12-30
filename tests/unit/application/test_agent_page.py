@@ -71,6 +71,12 @@ WEB = make_intent(
     slots={"query": TextSlot(name="query")},
     templates={Language.ES: ("busca {query}",), Language.EN: ("search for {query}",)},
 )
+SITE = make_intent(
+    "open_url",
+    action=Handler("orfeo.web:open"),
+    slots={"name": TextSlot(name="name")},
+    templates={Language.ES: ("abre {name}",), Language.EN: ("open {name}",)},
+)
 ACT = make_intent("act", action=Meta(MetaKind.ACT), slots={}, templates={})
 CATALOG = Catalog([MOVE, FILL, PRESS, ACT])
 NUMBERS = SpelledNumbers({3: ("tres", "three")})
@@ -164,6 +170,37 @@ def test_once_the_controls_were_asked_for_a_search_engine_is_no_step(request_: s
     assert "web_search" in searching(unread)
     assert "web_search" not in searching(replace(course(PAGE), request=request_))
     assert "web_search" not in searching(unread.unpaged("look_controls: failed", 0.0))
+
+
+def went(at: Course, failed: str | None = None) -> Course:
+    step = Match(SITE, {"name": "cine"}, "es")
+    return at.acted(step, "open_url name=cine", ran=failed is None, failed=failed)
+
+
+def test_once_a_site_opened_a_search_engine_is_no_step() -> None:
+    assert "web_search" in searching(course())
+    assert "web_search" not in searching(went(course()))
+    assert "web_search" in searching(went(course(request="abre cine y busca lluvia en Google")))
+
+
+@pytest.mark.parametrize(
+    ("request_", "looks_up"),
+    [
+        ("abre cine y busca lluvia", False),
+        ("abre cine y busca lluvia en internet", True),
+        ("abre cine y dime qué tiempo hace", True),
+    ],
+)
+def test_once_a_site_opened_a_search_is_not_looked_up_on_the_web(
+    request_: str, *, looks_up: bool
+) -> None:
+    chat = done()
+    _ = planner(chat, searches=True).turn(went(course(request=request_)))
+    assert ("web_lookup" in steps(chat.calls[0][2])) is looks_up
+
+
+def test_a_site_that_did_not_open_leaves_the_search_engine() -> None:
+    assert "web_search" in searching(went(course(), failed="no site found"))
 
 
 def test_once_the_controls_are_read_the_web_lookup_is_no_step() -> None:

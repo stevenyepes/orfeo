@@ -35,6 +35,7 @@ from orfeo.domain.rewrite import SELECTION_LIMIT
 from orfeo.domain.search import Result, results_text
 from orfeo.domain.slots import RefSlot, SlotValue, TextSlot
 from orfeo.domain.transcript import adds_action, asks_rewrite, before_tail, folded, only_points
+from orfeo.domain.web import SITE_HANDLER
 
 MAX_ACTIONS = 4
 """Steps one plan may carry out."""
@@ -704,6 +705,14 @@ class Course:
     def said(self) -> str:
         """All the user said to this plan: the request and their answers."""
         return "\n".join((self.request, *self.answers))
+
+    @property
+    def opened_site(self) -> bool:
+        """Whether a step opened a site by its name, so a search is meant for it (D-259)."""
+        return any(
+            isinstance(action := step.intent.action, Handler) and action.target == SITE_HANDLER
+            for step in (*self.acts, *self.replies)
+        )
 
     @property
     def max_actions(self) -> int:

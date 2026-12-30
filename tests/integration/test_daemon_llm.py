@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 from orfeo.adapters.config.toml_files import TomlConfig, TomlState
 from orfeo.application.config import LiveSettings
 from orfeo.application.execute import Executor
-from orfeo.application.llm_matcher import LayerChoice, LayerModels
+from orfeo.application.llm_matcher import NONE, LayerChoice, LayerModels
 from orfeo.application.ports import Answer, ChatModel, Failure, Json
 from orfeo.domain.catalog import Layer
 from orfeo.domain.history import Outcome
@@ -261,7 +261,9 @@ def test_the_model_is_warmed_at_start_and_when_the_layer_changes(
 
     async def scenario() -> list[int]:
         seen: list[int] = []
-        async with running(build(plugin, ScriptedChat()), sock, settings=settings, warm_up=warmups):
+        async with running(
+            build(plugin, ScriptedChat(*[PRIMED] * 4)), sock, settings=settings, warm_up=warmups
+        ):
             await settle()
             seen.append(warmups.count)
             client = await Client.connect(sock)
@@ -274,6 +276,77 @@ def test_the_model_is_warmed_at_start_and_when_the_layer_changes(
 
     # Gaming turns the layer off: nothing to load. Small and default each load theirs.
     assert asyncio.run(scenario()) == [1, 1, 2, 3]
+
+
+PRIMED: Json = {"intent": NONE, "alternative": NONE, "language": "es"}
+
+
+def test_the_slot_model_reads_the_catalog_before_the_first_utterance_and_when_it_changes(
+    plugin: Path, sock: Path, tmp_path: Path
+) -> None:
+    chat = ScriptedChat(*[PRIMED] * 3)
+    settings = live(tmp_path)
+    layer = LayerModels(
+        lambda: LayerChoice(settings.effective.settings.model_layers["slot"], OLLAMA),
+        lambda _p, _m: chat,
+    )
+    build_ = factory(
+        plugin,
+        runner=ScriptedRunner(),
+        notifier=ScriptedNotifier(),
+        history=MemoryHistory(),
+        settings=settings,
+        slot=layer,
+    )
+
+    async def settle() -> None:
+        for _ in range(50):
+            await asyncio.sleep(0.01)
+
+    async def scenario() -> list[int]:
+        seen: list[int] = []
+        async with running(build_, sock, settings=settings, warm_up=layer.warm_up):
+            await settle()
+            seen.append(len(chat.calls))
+            _ = await ask(sock, {"cmd": "reload"})
+            await settle()
+            seen.append(len(chat.calls))
+            write_plugin(plugin, {"probe_blue": ("green", "run: ['true']")})
+            _ = await ask(sock, {"cmd": "reload"})
+            await settle()
+            seen.append(len(chat.calls))
+            for name in ("gaming", "default"):
+                _ = await ask(sock, {"cmd": "profile", "name": name})
+                await settle()
+                seen.append(len(chat.calls))
+        return seen
+
+    # The same catalog is not read again; gaming, its layer off, frees the model, and the
+    # way back loads it anew.
+    assert asyncio.run(scenario()) == [1, 1, 2, 2, 3]
+    before, after, _ = (system for system, _, _ in chat.calls)
+    assert "probe_blue" not in before
+    assert "probe_blue" in after
+
+
+def test_a_slot_model_that_cannot_be_primed_is_logged_and_the_daemon_serves(
+    plugin: Path, sock: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    chat = ScriptedChat(
+        Failure("ollama: ConnectError"), {"intent": "probe_green", "language": "en"}
+    )
+
+    async def scenario() -> Message:
+        build_ = build(plugin, chat, runs=1)
+        async with running(build_, sock, settings=live(tmp_path), warm_up=Warmups()):
+            for _ in range(50):
+                await asyncio.sleep(0.01)
+            (ran,) = await say(sock, "give the green probe a go")
+            return ran
+
+    assert asyncio.run(scenario())["outcome"] == "ran"
+    logged = [record.getMessage() for record in caplog.records]
+    assert "slot LLM not primed (start): ollama: ConnectError" in logged
 
 
 def test_no_layer_means_no_warm_up(plugin: Path, sock: Path) -> None:
@@ -623,7 +696,7 @@ def test_status_names_each_layer_in_force_with_its_trust(
 
     async def scenario() -> list[Message]:
         async with running(
-            build(plugin, ScriptedChat()), sock, settings=settings, warm_up=Warmups()
+            build(plugin, ScriptedChat(*[PRIMED] * 4)), sock, settings=settings, warm_up=Warmups()
         ):
             before = await ask(sock, {"cmd": "status"})
             _ = await ask(sock, {"cmd": "profile", "name": "gaming"})
@@ -663,7 +736,9 @@ def test_an_agent_text_or_reader_layer_alone_is_warmed_and_rewarmed_when_it_chan
 
     async def scenario() -> list[int]:
         seen: list[int] = []
-        async with running(build(plugin, ScriptedChat()), sock, settings=settings, warm_up=warmups):
+        async with running(
+            build(plugin, ScriptedChat(*[PRIMED] * 4)), sock, settings=settings, warm_up=warmups
+        ):
             await settle()
             seen.append(warmups.count)
             client = await Client.connect(sock)
@@ -798,7 +873,7 @@ def test_status_names_the_reader_layer_in_force(plugin: Path, sock: Path, tmp_pa
 
     async def scenario() -> list[Message]:
         async with running(
-            build(plugin, ScriptedChat()), sock, settings=settings, warm_up=Warmups()
+            build(plugin, ScriptedChat(*[PRIMED] * 4)), sock, settings=settings, warm_up=Warmups()
         ):
             before = await ask(sock, {"cmd": "status"})
             _ = await ask(sock, {"cmd": "profile", "name": "gaming"})
