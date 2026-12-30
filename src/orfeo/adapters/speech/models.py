@@ -78,7 +78,7 @@ PARAKEET = ModelSpec(
     name="parakeet-tdt-0.6b-v3",
     source=HuggingFace(
         repo_id="istupakov/parakeet-tdt-0.6b-v3-onnx",
-        revision="8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce",
+        revision="96a516af41686ac16739edcdf3f3292d8cab5789",
     ),
     files=(
         "config.json",
